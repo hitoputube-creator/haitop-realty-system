@@ -794,6 +794,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 .unit-bundle-box td.ub-act{text-align:right;width:1%;white-space:nowrap}
 .unit-bundle-box .ub-strike{font-size:.7rem;font-weight:400;opacity:.6;text-decoration:line-through}
 </style>
+<style id="ulp-actions-fix">/* 매물 탭에서는 매물 수정창 안의 취소·저장만 쓰고, 분양 화면 버튼 줄은 숨긴다 */html body #unitModal .unit-modal-box.ulp-on .unit-modal-actions,html body.resources-page #unitModal .unit-modal-box.ulp-on .unit-modal-actions{display:none!important}</style>
 </head>
 <body class="resources-page">
 <script>if (new URLSearchParams(location.search).get('unit')) { var __s = document.createElement('style'); __s.id = 'unitOnlyStyle'; __s.textContent = '.page{visibility:hidden}#unitModal{visibility:visible}'; document.head.appendChild(__s); setTimeout(function(){ var m = document.getElementById('unitModal'); if (!m || !m.classList.contains('open')) { var st = document.getElementById('unitOnlyStyle'); if (st) st.remove(); } }, 10000); }</script>
