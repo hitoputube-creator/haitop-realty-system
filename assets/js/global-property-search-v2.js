@@ -21,10 +21,11 @@ function applyFilter(){
  const order=k=>KINDS.findIndex(x=>x[0]===k);
  matched=allMatched.filter(e=>shown.has(kindOf(e))).map((e,i)=>[e,i]).sort((a,b)=>order(kindOf(a[0]))-order(kindOf(b[0]))||a[1]-b[1]).map(x=>x[0]);results.replaceChildren();visible=0;more.hidden=true;
  status.textContent=failedNote||(!allMatched.length?'검색 결과가 없습니다.':!matched.length?'체크한 항목에는 결과가 없습니다. 위에서 다른 항목을 체크해 보세요.':'');
+ const total=summary.querySelector('.gps-total');if(total)total.textContent='검색 결과 '+matched.length+'건';
  showMore();
 }
 function renderSummary(){
- summary.replaceChildren(el('strong','','검색 결과 '+allMatched.length+'건'));
+ summary.replaceChildren(el('strong','gps-total',''));
  const counts=new Map();allMatched.forEach(e=>{const k=kindOf(e);counts.set(k,(counts.get(k)||0)+1);});
  KINDS.forEach(([k,name])=>{const label=el('label','gps-filter'),box=el('input');box.type='checkbox';box.checked=shown.has(k);
   box.addEventListener('change',()=>{if(box.checked)shown.add(k);else shown.delete(k);label.classList.toggle('on',box.checked);applyFilter();});
