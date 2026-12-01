@@ -187,7 +187,7 @@ function matchesKeyword(item, kw) {
     item.quick_memo, item.description, item.detailDescription,
     item.quick_contact, item.owner_contact, item.owner_phone1, item.owner_phone2,
     item.owner_name, item.owner_memo, item.zoning, item.floorInfo
-  ].join(" ").toLowerCase().includes(kw);
+  ].join(" ").toLowerCase().includes(kw) || (/^[\d\s-]+$/.test(kw) && kw.replace(/\D/g, "").length >= 4 && [item.quick_contact, item.owner_contact, item.owner_phone1, item.owner_phone2].map(v => String(v || "").replace(/\D/g, "")).join("|").includes(kw.replace(/\D/g, "")));
 }
 
 // ===== 카드 더보기/접기 공통 (매물·거래완료·고객·완료고객·참고매물 카드에서 공용) =====
