@@ -57,7 +57,7 @@ function renderRow(e){
  });
  const info=el('div','gps-info');info.append(el('span','',e.source),el('span',e.listingId?'gps-listed':'gps-muted',e.group==='고객'||e.group==='상담·메모'?e.status:e.listingId?'매물 등록 · '+e.status:'자료 · '+e.status));
  const actions=el('div','gps-actions'),seen=new Set();e.links.forEach(l=>{if(seen.has(l.href))return;seen.add(l.href);const a=el('a','',l.label);a.href=l.href;actions.append(a);});
- if(e.content){const content=el('p','gps-muted',e.content);content.style.whiteSpace='pre-wrap';content.style.gridColumn='1/-1';row.append(kind,place,contacts,info,content,actions);}else row.append(kind,place,contacts,info,actions);return row;
+ if(e.content){const content=el('p','gps-muted gps-content',e.content);content.title='눌러서 전체 보기';content.addEventListener('click',()=>content.classList.toggle('open'));row.append(kind,place,contacts,info,content,actions);}else row.append(kind,place,contacts,info,actions);return row;
 }
 function showMore(){
  const end=Math.min(visible+50,matched.length);for(let i=visible;i<end;i++)results.append(renderRow(matched[i]));visible=end;
