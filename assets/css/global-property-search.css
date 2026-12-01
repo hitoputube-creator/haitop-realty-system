@@ -29,3 +29,7 @@
 .header .gps-heading-row .logo-main{flex:0 0 auto;white-space:nowrap}
 .header .gps-toolbar{margin-left:auto;max-width:100%}
 @media(max-width:650px){.header .gps-heading-row .logo-main{flex-basis:100%;white-space:normal}.header .gps-toolbar{margin-left:0}.header .gps-toolbar .gps-form input{width:min(210px,calc(100vw - 125px))}}
+
+.gps-summary .gps-filter{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid #c9d8d2;border-radius:999px;background:#fff;color:var(--txt,#234c49);font-size:13px;cursor:pointer;user-select:none}
+.gps-summary .gps-filter.on{border-color:var(--gold,#25675f);background:#eef6f3;font-weight:600}
+.gps-summary .gps-filter input{width:15px;height:15px;margin:0;padding:0;flex:none;background:none;box-shadow:none;accent-color:var(--gold,#25675f);cursor:pointer}
