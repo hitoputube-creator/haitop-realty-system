@@ -18,19 +18,19 @@ function typeOf(e){return String(e.label||'').replace('상가·점포','상가')
 function typed(e){const k=kindOf(e);return k==='listing'||k==='resource';}
 const KINDS=[['listing','매물'],['customer','고객관리'],['resource','자료'],['diary','상담·메모']];
 const onListPage=document.body.classList.contains('properties-page')||/(^|\/)properties\.html$/.test(location.pathname);
-const shown=new Set(onListPage?['listing']:KINDS.map(k=>k[0]));
+const shown=new Set(onListPage?[]:KINDS.map(k=>k[0]));
 function kindOf(e){const p=String(e.key||'').split(':')[0];return p==='unit'||p==='parcel'?'resource':p;}
 function applyFilter(){
  const order=k=>KINDS.findIndex(x=>x[0]===k);
  matched=allMatched.filter(e=>shown.has(kindOf(e))&&(!typeFilter||!typed(e)||typeOf(e).includes(typeFilter)||String(e.group||'').includes(typeFilter))).map((e,i)=>[e,i]).sort((a,b)=>order(kindOf(a[0]))-order(kindOf(b[0]))||a[1]-b[1]).map(x=>x[0]);results.replaceChildren();visible=0;more.hidden=true;
- status.textContent=failedNote||(!allMatched.length?'검색 결과가 없습니다.':!matched.length?'체크한 항목에는 결과가 없습니다. 위에서 다른 항목을 체크해 보세요.':'');
+ status.textContent=failedNote||(onListPage?(matched.length?'':'체크한 곳('+KINDS.filter(k=>shown.has(k[0])).map(k=>k[1]).join('·')+')에는 이름·전화번호가 맞는 결과가 없습니다.'):!allMatched.length?'검색 결과가 없습니다.':!matched.length?'체크한 항목에는 결과가 없습니다. 위에서 다른 항목을 체크해 보세요.':'');
  const total=summary.querySelector('.gps-total');if(total)total.textContent='검색 결과 '+matched.length+'건';
  showMore();
 }
 function renderSummary(){
  summary.replaceChildren(el('strong','gps-total',''));
  const counts=new Map();allMatched.forEach(e=>{const k=kindOf(e);counts.set(k,(counts.get(k)||0)+1);});
- KINDS.forEach(([k,name])=>{const label=el('label','gps-filter'),box=el('input');box.type='checkbox';box.checked=shown.has(k);
+ KINDS.forEach(([k,name])=>{if(onListPage){if(k!=='listing'&&shown.has(k))summary.append(el('span','gps-count',name+' '+(counts.get(k)||0)+'건'));return;}const label=el('label','gps-filter'),box=el('input');box.type='checkbox';box.checked=shown.has(k);
   box.addEventListener('change',()=>{if(box.checked)shown.add(k);else shown.delete(k);renderSummary();applyFilter();});
   label.classList.toggle('on',box.checked);label.append(box,el('span','',name+' '+(counts.get(k)||0)+'건'));summary.append(label);});
  const types=new Map();allMatched.filter(e=>typed(e)&&shown.has(kindOf(e))).forEach(e=>{const t=typeOf(e);if(t)types.set(t,(types.get(t)||0)+1);});
@@ -98,4 +98,24 @@ form.addEventListener('submit',async event=>{
   status.textContent=error.message==='SESSION'?'로그인 상태를 확인할 수 없습니다. 다시 로그인한 뒤 검색해 주세요.':'자료를 조회하지 못했습니다. 잠시 후 다시 검색해 주세요.';
  }finally{if(mine===generation){busy=false;submit.disabled=false;}}
 });
+if(onListPage){
+ const listInput=document.getElementById('searchInput'),listBtn=document.getElementById('searchBtn'),listRow=document.getElementById('toolbarRow');
+ if(listInput&&listBtn){
+  if(toolbar!==mount)toolbar.style.display='none';else form.style.display='none';
+  listInput.placeholder='매물번호·주소·이름·전화번호 검색';
+  const card=listInput.closest('.filter-panel-card');if(card)card.after(mount);
+  const also=el('div','gps-also no-print');also.append(el('span','gps-also-label','같이 찾기'));
+  let lastQuery='';
+  const run=()=>{const q=listInput.value.trim();if(!q||!shown.size){section.hidden=true;return;}
+   if(q===lastQuery&&allMatched.length&&!busy){section.hidden=false;renderSummary();applyFilter();return;}
+   lastQuery=q;input.value=q;form.requestSubmit();};
+  KINDS.filter(k=>k[0]!=='listing').forEach(([k,name])=>{const label=el('label','gps-filter'),box=el('input');box.type='checkbox';box.checked=shown.has(k);
+   box.addEventListener('change',()=>{if(box.checked)shown.add(k);else shown.delete(k);label.classList.toggle('on',box.checked);run();});
+   label.append(box,el('span','',name));also.append(label);});
+  also.append(el('span','gps-also-help','체크하면 같은 검색어(이름·전화번호)로 함께 찾아요'));
+  (listRow||listBtn).after(also);
+  listInput.addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+  listBtn.addEventListener('click',run);
+ }
+}
 })();
