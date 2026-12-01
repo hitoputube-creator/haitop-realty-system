@@ -7,19 +7,22 @@ function el(tag,cls,value){const n=document.createElement(tag);if(cls)n.classNam
 const section=el('section','gps');section.hidden=true;section.setAttribute('aria-label','고객·소유주 검색 결과');
 const toolbar=document.getElementById('globalPropertySearchToolbar')||mount;
 const form=el('form','gps-form'),input=el('input'),submit=el('button','','검색'),clear=el('button','gps-clear','초기화');
-input.type='search';input.maxLength=120;input.placeholder='이름·전화번호 전체검색';input.setAttribute('aria-label','고객 또는 소유주 이름·전화번호');input.autocomplete='off';
+input.type='search';input.maxLength=120;input.placeholder='이름·전화번호 (예: 김 상가)';input.setAttribute('aria-label','고객 또는 소유주 이름·전화번호');input.autocomplete='off';
 submit.type='submit';clear.type='button';form.append(input,submit,clear);
 const status=el('p','gps-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
 const summary=el('div','gps-summary'),results=el('div','gps-results'),more=el('button','gps-more','더 보기');more.type='button';more.hidden=true;
 toolbar.append(form);section.append(status,summary,results,more);mount.append(section);
-let generation=0,matched=[],visible=0,busy=false,allMatched=[],failedNote='';
+let generation=0,matched=[],visible=0,busy=false,allMatched=[],failedNote='',typeFilter='';
+const TYPE_WORDS=['상가','오피스텔','아파트','사무실','토지','택지','공장','창고','주택','다가구주택','단독주택','다세대','빌라','상가주택','건물','빌딩','지식산업센터','주거'];
+function typeOf(e){return String(e.label||'').replace('상가·점포','상가').trim();}
+function typed(e){const k=kindOf(e);return k==='listing'||k==='resource';}
 const KINDS=[['listing','매물'],['customer','고객관리'],['resource','자료'],['diary','상담·메모']];
 const onListPage=document.body.classList.contains('properties-page')||/(^|\/)properties\.html$/.test(location.pathname);
 const shown=new Set(onListPage?['listing']:KINDS.map(k=>k[0]));
 function kindOf(e){const p=String(e.key||'').split(':')[0];return p==='unit'||p==='parcel'?'resource':p;}
 function applyFilter(){
  const order=k=>KINDS.findIndex(x=>x[0]===k);
- matched=allMatched.filter(e=>shown.has(kindOf(e))).map((e,i)=>[e,i]).sort((a,b)=>order(kindOf(a[0]))-order(kindOf(b[0]))||a[1]-b[1]).map(x=>x[0]);results.replaceChildren();visible=0;more.hidden=true;
+ matched=allMatched.filter(e=>shown.has(kindOf(e))&&(!typeFilter||!typed(e)||typeOf(e).includes(typeFilter)||String(e.group||'').includes(typeFilter))).map((e,i)=>[e,i]).sort((a,b)=>order(kindOf(a[0]))-order(kindOf(b[0]))||a[1]-b[1]).map(x=>x[0]);results.replaceChildren();visible=0;more.hidden=true;
  status.textContent=failedNote||(!allMatched.length?'검색 결과가 없습니다.':!matched.length?'체크한 항목에는 결과가 없습니다. 위에서 다른 항목을 체크해 보세요.':'');
  const total=summary.querySelector('.gps-total');if(total)total.textContent='검색 결과 '+matched.length+'건';
  showMore();
@@ -30,6 +33,11 @@ function renderSummary(){
  KINDS.forEach(([k,name])=>{const label=el('label','gps-filter'),box=el('input');box.type='checkbox';box.checked=shown.has(k);
   box.addEventListener('change',()=>{if(box.checked)shown.add(k);else shown.delete(k);label.classList.toggle('on',box.checked);applyFilter();});
   label.classList.toggle('on',box.checked);label.append(box,el('span','',name+' '+(counts.get(k)||0)+'건'));summary.append(label);});
+ const types=new Map();allMatched.filter(typed).forEach(e=>{const t=typeOf(e);if(t)types.set(t,(types.get(t)||0)+1);});
+ if(typeFilter&&!types.has(typeFilter))types.set(typeFilter,allMatched.filter(e=>typed(e)&&(typeOf(e).includes(typeFilter)||String(e.group||'').includes(typeFilter))).length);
+ if(types.size>1||typeFilter){const row=el('div','gps-types');row.append(el('span','gps-types-label','매물유형'));
+  const chip=(name,value,count)=>{const b=el('button','gps-type'+(typeFilter===value?' on':''),count==null?name:name+' '+count);b.type='button';b.addEventListener('click',()=>{typeFilter=value;renderSummary();applyFilter();});row.append(b);};
+  chip('전체','',null);[...types].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko')).forEach(([t,c])=>chip(t,t,c));summary.append(row);}
 }
 const sources=[['listings','등록 매물','*'],['buildings','세대·점포 자료','*'],['drive_resources','건물 정보','id,name,category,memo'],['land_parcels','필지 자료','*'],['customers','고객 연락처','*'],['drive_resource_categories','자료 분류','id,name,room'],['work_diary','상담·메모','*']];
 async function readAll(table,select,token){
@@ -64,12 +72,15 @@ function showMore(){
  more.hidden=visible>=matched.length;more.textContent='더 보기 ('+visible+' / '+matched.length+'건)';
 }
 function reset(){
- generation++;busy=false;submit.disabled=false;input.value='';status.textContent='';summary.replaceChildren();results.replaceChildren();matched=[];allMatched=[];failedNote='';visible=0;more.hidden=true;section.hidden=true;input.focus();
+ generation++;busy=false;submit.disabled=false;input.value='';status.textContent='';summary.replaceChildren();results.replaceChildren();matched=[];allMatched=[];failedNote='';typeFilter='';visible=0;more.hidden=true;section.hidden=true;input.focus();
 }
 clear.addEventListener('click',reset);more.addEventListener('click',showMore);
 form.addEventListener('submit',async event=>{
  event.preventDefault();if(busy)return;section.hidden=false;
- const query=input.value.trim();if(!query){status.textContent='이름 또는 전화번호를 입력해 주세요.';input.focus();return;}
+ const parts=input.value.trim().split(/\s+/).filter(Boolean),typeWord=parts.find(p=>TYPE_WORDS.includes(p))||'';
+ const query=parts.filter(p=>!TYPE_WORDS.includes(p)).join(' ');
+ if(!query&&typeWord){status.textContent='이름이나 전화번호도 같이 넣어 주세요. 예: 김 '+typeWord;input.focus();return;}
+ if(!query){status.textContent='이름 또는 전화번호를 입력해 주세요.';input.focus();return;}
  if(/^[+\d().\s-]+$/.test(query)&&core.phone(query).length<4){status.textContent='전화번호는 4자리 이상 입력해 주세요.';return;}
  const mine=++generation;busy=true;submit.disabled=true;status.textContent='전체 자료를 검색하고 있습니다…';summary.replaceChildren();results.replaceChildren();more.hidden=true;
  try{
@@ -79,7 +90,7 @@ form.addEventListener('submit',async event=>{
   const data={},failed=[],keys=['listings','buildings','resources','parcels','customers','categories','diary'];
   settled.forEach((r,i)=>{if(r.status==='fulfilled')data[keys[i]]=r.value;else{data[keys[i]]=[];failed.push(sources[i][1]);}});
   if(settled.every(r=>r.status==='rejected'))throw new Error('ALL_FAILED');
-  allMatched=core.search(core.build(data),data.customers,query);
+  allMatched=core.search(core.build(data),data.customers,query);typeFilter=typeWord;
   failedNote=failed.length?'조회하지 못한 자료: '+failed.join(', ')+'. 결과가 일부일 수 있습니다. 다시 검색해 주세요.':'';
   renderSummary();applyFilter();
  }catch(error){
