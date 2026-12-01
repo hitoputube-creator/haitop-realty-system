@@ -14,7 +14,7 @@ const summary=el('div','gps-summary'),results=el('div','gps-results'),more=el('b
 toolbar.append(form);section.append(status,summary,results,more);mount.append(section);
 let generation=0,matched=[],visible=0,busy=false,allMatched=[],failedNote='',typeFilter='';
 const TYPE_WORDS=['상가','오피스텔','아파트','사무실','토지','택지','공장','창고','주택','다가구주택','단독주택','다세대','빌라','상가주택','건물','빌딩','지식산업센터','주거'];
-function typeOf(e){return String(e.label||'').replace('상가·점포','상가').trim();}
+function typeOf(e){return String(e.label||'').replace('상가·점포','상가').replace('토지·택지','택지').trim();}
 function typed(e){const k=kindOf(e);return k==='listing'||k==='resource';}
 const KINDS=[['listing','매물'],['customer','고객관리'],['resource','자료'],['diary','상담·메모']];
 const onListPage=document.body.classList.contains('properties-page')||/(^|\/)properties\.html$/.test(location.pathname);
@@ -31,10 +31,10 @@ function renderSummary(){
  summary.replaceChildren(el('strong','gps-total',''));
  const counts=new Map();allMatched.forEach(e=>{const k=kindOf(e);counts.set(k,(counts.get(k)||0)+1);});
  KINDS.forEach(([k,name])=>{const label=el('label','gps-filter'),box=el('input');box.type='checkbox';box.checked=shown.has(k);
-  box.addEventListener('change',()=>{if(box.checked)shown.add(k);else shown.delete(k);label.classList.toggle('on',box.checked);applyFilter();});
+  box.addEventListener('change',()=>{if(box.checked)shown.add(k);else shown.delete(k);renderSummary();applyFilter();});
   label.classList.toggle('on',box.checked);label.append(box,el('span','',name+' '+(counts.get(k)||0)+'건'));summary.append(label);});
- const types=new Map();allMatched.filter(typed).forEach(e=>{const t=typeOf(e);if(t)types.set(t,(types.get(t)||0)+1);});
- if(typeFilter&&!types.has(typeFilter))types.set(typeFilter,allMatched.filter(e=>typed(e)&&(typeOf(e).includes(typeFilter)||String(e.group||'').includes(typeFilter))).length);
+ const types=new Map();allMatched.filter(e=>typed(e)&&shown.has(kindOf(e))).forEach(e=>{const t=typeOf(e);if(t)types.set(t,(types.get(t)||0)+1);});
+ if(typeFilter&&!types.has(typeFilter))types.set(typeFilter,allMatched.filter(e=>typed(e)&&shown.has(kindOf(e))&&(typeOf(e).includes(typeFilter)||String(e.group||'').includes(typeFilter))).length);
  if(types.size>1||typeFilter){const row=el('div','gps-types');row.append(el('span','gps-types-label','매물유형'));
   const chip=(name,value,count)=>{const b=el('button','gps-type'+(typeFilter===value?' on':''),count==null?name:name+' '+count);b.type='button';b.addEventListener('click',()=>{typeFilter=value;renderSummary();applyFilter();});row.append(b);};
   chip('전체','',null);[...types].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko')).forEach(([t,c])=>chip(t,t,c));summary.append(row);}
