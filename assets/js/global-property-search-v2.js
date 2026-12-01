@@ -14,11 +14,12 @@ const summary=el('div','gps-summary'),results=el('div','gps-results'),more=el('b
 toolbar.append(form);section.append(status,summary,results,more);mount.append(section);
 let generation=0,matched=[],visible=0,busy=false,allMatched=[],failedNote='';
 const KINDS=[['listing','매물'],['customer','고객관리'],['resource','자료'],['diary','상담·메모']];
-const onListPage=/(^|\/)properties\.html$/.test(location.pathname);
+const onListPage=document.body.classList.contains('properties-page')||/(^|\/)properties\.html$/.test(location.pathname);
 const shown=new Set(onListPage?['listing']:KINDS.map(k=>k[0]));
 function kindOf(e){const p=String(e.key||'').split(':')[0];return p==='unit'||p==='parcel'?'resource':p;}
 function applyFilter(){
- matched=allMatched.filter(e=>shown.has(kindOf(e)));results.replaceChildren();visible=0;more.hidden=true;
+ const order=k=>KINDS.findIndex(x=>x[0]===k);
+ matched=allMatched.filter(e=>shown.has(kindOf(e))).map((e,i)=>[e,i]).sort((a,b)=>order(kindOf(a[0]))-order(kindOf(b[0]))||a[1]-b[1]).map(x=>x[0]);results.replaceChildren();visible=0;more.hidden=true;
  status.textContent=failedNote||(!allMatched.length?'검색 결과가 없습니다.':!matched.length?'체크한 항목에는 결과가 없습니다. 위에서 다른 항목을 체크해 보세요.':'');
  showMore();
 }
