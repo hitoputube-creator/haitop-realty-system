@@ -73,3 +73,29 @@ document.addEventListener('DOMContentLoaded', () => {
   st.textContent = css;
   (document.head || document.documentElement).appendChild(st);
 })();
+
+// 하이탑 전용: 상단 로고를 하이탑 로고 이미지(금색 바탕 남색 HT)로 바꾼다. 케이탑은 그대로 둔다.
+(function () {
+  if (OfficeConfig.id === "ktop") return;
+  if (document.getElementById("hitop-logo-image-style")) return;
+  const LOGO = "https://hitoputube-creator.github.io/haitop-realty-system/assets/images/hitop-logo.png?v=20261201";
+  const P0 = "html:root body ";
+  const list = [".header .logo-icon", ".topbar .logo-icon", ".topbar .logo", ".brand-mark", ".topbar .brand-mark", ".ph-logo"];
+  const sels = suffix => list.map(s => P0 + s + suffix).join(",");
+  const css = sels("") + "{background:url('" + LOGO + "') center/cover no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;overflow:hidden!important}"
+    + sels("::before") + "{content:none!important;display:none!important}"
+    + sels("::after") + "{display:none!important}";
+  const st = document.createElement("style");
+  st.id = "hitop-logo-image-style";
+  st.textContent = css;
+  (document.head || document.documentElement).appendChild(st);
+  const setIcon = () => {
+    const head = document.head; if (!head) return;
+    head.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(n => n.remove());
+    [["icon", "image/png"], ["apple-touch-icon", ""]].forEach(([rel, type]) => {
+      const l = document.createElement("link"); l.rel = rel; if (type) l.type = type; l.href = LOGO; head.appendChild(l);
+    });
+  };
+  if (document.head) setIcon(); else document.addEventListener("DOMContentLoaded", setIcon);
+})();
+
