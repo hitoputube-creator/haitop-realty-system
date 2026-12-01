@@ -42,3 +42,8 @@
 .gps-content{grid-column:1/-1;margin:0;white-space:pre-wrap;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;background:#f5f9f7;border:solid #f5f9f7;border-width:7px 10px;border-radius:8px;padding:0}
 .gps-content.open{display:block;-webkit-line-clamp:unset}
 @media(min-width:851px){.gps-result{grid-template-columns:80px minmax(160px,1.3fr) minmax(180px,1fr) minmax(110px,.7fr) 140px;gap:8px 14px;padding:12px 0}.gps-actions{grid-column:5;grid-row:1}.gps-content{grid-column:2/5}}
+
+.gps-summary .gps-types{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;font-size:13px}
+.gps-summary .gps-types-label{color:var(--txt,#234c49);font-weight:600;margin-right:4px}
+.gps .gps-type{font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid #c9d8d2;background:#fff;color:var(--txt,#234c49);line-height:1.4}
+.gps .gps-type.on{background:var(--gold,#25675f);border-color:var(--gold,#25675f);color:#fff;font-weight:600}
