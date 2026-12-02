@@ -733,7 +733,7 @@
     if (state.loading) body = '<div class="lo-loading">건축물대장·토지 자료를 불러오는 중…</div>';
     else if (!state.info || !state.info.address) body = '<div class="lo-empty">지도검색주소가 없어서 자료를 조회하지 못했어요. 주소를 입력하면 자동으로 보여 드려요.</div><div class="lo-grid" style="margin-top:10px">' + cardRegistry() + '</div>';
     else if (state.error) body = '<div class="lo-warn">자료를 불러오지 못했어요: ' + esc(state.error) + '</div><div class="lo-grid" style="margin-top:10px">' + cardRegistry() + '</div>';
-    else body = '<div class="lo-grid">' + cardRegistry() + cardBuilding(state.data) + cardLand(state.data) + cardLandUse(state.data) + cardMap(state.data) + cardFloor() + '</div>';
+    else body = (state.data && state.data.notice ? '<div class="lo-warn" style="margin:0 0 10px">⚠ ' + esc(state.data.notice) + '</div>' : '') + '<div class="lo-grid">' + cardRegistry() + cardBuilding(state.data) + cardLand(state.data) + cardLandUse(state.data) + cardMap(state.data) + cardFloor() + '</div>';
     // 서류 보관(건축물대장·등기부 파일) 영역을 같은 박스 안 아래쪽으로 합친다.
     root.innerHTML = '<section class="detail-section">' + head + body + othersBlock() + '<div class="lo-docs-note">서류 파일은 홈페이지에 공개되지 않고, 로그인한 직원만 열람할 수 있어요. (PDF·사진, 파일당 30MB 이하)</div></section>';
     loadFloorThumbs();
@@ -811,7 +811,8 @@
       try {
         state.data = await fetchOverview(state.info);
         await enrichUnit(state.data);
-        try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: state.data })); } catch (e) {}
+        // 브이월드가 멈춰 건축물대장만 받은 결과(partial)는 저장하지 않아, 다음에 열 때 토지 자료를 다시 받아 오게 한다.
+        if (!state.data.partial) { try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: state.data })); } catch (e) {} }
       } catch (e) { state.error = e && e.name === "AbortError" ? "응답이 너무 오래 걸려요. 잠시 뒤 새로고침해 주세요." : (e && e.message) || "알 수 없는 오류"; }
     }
     state.loading = false; render();
