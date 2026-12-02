@@ -29,7 +29,10 @@
     #sysAudit button{height:30px;border:1px solid #25675f;border-radius:6px;padding:0 11px;background:#25675f;color:#fff;font-weight:800;font-size:12px;cursor:pointer}#sysAudit button:disabled{opacity:.55;cursor:default}
     #sysAudit details{margin-top:7px}#sysAudit summary{font-size:12px;color:#25675f;cursor:pointer;width:max-content;font-weight:800}#sysAudit .sys-limit{margin:7px 0}#sysOutput{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     #sysOutput h3{font-size:13px;margin:6px 0;color:#1e293b}#sysOutput ul{padding:0;list-style:none;margin:0}#sysOutput li{padding:5px 0;border-top:1px solid #eef2f6;display:grid;grid-template-columns:minmax(60px,auto) 1fr;align-items:start;gap:6px;font-size:12px}#sysOutput strong{font-weight:800}#sysOutput small{display:block;color:#475569;font-size:11.5px;margin-top:2px}
-    @media(max-width:620px){#sysOutput{grid-template-columns:1fr}#sysAudit{padding:10px 12px}}
+    #sysAuto{margin-top:6px !important;font-weight:700}#sysAuto[data-state="missed"]{color:#9b2522}#sysRecordsHint{margin-bottom:4px !important}#sysHistory{max-height:230px;overflow:auto;margin-top:5px}
+    #sysHistory .sys-entry{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #e2e8f0;font-size:12px}#sysHistory .sys-entry > div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#sysHistory button{height:26px;border-color:#cbd5e1;color:#25675f;background:#fff}
+    #sysArchived:not([hidden]){border-top:1px solid #e2e8f0;margin-top:7px;padding-top:7px}#sysArchived .sys-archive-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-height:300px;overflow:auto}#sysArchived ul{list-style:none;padding:0}#sysArchived li{display:flex;gap:6px;padding:4px 0;align-items:start;font-size:12px}#sysArchived small{display:block;color:#475569}
+    @media(max-width:620px){#sysOutput,#sysArchived .sys-archive-cols{grid-template-columns:1fr}#sysAudit{padding:10px 12px}}
   </style>
 </head>
 <body class="resources-page" data-nav-active="tools">
@@ -61,8 +64,10 @@
     <section id="sysAudit" aria-labelledby="sysTitle" hidden>
       <div class="sys-top">
         <div class="sys-main"><h2 id="sysTitle">시스템 오류·보안 점검</h2><p id="sysMeta" aria-live="polite">결과를 불러오는 중…</p></div>
-        <div class="sys-actions"><span id="sysHealth" class="sys-chip">오류 확인 중</span><span id="sysSec" class="sys-chip">보안 확인 중</span><button id="sysRun" type="button" disabled>지금 점검</button></div>
+        <div class="sys-actions"><span id="sysDone" class="sys-chip">실행 확인 중</span><span id="sysHealth" class="sys-chip">오류 확인 중</span><span id="sysSec" class="sys-chip">보안 확인 중</span><button id="sysRun" type="button" disabled>지금 점검</button></div>
       </div>
+      <p id="sysAuto" aria-live="polite"></p>
+      <details id="sysRecords"><summary>점검 기록</summary><p id="sysRecordsHint">Supabase에 저장된 최근 30회 · 최대 120일</p><div id="sysHistory"></div><div id="sysArchived" hidden></div></details>
       <details id="sysDetails"><summary>점검 결과 보기</summary><p class="sys-limit">운영 주소의 응답과 하이탑 Supabase의 기본 권한 설정을 확인합니다. 로그인 후 기능, 케이탑 DB 권한, GitHub·Vercel 계정 보안은 이 점검에 포함되지 않습니다.</p><div id="sysOutput"></div></details>
     </section>
 
@@ -110,12 +115,32 @@
 (async function(){
   if(typeof OfficeConfig==='undefined'||OfficeConfig.id!=='hitop'||typeof hitopAuthClient==='undefined')return;
   const root=document.getElementById('sysAudit'), meta=document.getElementById('sysMeta'), h=document.getElementById('sysHealth'), s=document.getElementById('sysSec'), b=document.getElementById('sysRun'), out=document.getElementById('sysOutput');
+  const done=document.getElementById('sysDone'), auto=document.getElementById('sysAuto'), hist=document.getElementById('sysHistory'), archived=document.getElementById('sysArchived');
   const timer=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'});
   const labels={ok:'정상',warn:'확인 필요',error:'오류',unknown:'미확인',pending:'점검 중'};
   function chip(el,text,state){el.textContent=text;el.className='sys-chip '+(state||'');}
   function group(title, rows){const block=document.createElement('section'), head=document.createElement('h3'), list=document.createElement('ul');head.textContent=title;block.append(head,list);[...rows].sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok')).forEach(row=>{const li=document.createElement('li'), status=document.createElement('span'), info=document.createElement('div'), name=document.createElement('strong'), note=document.createElement('small');chip(status,labels[row.state]||'미확인',row.state);name.textContent=row.label;note.textContent=[row.code?'HTTP '+row.code:'',row.note].filter(Boolean).join(' · ');info.append(name,note);li.append(status,info);list.append(li);});return block;}
   async function report(){const r=await hitopAuthClient.rpc('hitop_system_check_report');if(r.error)throw r.error;return r.data;}
-  function render(r){root.hidden=false;b.disabled=false;if(r.empty){meta.textContent='아직 점검 결과 없음 · 매주 월요일 오전 10시 자동 실행';chip(h,'오류 미점검');chip(s,'보안 미점검');return;}
+  async function refreshHistory(){
+    try{
+      const {data,error}=await hitopAuthClient.rpc('hitop_system_check_history'); if(error||!data)throw Error('history');
+      auto.dataset.state=data.auto_state||'';
+      const autoMap={scheduled:'자동 점검 예정 · 첫 실행 12월 7일 월요일 오전 10시',waiting:'자동 점검 실행 확인 중',running:'자동 점검 진행 중',complete:'이번 주 자동 점검 완료',missed:'이번 주 자동 점검 미실행'};
+      auto.textContent=(autoMap[data.auto_state]||'자동 점검 상태 미확인')+(data.last_auto_at?' · 최근 자동 실행 '+timer.format(new Date(data.last_auto_at)):'');
+      const rows=data.runs||[];const elements=rows.map(x=>{
+        const row=document.createElement('div'), body=document.createElement('div'), date=document.createElement('strong'), st=document.createElement('span'), typ=document.createElement('span'), sum=document.createElement('span'), button=document.createElement('button'); row.className='sys-entry'; date.textContent=timer.format(new Date(x.finished_at||x.started_at));
+        chip(st,x.finished_at?'점검 완료':'점검 중',x.finished_at?'ok':'');chip(typ,x.source==='schedule'?'자동':'수동');
+        const err=x.http.filter(v=>v.state==='error').length,unk=x.http.filter(v=>v.state==='unknown').length,warn=x.security.filter(v=>v.state!=='ok').length;
+        sum.textContent=x.finished_at?'오류 '+err+'건 · 보안 확인 '+warn+'건'+(unk?' · 미확인 '+unk+'건':''):'완료 대기 중';
+        body.append(date,st,typ,sum);button.type='button';button.textContent='결과 보기';button.setAttribute('aria-label',date.textContent+' '+typ.textContent+' 점검 결과 보기');
+        button.addEventListener('click',()=>{const label=document.createElement('h3'),cols=document.createElement('div');label.textContent=date.textContent+' '+typ.textContent+' 점검 결과';cols.className='sys-archive-cols';cols.append(group('운영 주소 응답',x.http),group('하이탑 기본 권한',x.security));archived.replaceChildren(label,cols);archived.hidden=false;});
+        row.append(body,button);return row;
+      });
+      if(elements.length)hist.replaceChildren(...elements);else hist.textContent='저장된 점검 기록이 없어요.';
+    }catch(e){auto.textContent='자동 점검 상태를 확인하지 못했어요.';hist.textContent='점검 기록을 불러오지 못했어요. 새로고침해 주세요.';}
+  }
+  function render(r){root.hidden=false;b.disabled=false;if(r.empty){chip(done,'미실행','unknown');meta.textContent='아직 점검 결과 없음 · 매주 월요일 오전 10시 자동 실행';chip(h,'오류 미점검');chip(s,'보안 미점검');return;}
+    chip(done,r.finished_at?'점검 완료':'점검 중',r.finished_at?'ok':'');
     const rows=r.http||[], sec=r.security||[];
     const err=rows.filter(x=>x.state==='error').length, unknown=rows.filter(x=>x.state==='unknown').length;
     const warn=sec.filter(x=>x.state!=='ok').length;
@@ -125,7 +150,7 @@
     out.replaceChildren(group('운영 주소 응답 · '+rows.length+'개',rows),group('하이탑 기본 권한 · '+sec.length+'개',sec));
   }
   async function follow(r){for(let i=0;r.id&&!r.finished_at&&i<12;i++){b.disabled=true;await new Promise(resolve=>setTimeout(resolve,1400));r=await report();if(!r)return;render(r);}}
-  try{await window.hitopAuthReady;const r=await report();if(!r)return;render(r);b.addEventListener('click',async()=>{b.disabled=true;meta.textContent='서버에서 점검을 시작하는 중…';try{const run=await hitopAuthClient.rpc('hitop_system_check_start');if(run.error)throw run.error;const latest=await report();if(latest){render(latest);await follow(latest);}}catch(e){meta.textContent='점검을 시작하거나 결과를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';}finally{b.disabled=false;}});await follow(r);b.disabled=false;}catch(e){const admin=await hitopAuthClient.rpc('is_admin').catch(()=>null);if(admin&&admin.data===true){root.hidden=false;meta.textContent='점검 결과에 연결하지 못했어요. 페이지를 새로고침해 주세요.';} }
+  try{await window.hitopAuthReady;const r=await report();if(!r)return;render(r);await refreshHistory();document.getElementById('sysRecords').addEventListener('toggle',e=>{if(e.currentTarget.open)refreshHistory();});b.addEventListener('click',async()=>{b.disabled=true;meta.textContent='서버에서 점검을 시작하는 중…';try{const run=await hitopAuthClient.rpc('hitop_system_check_start');if(run.error)throw run.error;const latest=await report();if(latest){render(latest);await follow(latest);await refreshHistory();}}catch(e){meta.textContent='점검을 시작하거나 결과를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';}finally{b.disabled=false;}});await follow(r);if(r.id&&!r.finished_at)await refreshHistory();b.disabled=false;}catch(e){const admin=await hitopAuthClient.rpc('is_admin').catch(()=>null);if(admin&&admin.data===true){root.hidden=false;meta.textContent='점검 결과에 연결하지 못했어요. 페이지를 새로고침해 주세요.';} }
 })();
 </script>
 </body>
