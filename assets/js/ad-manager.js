@@ -307,6 +307,8 @@
       '<a class="ad-studio" href="https://hitoputube-creator.github.io/hitop-content-studio/?office=' + (IS_KTOP ? "ktop" : "hitop") + "&id=" + encodeURIComponent(l.id) + '" target="_blank" rel="noopener" title="콘텐츠 만들기">🎬</a>';
   }
 
+  function isSocialChannel(c) { return c && ['youtube', 'instagram', 'threads', 'facebook', 'clip'].indexOf(c.k) >= 0; }
+  var socialBusy = {};
   function cellHtml(l, c, withLabel) {
     var cls = "none", d = "+", ro = false, title = c.label + " · 없음 (누르면 입력)";
     if (c.virtual) {
@@ -321,7 +323,14 @@
         title = c.label + " · " + ST[a.status] + (a.posted_at ? " · 올린 날 " + a.posted_at : "") + (a.ends_at ? " · 만료 " + a.ends_at : "") + (a.memo ? " · " + a.memo : "");
       }
     }
-    return '<button type="button" class="ad-cell ' + cls + (ro ? " ro" : "") + '" data-l="' + esc(l.id) + '" data-ch="' + c.k + '" title="' + esc(title) + '">' +
+    var social = isSocialChannel(c), extra = '';
+    if (social) {
+      var on = !!(l.ads[c.k] && l.ads[c.k].status === 'live');
+      d = on ? 'ON' : 'OFF';
+      title = c.label + ' 광고 기록 ' + d + ' · 누르면 ' + (on ? '끄기' : '켜기') + ' (실제 SNS 게시물은 바뀌지 않음)';
+      extra = ' role="switch" aria-checked="' + String(on) + '"' + (socialBusy[l.id + ':' + c.k] ? ' disabled aria-busy="true"' : '');
+    }
+    return '<button type="button" class="ad-cell ' + cls + (social ? ' ad-social-switch' : '') + (ro ? " ro" : "") + '" data-l="' + esc(l.id) + '" data-ch="' + c.k + '" title="' + esc(title) + '"' + extra + '>' +
       (withLabel ? '<span class="c">' + esc(c.short) + "</span>" : "") + '<i class="dot ' + cls + '"></i><span class="d">' + esc(d) + "</span></button>";
   }
 
@@ -447,6 +456,40 @@
     if (w.error) throw w.error;
   }
 
+  async function toggleSocial(l, c) {
+    var key = l.id + ':' + c.k;
+    if (socialBusy[key]) return;
+    var previous = l.ads[c.k], on = !!(previous && previous.status === 'live');
+    if (!on && isDone(l)) { toast('거래완료 매물은 광고 기록을 켤 수 없어요'); return; }
+    var status = on ? 'ended' : 'live';
+    socialBusy[key] = true;
+    document.querySelectorAll('.ad-social-switch').forEach(function (el) {
+      if (el.dataset.l === l.id && el.dataset.ch === c.k) { el.disabled = true; el.setAttribute('aria-busy', 'true'); }
+    });
+    try {
+      var stored;
+      if (state.mode === 'ai') {
+        var fields = { status: status };
+        ['url', 'posted_at', 'ends_at', 'memo', 'proof_url', 'notice_at'].forEach(function (f) { if (previous && previous[f] != null) fields[f] = previous[f]; });
+        await saveAd(l.id, c.k, fields);
+        stored = Object.assign({}, previous || {}, { status: status });
+      } else {
+        var query = previous && previous.id
+          ? client.from('ad_posts').update({ status: status, updated_by: '소장님' }).eq('id', previous.id).eq('status', previous.status)
+          : client.from('ad_posts').insert({ listing_id: l.id, channel: c.k, status: status, updated_by: '소장님' });
+        var saved = await query.select('*').single();
+        if (saved.error || !saved.data) throw saved.error || new Error('저장 결과 없음');
+        stored = saved.data;
+      }
+      l.ads[c.k] = stored;
+      toast(c.label + ' 광고 기록 ' + (on ? 'OFF' : 'ON') + ' · SNS 게시물은 바뀌지 않아요');
+    } catch (e) {
+      toast('저장하지 못했어요. 새로고침 후 다시 시도해 주세요.');
+    } finally {
+      delete socialBusy[key]; render();
+    }
+  }
+
   async function togglePublic(l) {
     if (state.mode === "ai") return;
     var next = !l.isPublic;
@@ -463,6 +506,7 @@
   // ===== 칸 편집 창 =====
   function openEditor(l, c) {
     if (c.virtual) { togglePublic(l); return; }
+    if (isSocialChannel(c)) { toggleSocial(l, c); return; }
     var a = l.ads[c.k] || {};
     var status = a.status || "live";
     var dlg = $("adEdit"), f = $("adEditForm");
