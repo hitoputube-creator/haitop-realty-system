@@ -205,6 +205,11 @@
     var n = CHANNELS.filter(function (c) { return c.virtual ? l.isPublic : (l.ads[c.k] && l.ads[c.k].status === "live"); });
     return n.map(function (c) { return c.k; });
   }
+  function countLiveByChannel(list) {
+    var counts = {}; CHANNELS.forEach(function (c) { counts[c.k] = 0; });
+    list.forEach(function (l) { liveChannels(l).forEach(function (key) { counts[key]++; }); });
+    return counts;
+  }
   function isDone(l) { return l.status === "거래완료"; }
   function takedownItems(l) {
     var items = [];
@@ -354,6 +359,9 @@
 
     // 페이지 나누기: 한 번에 PAGE_SIZE건씩 보여준다.
     var total = list.length;
+    var channelCounts = countLiveByChannel(list);
+    var channelCountText = function (c) { return channelCounts[c.k] + "건"; };
+    var channelBadge = function (c) { return '<span class="ad-ch-count' + (channelCounts[c.k] ? '' : ' zero') + '" title="현재 검색·분류 조건의 게시중 매물 수">' + channelCountText(c) + '</span>'; };
     var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     if (state.page > pages) state.page = pages;
     if (state.page < 1) state.page = 1;
@@ -365,7 +373,7 @@
     var hold = function (l) { return l.status === "보류" ? ' <span class="ad-flag bad">보류</span>' : ""; };
     var table = '<div class="ad-table-wrap"><table class="ad-table"><thead><tr>' +
       '<th class="ad-th-info">매물 (' + total + ')</th><th class="ad-th-price">금액</th><th>면적</th><th class="ad-th-count">광고</th>' +
-      CHANNELS.map(function (c, i) { return '<th class="ad-th-ch' + (i === 0 ? " first" : "") + '">' + esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      CHANNELS.map(function (c, i) { return '<th scope="col" class="ad-th-ch' + (i === 0 ? " first" : "") + '"><span class="ad-ch-title">' + esc(c.label) + '</span>' + channelBadge(c) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       list.map(function (l) {
         return '<tr><td class="ad-info"><div class="ad-lname">' + typeBadge(l) + nameLink(l) + hold(l) + "</div>" + addr(l) + flagsHtml(l, fl[l.id]) + "</td>" +
           '<td class="ad-price">' + priceHtml(l) + '</td><td class="ad-area">' + (l.area ? esc(areaText(l.area)) : '<span class="ad-muted">—</span>') + '</td><td class="ad-countcell">' + countPill(l) + "</td>" +
@@ -377,7 +385,8 @@
         addr(l) + flagsHtml(l, fl[l.id]) +
         '<div class="ad-mgrid">' + CHANNELS.map(function (c) { return cellHtml(l, c, true); }).join("") + "</div></div>";
     }).join("") + "</div>";
-    $("adBoard").innerHTML = table + cards + pagerHtml(state.page, pages, total, from, list.length);
+    var mobileCounts = '<div class="ad-mobile-ch-counts" aria-label="현재 목록의 채널별 게시중 매물 수">' + CHANNELS.map(function (c) { return '<span class="ad-mobile-ch-item">' + esc(c.label) + channelBadge(c) + '</span>'; }).join('') + '</div>';
+    $("adBoard").innerHTML = table + mobileCounts + cards + pagerHtml(state.page, pages, total, from, list.length);
   }
 
   function pagerHtml(page, pages, total, from, shown) {
@@ -399,8 +408,7 @@
 
   function renderStats(active) {
     var box = $("adStats");
-    var liveBy = {}; CHANNELS.forEach(function (c) { liveBy[c.k] = 0; });
-    active.forEach(function (l) { liveChannels(l).forEach(function (k) { liveBy[k]++; }); });
+    var liveBy = countLiveByChannel(active);
     var maxLive = Math.max.apply(null, CHANNELS.map(function (c) { return liveBy[c.k]; }).concat([1]));
     var left = "<h3>채널별 게시중</h3>" + CHANNELS.map(function (c) {
       return '<div class="ad-statrow"><span>' + esc(c.label) + '</span><div class="ad-bartrack"><div class="ad-barfill" style="width:' + Math.round(liveBy[c.k] / maxLive * 100) + '%"></div></div><span class="v">' + liveBy[c.k] + "</span></div>";
