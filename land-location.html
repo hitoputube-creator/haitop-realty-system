@@ -133,12 +133,10 @@
       </div>
       </div>
       <p id="parcelViewLegend" class="map-help" hidden></p>
-      <details class="info-fold"><summary>ⓘ 안내 · 업데이트 현황</summary>
-      <div class="building-update-status"><p id="parcelBuildingSnapshot" class="source-note" role="status" aria-live="polite">건물 업데이트 현황 · 저장 자료를 불러오는 중입니다.</p><button class="btn" id="parcelBuildingUpdate" type="button" aria-label="건물 현황 업데이트" title="건물 현황 업데이트">업데이트</button></div>
-      <div class="building-update-status"><p id="parcelOwnershipSnapshot" class="source-note" role="status" aria-live="polite">소유 구분 현황 · 저장 자료를 불러오는 중입니다.</p><button class="btn" id="parcelOwnershipUpdate" type="button" aria-label="소유 구분 업데이트" title="소유 구분 업데이트">업데이트</button></div>
-      <div class="building-update-status"><p id="parcelAddressSnapshot" class="source-note" role="status" aria-live="polite">소재지 지번 · LH 공고에 지번이 부여된 필지를 채우고, LH 자료가 없는 블럭은 직접 입력한 지번 5곳 이상(넓게 흩어진 필지)을 기준으로 나머지를 위치로 추정합니다.</p><button class="btn" id="parcelAddressUpdate" type="button" aria-label="소재지 지번 업데이트" title="소재지 지번 업데이트">업데이트</button></div>
-      <p class="map-help">PC에서는 마우스 휠로 최대 2,000%까지 확대·축소하고 드래그해서 이동할 수 있습니다. 모바일에서는 두 손가락으로 확대·축소하고 밀어서 이동할 수 있습니다.</p>
-      </details>
+      <div class="building-update-status" id="parcelUpdateBar">
+        <button class="btn" id="parcelUpdate" type="button" disabled title="이 블럭의 소재지 지번·건물 현황·소유 구분을 다시 확인합니다">업데이트</button>
+        <span id="parcelLastUpdate" class="update-date-tag" role="status">마지막 업데이트: 불러오는 중</span>
+      </div>
       <div id="blockViewBar" class="block-view-bar" hidden><button class="btn" type="button" data-bv="drawing" aria-pressed="true">블록 도면</button><button class="btn" type="button" data-bv="kakao" aria-pressed="false">카카오맵 위치</button></div>
       <div id="blockKakaoWrap" hidden><iframe id="blockKakaoFrame" title="카카오맵 블럭 위치" loading="lazy"></iframe></div>
       <div id="detailDrawing" hidden></div>
@@ -194,7 +192,7 @@
 <script src="assets/js/parcel-print.js?v=20261127-footer1"></script>
 <script src="assets/js/naver-links.js?v=20261004-2"></script>
 <script src="assets/js/land-parcel-sync.js?v=20261127-admin1"></script>
-<script src="assets/js/land-parcels.js?v=20261125-landscape-contact1"></script>
+<script src="assets/js/land-parcels.js?v=20261202-update-one1"></script>
 <script src="assets/js/unjeong-map.js?v=20261003-shared-map-1"></script>
 <script src="assets/js/land-location.js?v=20261119-blockview"></script>
 <script src="assets/js/land-block-view.js?v=20261119-1"></script>
