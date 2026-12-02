@@ -12,7 +12,7 @@
 .ad-btn.danger { background: var(--danger, #b42318); border-color: var(--danger, #b42318); color: #fff; }
 .ad-btn.sm { height: 26px; padding: 0 9px; font-size: 11.5px; border-radius: 6px; }
 
-.ad-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.ad-cards { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .ad-card { border: 1px solid var(--border-soft, #b5c4d1); border-radius: 12px; background: #fff; padding: 10px 12px; text-align: left; cursor: pointer; font: inherit; color: inherit; box-shadow: var(--box-depth, none); }
 .ad-card:hover, .ad-card.on { border-color: var(--gold, #25675f); box-shadow: 0 0 0 2px rgba(37,103,95,.15); }
 .ad-card .n { font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
@@ -181,3 +181,7 @@
 .ad-addr { max-width: 300px; }
 .ad-cell { min-width: 50px; padding: 4px 5px; }
 .ad-table th.ad-th-ch { padding-left: 3px; padding-right: 3px; }
+
+/* 동호수 강조 */
+.ad-unit { color: var(--gold, #25675f); font-weight: 800; background: rgba(37,103,95,.08); border-radius: 5px; padding: 0 4px; white-space: nowrap; }
+[data-office-theme="ktop"] .ad-unit { background: rgba(23,103,210,.08); }
