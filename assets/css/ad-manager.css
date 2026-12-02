@@ -115,3 +115,10 @@
 }
 @media (min-width: 761px) { .ad-cell .c { display: none; } }
 #adBoard{margin-bottom:14px}
+
+/* 페이지 나누기 */
+.ad-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 12px 0 16px; }
+.ad-pager .ad-btn.sm { min-width: 30px; }
+.ad-pager .ad-btn:disabled { opacity: .45; cursor: default; }
+.ad-pager-gap { padding: 0 2px; color: var(--sub, #68788a); }
+.ad-pager-info { margin-left: 8px; font-size: 11.5px; color: var(--sub, #68788a); }
