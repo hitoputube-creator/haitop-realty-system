@@ -34,6 +34,16 @@
   function priceSnapshot(d) { return [d.salePrice, d.deposit, d.monthlyRent, d.premium].filter(function (v) { return v != null && String(v).trim() !== ""; }).join("/") || null; }
 
   // ===== 매물 한 건 정리 =====
+  // 유형(대분류)은 매물관리 공용 규칙(storage.js normalizeListingCategory)을 그대로 따른다. 알 수 없으면 '미분류'.
+  function majorOf(raw, d) {
+    try {
+      if (typeof normalizeListingCategory === "function") {
+        var n = normalizeListingCategory({ type: raw.type, category1: raw.category1 || d.category1 || "", category2: raw.category2 || d.category2 || "" });
+        return n.majorKey ? n.majorLabel : "미분류";
+      }
+    } catch (_) {}
+    return raw.category1 || d.category1 || "미분류";
+  }
   function shapeListing(raw, ads, isAi) {
     var d = isAi ? raw : (raw.data && typeof raw.data === "object" ? raw.data : {});
     var deal = d.dealType || "";
@@ -50,6 +60,7 @@
       status: raw.status || "",
       cat1: raw.category1 || d.category1 || "",
       cat2: raw.category2 || d.category2 || "",
+      major: majorOf(raw, d),
       address: isAi ? (raw.address || "") : (raw.display_address || d.publicAddress || raw.address || ""),
       priceLabel: price.join(" · "),
       area: area ? String(area).replace(/평$/, "") + "평" : "",
@@ -117,9 +128,28 @@
     } else {
       diary.href = typeof OFFICE_DIARY_URL === "string" ? OFFICE_DIARY_URL : "https://haitop-realestate-diary.vercel.app/";
     }
-    var cats = {};
-    state.listings.forEach(function (l) { if (l.status !== "거래완료" && l.cat1) cats[l.cat1] = 1; });
-    $("adCat").innerHTML = '<option value="">종류 전체</option>' + Object.keys(cats).sort().map(function (c) { return '<option' + (c === state.cat ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
+  }
+
+  // ===== 유형별 구분 =====
+  var CAT_ORDER = ["상가·사무실", "토지", "주거용", "건물·빌딩", "공장·창고"];
+  function catOf(l) { return l.major || "미분류"; }
+  function renderCats(active, base) {
+    var box = $("adCats");
+    if (!box) return;
+    var all = {}, cnt = {};
+    active.forEach(function (l) { all[catOf(l)] = 1; });
+    base.forEach(function (l) { var c = catOf(l); cnt[c] = (cnt[c] || 0) + 1; });
+    if (state.cat) all[state.cat] = 1;
+    var keys = Object.keys(all).sort(function (a, b) {
+      var ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+      if (a === "미분류") ia = 999; if (b === "미분류") ib = 999;
+      if (ia < 0) ia = 500; if (ib < 0) ib = 500;
+      return ia - ib || a.localeCompare(b, "ko");
+    });
+    var chip = function (v, label, n) {
+      return '<button type="button" class="ad-cat' + (n ? "" : " zero") + '" data-cat="' + esc(v) + '" aria-pressed="' + (state.cat === v ? "true" : "false") + '">' + esc(label) + " <b>" + n + "</b></button>";
+    };
+    box.innerHTML = chip("", "전체", base.length) + keys.map(function (k) { return chip(k, k, cnt[k] || 0); }).join("");
   }
 
   // ===== 매물별 판단 =====
@@ -239,8 +269,7 @@
   function renderBoard(active, fl) {
     var q = state.search.trim().toLowerCase();
     var mode = state.card && state.card !== "takedown" && state.card !== "inq" ? state.card : state.filter;
-    var list = active.filter(function (l) {
-      if (state.cat && l.cat1 !== state.cat) return false;
+    var base = active.filter(function (l) {
       if (q && (l.title + " " + l.address + " " + l.cat2).toLowerCase().indexOf(q) < 0) return false;
       var f = fl[l.id], live = liveChannels(l).length;
       if (mode === "empty") return l.status !== "보류" && !live && !CHANNELS.some(function (c) { return l.ads[c.k] && l.ads[c.k].status === "todo"; });
@@ -251,6 +280,8 @@
       if (mode === "todo") return CHANNELS.some(function (c) { return l.ads[c.k] && l.ads[c.k].status === "todo"; });
       return true;
     });
+    renderCats(active, base);
+    var list = base.filter(function (l) { return !state.cat || catOf(l) === state.cat; });
     if (state.sort === "few") list.sort(function (a, b) { return liveChannels(a).length - liveChannels(b).length || String(b.created).localeCompare(String(a.created)); });
     else if (state.sort === "inq") list.sort(function (a, b) { return b.inqCount - a.inqCount || String(b.created).localeCompare(String(a.created)); });
     else list.sort(function (a, b) { return String(b.created).localeCompare(String(a.created)); });
@@ -443,6 +474,8 @@
   // ===== 이벤트 =====
   function findListing(id) { return state.listings.find(function (l) { return l.id === id; }); }
   document.addEventListener("click", function (e) {
+    var catBtn = e.target.closest("[data-cat]");
+    if (catBtn) { state.cat = catBtn.dataset.cat || ""; state.page = 1; render(); return; }
     var pg = e.target.closest("[data-page]");
     if (pg) {
       state.page = Number(pg.dataset.page) || 1;
@@ -467,7 +500,6 @@
     if (cell && !cell.classList.contains("ro")) { var l2 = findListing(cell.dataset.l); if (l2) openEditor(l2, CH[cell.dataset.ch]); }
   });
   $("adSearch").addEventListener("input", function () { state.search = this.value; state.page = 1; render(); });
-  $("adCat").addEventListener("change", function () { state.cat = this.value; state.page = 1; render(); });
   $("adFilter").addEventListener("change", function () { state.filter = this.value; state.card = ""; state.page = 1; render(); });
   $("adSort").addEventListener("change", function () { state.sort = this.value; state.page = 1; render(); });
   $("adReload").addEventListener("click", load);
