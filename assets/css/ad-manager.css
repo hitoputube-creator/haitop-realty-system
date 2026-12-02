@@ -122,3 +122,12 @@
 .ad-pager .ad-btn:disabled { opacity: .45; cursor: default; }
 .ad-pager-gap { padding: 0 2px; color: var(--sub, #68788a); }
 .ad-pager-info { margin-left: 8px; font-size: 11.5px; color: var(--sub, #68788a); }
+
+/* 유형별 구분 버튼 */
+.ad-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ad-cat { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border: 1px solid var(--line, #94a8b9); border-radius: 8px; background: #fff; color: var(--txt, #27323f); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ad-cat b { font-weight: 800; color: var(--sub, #68788a); }
+.ad-cat:hover { background: var(--panel2, #f7f9fb); }
+.ad-cat[aria-pressed="true"] { background: var(--gold, #25675f); border-color: var(--gold, #25675f); color: #fff; }
+.ad-cat[aria-pressed="true"] b { color: #fff; }
+.ad-cat.zero { opacity: .5; }
