@@ -14,6 +14,7 @@ const NAV_ITEMS = [
 // action 항목(전체 백업/계약문자)은 해당 함수가 현재 페이지에 없으면
 // properties.html로 이동해 자동 실행되도록 폴백한다(모든 화면에서 동일하게 동작 보장).
 const NAV_TOOLS = [
+  { label: "📢 광고관리", href: "ad-manager.html" },
   { label: "자료관리",  href: "resources.html" },
   { label: "특별 홍보물", href: "special-promos.html" },
   { label: "건물별 추천매물", href: "recommended-units.html" },

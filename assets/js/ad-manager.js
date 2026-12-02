@@ -1,0 +1,443 @@
+// ===== 광고관리 (광고전담 페이지) =====
+// 매물 × 채널 광고 현황을 한곳에서 관리한다.
+// - 직원 계정: listings / ad_posts / ad_inquiries 를 직접 읽고 쓴다.
+// - 광고담당 AI 계정: 고객·소유주 정보 없이 ai_ad_board / ai_ad_set 으로만 일한다.
+// - 거래완료 → 광고 '내려야 함' 전환과 업무일지 기록은 DB(트리거)가 자동으로 한다.
+(function () {
+  "use strict";
+  var IS_KTOP = typeof OfficeConfig !== "undefined" && OfficeConfig.id === "ktop";
+  var CHANNELS = [
+    { k: "pos", label: IS_KTOP ? "써브(네이버)" : "부동산포스", short: IS_KTOP ? "써브" : "포스", open: IS_KTOP ? "https://ma.serve.co.kr/main" : "https://new.rfine.kr/Pos/Regi_list.php", paid: true },
+    { k: "homepage", label: "홈페이지", short: "홈피", virtual: true },
+    { k: "youtube", label: "유튜브", short: "유튜브", open: "https://studio.youtube.com" },
+    { k: "instagram", label: "인스타", short: "인스타", open: "https://www.instagram.com" },
+    { k: "threads", label: "스레드", short: "스레드", open: "https://www.threads.net" },
+    { k: "facebook", label: "페이스북", short: "페북", open: "https://www.facebook.com" },
+    { k: "clip", label: "네이버클립", short: "클립" }
+  ].filter(function (c) { return !(IS_KTOP && c.k === "homepage"); });
+  var CH = {}; CHANNELS.forEach(function (c) { CH[c.k] = c; });
+  var ST = { todo: "올릴 예정", live: "게시중", take_down: "내려야 함", ended: "종료" };
+  var STALE_DAYS = 30, POS_SOON_DAYS = 7;
+
+  var state = { mode: "staff", aiName: "", listings: [], inquiries: [], card: "", search: "", cat: "", filter: "all", sort: "new" };
+  var client = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function todayStr() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }
+  function daysBetween(a, b) { return Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 864e5); }
+  function mmdd(d) { return d ? String(d).slice(5, 10).replace("-", ".") : ""; }
+  function toast(msg) { var t = document.createElement("div"); t.className = "ad-toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+  function urlFor(p) { try { return OfficeConfig.urlFor(p); } catch (_) { return p; } }
+  function safeUrl(u) { return /^https?:\/\//i.test(String(u || "")) ? u : ""; }
+  function priceSnapshot(d) { return [d.salePrice, d.deposit, d.monthlyRent, d.premium].filter(function (v) { return v != null && String(v).trim() !== ""; }).join("/") || null; }
+
+  // ===== 매물 한 건 정리 =====
+  function shapeListing(raw, ads, isAi) {
+    var d = isAi ? raw : (raw.data && typeof raw.data === "object" ? raw.data : {});
+    var deal = d.dealType || "";
+    var price = [];
+    if (d.salePrice) price.push((deal && deal !== "매매" ? deal + " " : "매매 ") + d.salePrice);
+    if (d.deposit || d.monthlyRent) price.push("보 " + (d.deposit || "-") + " / 월 " + (d.monthlyRent || "-"));
+    if (d.premium) price.push("권 " + d.premium);
+    var area = isAi ? raw.areaPy : (d.exclusiveAreaPy || d.areaPy);
+    var map = {};
+    (ads || []).forEach(function (a) { map[a.channel] = a; });
+    return {
+      id: raw.id,
+      title: raw.title || d.complexName || raw.address || raw.id,
+      status: raw.status || "",
+      cat1: raw.category1 || d.category1 || "",
+      cat2: raw.category2 || d.category2 || "",
+      address: isAi ? (raw.address || "") : (raw.display_address || d.publicAddress || raw.address || ""),
+      priceLabel: price.join(" · "),
+      area: area ? String(area).replace(/평$/, "") + "평" : "",
+      floor: d.floorInfo || "",
+      priceNow: isAi ? raw.priceNow : priceSnapshot(d),
+      isPublic: raw.is_public === true || (!isAi && d.is_public === true),
+      created: raw.created_at || "",
+      ads: map,
+      inqCount: isAi ? (raw.inquiries || 0) : 0
+    };
+  }
+
+  // ===== 불러오기 =====
+  async function load() {
+    $("adSub").textContent = "불러오는 중...";
+    if (window.hitopAuthReady) { var ok = await window.hitopAuthReady; if (!ok) return; }
+    client = window.hitopAuthClient || (typeof hitopAuthClient !== "undefined" ? hitopAuthClient : null);
+    if (!client) { $("adSub").textContent = "로그인 정보를 불러오지 못했어요."; return; }
+
+    state.aiName = "";
+    try { var who = await client.rpc("ai_whoami"); if (!who.error && who.data) state.aiName = who.data; } catch (_) {}
+    state.mode = state.aiName ? "ai" : "staff";
+
+    try {
+      if (state.mode === "ai") {
+        var b = await client.rpc("ai_ad_board");
+        if (b.error) throw b.error;
+        state.listings = (b.data || []).map(function (r) { return shapeListing(r, r.ads, true); });
+        state.inquiries = [];
+      } else {
+        var res = await Promise.all([
+          client.from("listings").select("id,type,title,status,data,is_public,created_at,display_address,address,category1,category2").range(0, 4999),
+          client.from("ad_posts").select("*").range(0, 9999),
+          client.from("ad_inquiries").select("id,listing_id,listing_title,channel,inquiry_date,customer_name,created_at").order("inquiry_date", { ascending: false }).range(0, 4999)
+        ]);
+        if (res[0].error) throw res[0].error;
+        if (res[1].error) throw res[1].error;
+        var adsBy = {};
+        (res[1].data || []).forEach(function (a) { (adsBy[a.listing_id] = adsBy[a.listing_id] || []).push(a); });
+        state.inquiries = res[2].error ? [] : (res[2].data || []);
+        var inqBy = {};
+        state.inquiries.forEach(function (q) { if (q.listing_id) inqBy[q.listing_id] = (inqBy[q.listing_id] || 0) + 1; });
+        state.listings = (res[0].data || [])
+          .filter(function (r) { return !(r.data && r.data.listingKind === "명단"); })
+          .map(function (r) { var x = shapeListing(r, adsBy[r.id], false); x.inqCount = inqBy[r.id] || 0; return x; });
+      }
+    } catch (e) {
+      var msg = String(e && e.message || e);
+      if (/ad_posts|ad_inquiries|ai_ad_board|schema cache|does not exist/i.test(msg)) {
+        $("adSub").textContent = "광고관리 표가 아직 이 부동산 DB에 없어요. (database/ktop-ad-manager.sql 을 먼저 실행해 주세요)";
+      } else {
+        $("adSub").textContent = "불러오지 못했어요: " + msg;
+      }
+      $("adBoard").innerHTML = "";
+      return;
+    }
+    setupChrome();
+    render();
+  }
+
+  function setupChrome() {
+    var diary = $("adDiaryLink");
+    if (state.mode === "ai") {
+      $("adInquiryBtn").hidden = true; diary.hidden = true;
+    } else {
+      diary.href = typeof OFFICE_DIARY_URL === "string" ? OFFICE_DIARY_URL : "https://haitop-realestate-diary.vercel.app/";
+    }
+    var cats = {};
+    state.listings.forEach(function (l) { if (l.status !== "거래완료" && l.cat1) cats[l.cat1] = 1; });
+    $("adCat").innerHTML = '<option value="">종류 전체</option>' + Object.keys(cats).sort().map(function (c) { return '<option' + (c === state.cat ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
+  }
+
+  // ===== 매물별 판단 =====
+  function liveChannels(l) {
+    var n = CHANNELS.filter(function (c) { return c.virtual ? l.isPublic : (l.ads[c.k] && l.ads[c.k].status === "live"); });
+    return n.map(function (c) { return c.k; });
+  }
+  function isDone(l) { return l.status === "거래완료"; }
+  function takedownItems(l) {
+    var items = [];
+    CHANNELS.forEach(function (c) {
+      if (c.virtual) { if (isDone(l) && l.isPublic) items.push({ ch: c, ad: null }); return; }
+      var a = l.ads[c.k]; if (!a) return;
+      if (a.status === "take_down" || (isDone(l) && a.status === "live")) items.push({ ch: c, ad: a });
+    });
+    return items;
+  }
+  function flagsOf(l) {
+    var t = todayStr(), f = { price: [], stale: [], posSoon: null, hold: false };
+    CHANNELS.forEach(function (c) {
+      var a = l.ads[c.k]; if (!a || a.status !== "live") return;
+      if (a.price_snapshot && l.priceNow && a.price_snapshot !== l.priceNow) f.price.push(c.short);
+      if (a.posted_at && daysBetween(a.posted_at, t) >= STALE_DAYS) f.stale.push(c.short);
+      if (c.k === "pos" && a.ends_at) { var dd = daysBetween(t, a.ends_at); if (dd <= POS_SOON_DAYS) f.posSoon = dd; }
+    });
+    f.hold = l.status === "보류" && liveChannels(l).length > 0;
+    return f;
+  }
+
+  // ===== 그리기 =====
+  function render() {
+    var active = state.listings.filter(function (l) { return !isDone(l); });
+    var tk = state.listings.filter(function (l) { return takedownItems(l).length; });
+    var empty = active.filter(function (l) { return l.status !== "보류" && !liveChannels(l).length && !CHANNELS.some(function (c) { return l.ads[c.k] && l.ads[c.k].status === "todo"; }); });
+    var fl = {}; active.forEach(function (l) { fl[l.id] = flagsOf(l); });
+    var price = active.filter(function (l) { return fl[l.id].price.length; });
+    var stale = active.filter(function (l) { return fl[l.id].stale.length; });
+    var posSoon = active.filter(function (l) { return fl[l.id].posSoon != null; });
+    var month = todayStr().slice(0, 7);
+    var inqMonth = state.inquiries.filter(function (q) { return String(q.inquiry_date).slice(0, 7) === month; }).length;
+    var liveAds = 0; active.forEach(function (l) { liveAds += liveChannels(l).length; });
+
+    $("adSub").textContent = (state.mode === "ai" ? "🤖 " + state.aiName + " 작업 모드 · " : "") + "진행 매물 " + active.length + "건 · 게시중 광고 " + liveAds + "개";
+
+    var cards = [
+      { k: "takedown", n: tk.length, l: "🚨 내려야 할 매물", cls: tk.length ? "red" : "green" },
+      { k: "empty", n: empty.length, l: "📭 광고 안 한 매물", cls: empty.length ? "orange" : "green" },
+      { k: "posend", n: posSoon.length, l: "⏰ " + CH.pos.short + " 만료 임박", cls: posSoon.length ? "orange" : "" },
+      { k: "price", n: price.length, l: "💰 가격 바뀜", cls: price.length ? "orange" : "" },
+      { k: "stale", n: stale.length, l: "🔁 재광고 추천", cls: "" },
+      { k: "inq", n: state.mode === "ai" ? "-" : inqMonth, l: "📞 이번 달 문의", cls: "" }
+    ];
+    $("adCards").innerHTML = cards.map(function (c) {
+      return '<button type="button" class="ad-card ' + c.cls + (state.card === c.k ? " on" : "") + '" data-card="' + c.k + '"><div class="n">' + c.n + '</div><div class="l">' + c.l + "</div></button>";
+    }).join("");
+
+    renderTakedown(tk);
+    renderBoard(active, fl);
+    renderStats(active);
+  }
+
+  function renderTakedown(list) {
+    var box = $("adTakedown");
+    if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var t = todayStr();
+    box.innerHTML = "<h3>🚨 거래완료 · 광고를 내려주세요 (" + list.length + "건)</h3>" +
+      '<div class="ad-note" style="margin-bottom:6px">내린 채널을 누르면 \'종료\'로 바뀌고 내린 시각이 기록돼요. 캡처 링크를 남겨두면 나중에 소명 자료가 돼요.</div>' +
+      list.map(function (l) {
+        var items = takedownItems(l);
+        var notice = null;
+        items.forEach(function (it) { if (it.ad && it.ad.notice_at && (!notice || it.ad.notice_at < notice)) notice = it.ad.notice_at; });
+        var dday = "";
+        if (notice) { var left = 3 - daysBetween(notice, t); dday = '<span class="ad-dday">통보 ' + mmdd(notice) + " · " + (left > 0 ? "D-" + left : left === 0 ? "오늘까지" : "기한 지남") + "</span>"; }
+        else { var since = items.map(function (it) { return it.ad && it.ad.takedown_requested_at; }).filter(Boolean).sort()[0]; if (since) dday = '<span class="ad-dday calm">완료 후 ' + Math.max(0, daysBetween(String(since).slice(0, 10), t)) + "일</span>"; }
+        return '<div class="ad-tk-row"><span class="ad-tk-name">' + nameLink(l) + "</span>" + dday + " " +
+          items.map(function (it) {
+            return '<button type="button" class="ad-chip" data-tk="' + esc(l.id) + '" data-ch="' + it.ch.k + '">✕ ' + esc(it.ch.label) + "</button>";
+          }).join(" ") + "</div>";
+      }).join("");
+  }
+
+  function nameLink(l) {
+    if (state.mode === "ai") return esc(l.title);
+    return '<a href="' + esc(urlFor("detail.html?id=" + encodeURIComponent(l.id))) + '" target="_blank" rel="noopener">' + esc(l.title) + "</a>";
+  }
+
+  function cellHtml(l, c, withLabel) {
+    var cls = "none", d = "—", ro = false, title = c.label;
+    if (c.virtual) {
+      if (l.isPublic) { cls = "live"; d = "공개"; }
+      ro = state.mode === "ai";
+      title = l.isPublic ? "홈페이지 공개 중 (누르면 비공개로)" : "홈페이지 비공개 (누르면 공개)";
+    } else {
+      var a = l.ads[c.k];
+      if (a) {
+        cls = a.status;
+        d = a.status === "live" ? mmdd(a.posted_at) || "게시" : a.status === "todo" ? "예정" : a.status === "take_down" ? "내림!" : "종료";
+        title = c.label + " · " + ST[a.status] + (a.posted_at ? " · 올린 날 " + a.posted_at : "") + (a.ends_at ? " · 만료 " + a.ends_at : "") + (a.memo ? " · " + a.memo : "");
+      }
+    }
+    return '<button type="button" class="ad-cell ' + cls + (ro ? " ro" : "") + '" data-l="' + esc(l.id) + '" data-ch="' + c.k + '" title="' + esc(title) + '">' +
+      (withLabel ? '<span class="c">' + esc(c.short) + "</span>" : "") + '<i class="dot ' + cls + '"></i><span class="d">' + esc(d) + "</span></button>";
+  }
+
+  function flagsHtml(l, f) {
+    var h = [];
+    if (f.hold) h.push('<span class="ad-flag bad">보류인데 광고중</span>');
+    if (f.posSoon != null) h.push('<span class="ad-flag warn">' + esc(CH.pos.short) + " 만료 " + (f.posSoon < 0 ? "지남" : f.posSoon === 0 ? "오늘" : "D-" + f.posSoon) + "</span>");
+    if (f.price.length) h.push('<span class="ad-flag warn">가격 바뀜: ' + esc(f.price.join("·")) + "</span>");
+    if (f.stale.length) h.push('<span class="ad-flag">재광고: ' + esc(f.stale.join("·")) + "</span>");
+    if (l.inqCount) h.push('<span class="ad-flag">📞 문의 ' + l.inqCount + "</span>");
+    if (state.mode !== "ai") h.push('<span class="ad-flag"><a href="https://hitoputube-creator.github.io/hitop-content-studio/?office=' + (IS_KTOP ? "ktop" : "hitop") + "&id=" + encodeURIComponent(l.id) + '" target="_blank" rel="noopener">🎬 콘텐츠 만들기</a></span>');
+    return h.length ? '<div class="ad-flags">' + h.join("") + "</div>" : "";
+  }
+
+  function renderBoard(active, fl) {
+    var q = state.search.trim().toLowerCase();
+    var mode = state.card && state.card !== "takedown" && state.card !== "inq" ? state.card : state.filter;
+    var list = active.filter(function (l) {
+      if (state.cat && l.cat1 !== state.cat) return false;
+      if (q && (l.title + " " + l.address + " " + l.cat2).toLowerCase().indexOf(q) < 0) return false;
+      var f = fl[l.id], live = liveChannels(l).length;
+      if (mode === "empty") return l.status !== "보류" && !live && !CHANNELS.some(function (c) { return l.ads[c.k] && l.ads[c.k].status === "todo"; });
+      if (mode === "live") return live > 0;
+      if (mode === "price") return f.price.length > 0;
+      if (mode === "stale") return f.stale.length > 0;
+      if (mode === "posend") return f.posSoon != null;
+      if (mode === "todo") return CHANNELS.some(function (c) { return l.ads[c.k] && l.ads[c.k].status === "todo"; });
+      return true;
+    });
+    if (state.sort === "few") list.sort(function (a, b) { return liveChannels(a).length - liveChannels(b).length || String(b.created).localeCompare(String(a.created)); });
+    else if (state.sort === "inq") list.sort(function (a, b) { return b.inqCount - a.inqCount || String(b.created).localeCompare(String(a.created)); });
+    else list.sort(function (a, b) { return String(b.created).localeCompare(String(a.created)); });
+
+    if (!list.length) { $("adBoard").innerHTML = '<div class="ad-empty">조건에 맞는 매물이 없어요.</div>'; return; }
+
+    var info = function (l) { return [l.cat2 || l.cat1, l.priceLabel, l.area, l.address].filter(Boolean).map(esc).join(" · "); };
+    var table = '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>매물 (' + list.length + ")</th>" +
+      CHANNELS.map(function (c) { return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      list.map(function (l) {
+        return '<tr><td><div class="ad-lname">' + nameLink(l) + (l.status === "보류" ? ' <span class="ad-flag bad">보류</span>' : "") + '</div><div class="ad-lmeta">' + info(l) + "</div>" + flagsHtml(l, fl[l.id]) + "</td>" +
+          CHANNELS.map(function (c) { return "<td>" + cellHtml(l, c, false) + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div>";
+    var cards = '<div class="ad-mcards">' + list.map(function (l) {
+      return '<div class="ad-mcard"><div class="ad-lname">' + nameLink(l) + '</div><div class="ad-lmeta">' + info(l) + "</div>" + flagsHtml(l, fl[l.id]) +
+        '<div class="ad-mgrid">' + CHANNELS.map(function (c) { return cellHtml(l, c, true); }).join("") + "</div></div>";
+    }).join("") + "</div>";
+    $("adBoard").innerHTML = table + cards;
+  }
+
+  function renderStats(active) {
+    var box = $("adStats");
+    var liveBy = {}; CHANNELS.forEach(function (c) { liveBy[c.k] = 0; });
+    active.forEach(function (l) { liveChannels(l).forEach(function (k) { liveBy[k]++; }); });
+    var maxLive = Math.max.apply(null, CHANNELS.map(function (c) { return liveBy[c.k]; }).concat([1]));
+    var left = "<h3>채널별 게시중</h3>" + CHANNELS.map(function (c) {
+      return '<div class="ad-statrow"><span>' + esc(c.label) + '</span><div class="ad-bartrack"><div class="ad-barfill" style="width:' + Math.round(liveBy[c.k] / maxLive * 100) + '%"></div></div><span class="v">' + liveBy[c.k] + "</span></div>";
+    }).join("");
+    var right = "";
+    if (state.mode !== "ai") {
+      var t = todayStr(), by = {}, total = 0;
+      state.inquiries.forEach(function (q) { if (daysBetween(String(q.inquiry_date), t) <= 90) { by[q.channel] = (by[q.channel] || 0) + 1; total++; } });
+      var keys = CHANNELS.map(function (c) { return c.k; }).concat(["other"]);
+      var maxQ = Math.max.apply(null, keys.map(function (k) { return by[k] || 0; }).concat([1]));
+      right = "<h3>어느 광고가 전화를 부르나 <span class=\"ad-note\">(최근 90일 문의 " + total + "건)</span></h3>" +
+        (total ? keys.filter(function (k) { return by[k]; }).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) {
+          var label = CH[k] ? CH[k].label : "기타";
+          return '<div class="ad-statrow"><span>' + esc(label) + '</span><div class="ad-bartrack"><div class="ad-barfill" style="width:' + Math.round(by[k] / maxQ * 100) + '%"></div></div><span class="v">' + by[k] + "</span></div>";
+        }).join("") : '<div class="ad-note">문의가 오면 위의 📞 문의 기록으로 "어느 광고 보고 연락했는지" 남겨 주세요. 업무일지에도 같이 적혀요.</div>') +
+        (state.inquiries.length ? '<div class="ad-note" style="margin-top:8px">최근: ' + state.inquiries.slice(0, 5).map(function (q) {
+          return mmdd(q.inquiry_date) + " " + esc((CH[q.channel] || { label: "기타" }).label) + " · " + esc(q.listing_title || "매물 미지정");
+        }).join(" / ") + "</div>" : "");
+    }
+    box.innerHTML = '<div class="ad-stats"><div>' + left + "</div><div>" + right + "</div></div>";
+  }
+
+  // ===== 저장 =====
+  async function saveAd(listingId, ch, fields) {
+    if (state.mode === "ai") {
+      var r = await client.rpc("ai_ad_set", {
+        p_listing_id: listingId, p_channel: ch, p_status: fields.status,
+        p_url: fields.url || null, p_posted_at: fields.posted_at || null, p_ends_at: fields.ends_at || null,
+        p_memo: fields.memo || null, p_proof_url: fields.proof_url || null, p_notice_at: fields.notice_at || null
+      });
+      if (r.error) throw r.error;
+      return;
+    }
+    var row = Object.assign({ listing_id: listingId, channel: ch, updated_by: "소장님" }, fields);
+    var w = await client.from("ad_posts").upsert(row, { onConflict: "listing_id,channel" });
+    if (w.error) throw w.error;
+  }
+
+  async function togglePublic(l) {
+    if (state.mode === "ai") return;
+    var next = !l.isPublic;
+    if (next && isDone(l)) { alert("거래완료 매물은 홈페이지에 공개할 수 없어요."); return; }
+    if (!confirm(next ? "이 매물을 홈페이지에 공개할까요?" : "이 매물을 홈페이지에서 비공개로 바꿀까요?")) return;
+    try {
+      if (typeof updateListingPublic === "function") await updateListingPublic(l.id, next);
+      else { var w = await client.from("listings").update({ is_public: next }).eq("id", l.id); if (w.error) throw w.error; }
+      toast(next ? "홈페이지에 공개했어요" : "홈페이지 비공개로 바꿨어요");
+      await load();
+    } catch (e) { alert("바꾸지 못했어요: " + e.message); }
+  }
+
+  // ===== 칸 편집 창 =====
+  function openEditor(l, c) {
+    if (c.virtual) { togglePublic(l); return; }
+    var a = l.ads[c.k] || {};
+    var status = a.status || "live";
+    var dlg = $("adEdit"), f = $("adEditForm");
+    var isTk = a.status === "take_down" || (isDone(l) && a.status === "live");
+    f.innerHTML =
+      "<h4>" + esc(c.label) + " 광고</h4><div class=\"sub\">" + esc(l.title) + (l.priceLabel ? " · " + esc(l.priceLabel) : "") + "</div>" +
+      '<div class="ad-seg" id="adSeg">' + ["todo", "live", "take_down", "ended"].map(function (s) { return '<button type="button" data-v="' + s + '" class="' + (s === status ? "on" : "") + '">' + ST[s] + "</button>"; }).join("") + "</div>" +
+      '<label>게시 링크</label><input type="url" name="url" placeholder="https://" value="' + esc(a.url || "") + '">' +
+      '<div class="row2"><div><label>올린 날</label><input type="date" name="posted_at" value="' + esc(a.posted_at || "") + '"></div>' +
+      (c.paid ? '<div><label>광고 만료일</label><input type="date" name="ends_at" value="' + esc(a.ends_at || "") + '"></div>' : "<div></div>") + "</div>" +
+      (c.paid && state.mode !== "ai" ? '<label>광고비 (원)</label><input type="number" name="cost" min="0" step="1000" value="' + esc(a.cost == null ? "" : a.cost) + '">' : "") +
+      '<label>메모</label><textarea name="memo" rows="2" placeholder="예: 쇼츠 2편, 썸네일 교체 필요">' + esc(a.memo || "") + "</textarea>" +
+      '<div id="adTkFields"' + (isTk || status === "take_down" || status === "ended" ? "" : " hidden") + '>' +
+      '<label>내림 확인 캡처 링크 (소명 자료)</label><input type="url" name="proof_url" placeholder="드라이브·사진 링크" value="' + esc(a.proof_url || "") + '">' +
+      '<label>지자체 삭제요청 통보일 <span class="ad-note">(통보일부터 3일 안에 내리면 과태료 면제)</span></label><input type="date" name="notice_at" value="' + esc(a.notice_at || "") + '"></div>' +
+      (a.removed_at ? '<div class="ad-note" style="margin-top:8px">내린 시각: ' + esc(String(a.removed_at).replace("T", " ").slice(0, 16)) + "</div>" : "") +
+      (a.updated_by ? '<div class="ad-note">마지막 수정: ' + esc(a.updated_by) + (a.updated_at ? " · " + esc(String(a.updated_at).slice(0, 10)) : "") + "</div>" : "") +
+      '<div class="acts"><span>' + (c.open ? '<a class="ad-btn sm" href="' + esc(c.open) + '" target="_blank" rel="noopener">' + esc(c.short) + " 열기 ↗</a>" : "") +
+      (safeUrl(a.url) ? ' <a class="ad-btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">게시물 보기 ↗</a>' : "") + "</span>" +
+      '<span><button type="button" class="ad-btn" value="cancel" id="adEditCancel">닫기</button> <button type="button" class="ad-btn main" id="adEditSave">저장</button></span></div>';
+    var cur = status;
+    f.querySelectorAll("#adSeg button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        cur = b.dataset.v;
+        f.querySelectorAll("#adSeg button").forEach(function (x) { x.classList.toggle("on", x === b); });
+        $("adTkFields").hidden = !(cur === "take_down" || cur === "ended");
+      });
+    });
+    $("adEditCancel").onclick = function () { dlg.close(); };
+    $("adEditSave").onclick = async function () {
+      var v = function (n) { var el = f.elements[n]; return el ? el.value.trim() : ""; };
+      var fields = { status: cur, url: v("url") || null, posted_at: v("posted_at") || null, memo: v("memo") || null };
+      if (c.paid) { fields.ends_at = v("ends_at") || null; if (f.elements.cost) fields.cost = v("cost") ? Math.round(Number(v("cost"))) : null; }
+      if (f.elements.proof_url) { fields.proof_url = v("proof_url") || null; fields.notice_at = v("notice_at") || null; }
+      if (fields.url && !safeUrl(fields.url)) { alert("게시 링크는 https:// 로 시작해야 해요."); return; }
+      if (fields.proof_url && !safeUrl(fields.proof_url)) { alert("캡처 링크는 https:// 로 시작해야 해요."); return; }
+      if (cur === "live" && isDone(l) && !confirm("거래완료 매물이에요. 그래도 게시중으로 둘까요? (단속 대상이 될 수 있어요)")) return;
+      this.disabled = true;
+      try { await saveAd(l.id, c.k, fields); dlg.close(); toast("저장했어요"); await load(); }
+      catch (e) { this.disabled = false; alert("저장하지 못했어요: " + e.message); }
+    };
+    dlg.showModal();
+  }
+
+  // 내려야 할 목록에서 바로 '내렸음'
+  async function quickTakedown(l, c) {
+    if (c.virtual) { await togglePublic(l); return; }
+    var proof = prompt(c.label + " 광고를 내렸나요?\n캡처 링크가 있으면 붙여 넣어 주세요 (없으면 비워두고 확인)", "");
+    if (proof === null) return;
+    proof = proof.trim();
+    if (proof && !safeUrl(proof)) { alert("링크는 https:// 로 시작해야 해요."); return; }
+    try { await saveAd(l.id, c.k, Object.assign({ status: "ended" }, proof ? { proof_url: proof } : {})); toast(c.label + " 종료 처리했어요"); await load(); }
+    catch (e) { alert("저장하지 못했어요: " + e.message); }
+  }
+
+  // ===== 문의 기록 창 =====
+  function openInquiry() {
+    var dlg = $("adInq"), f = $("adInqForm");
+    var opts = state.listings.filter(function (l) { return !isDone(l); }).sort(function (a, b) { return a.title.localeCompare(b.title, "ko"); });
+    f.innerHTML = "<h4>📞 광고 보고 온 문의 기록</h4><div class=\"sub\">업무일지에도 같이 적혀요. 어느 광고가 전화를 부르는지 쌓여요.</div>" +
+      '<label>어느 광고를 보고 연락했나요?</label><div class="ad-seg" id="adInqCh" style="grid-template-columns:repeat(4,1fr)">' +
+      CHANNELS.map(function (c) { return '<button type="button" data-v="' + c.k + '">' + esc(c.short) + "</button>"; }).join("") + '<button type="button" data-v="other">기타</button></div>' +
+      '<label>매물</label><input list="adInqList" name="listing" placeholder="매물 이름을 입력해 고르세요"><datalist id="adInqList">' +
+      opts.map(function (l) { return '<option value="' + esc(l.title) + '">'; }).join("") + "</datalist>" +
+      '<div class="row2"><div><label>문의 날짜</label><input type="date" name="date" value="' + todayStr() + '"></div><div><label>고객 이름</label><input name="name" placeholder="선택"></div></div>' +
+      '<label>메모</label><textarea name="memo" rows="2" placeholder="예: 창고 200평 이상 찾음, 다음 주 현장"></textarea>' +
+      '<div class="acts"><span></span><span><button type="button" class="ad-btn" id="adInqCancel">닫기</button> <button type="button" class="ad-btn main" id="adInqSave">기록</button></span></div>';
+    var ch = "";
+    f.querySelectorAll("#adInqCh button").forEach(function (b) {
+      b.addEventListener("click", function () { ch = b.dataset.v; f.querySelectorAll("#adInqCh button").forEach(function (x) { x.classList.toggle("on", x === b); x.style.background = x === b ? "var(--gold,#25675f)" : ""; x.style.color = x === b ? "#fff" : ""; }); });
+    });
+    $("adInqCancel").onclick = function () { dlg.close(); };
+    $("adInqSave").onclick = async function () {
+      if (!ch) { alert("어느 광고를 보고 연락했는지 골라 주세요."); return; }
+      var name = f.elements.listing.value.trim();
+      var l = opts.find(function (x) { return x.title === name; });
+      if (name && !l && !confirm("목록에 없는 매물 이름이에요. 매물 연결 없이 기록할까요?")) return;
+      this.disabled = true;
+      var row = { channel: ch, listing_id: l ? l.id : null, listing_title: l ? l.title : (name || null), inquiry_date: f.elements.date.value || todayStr(), customer_name: f.elements.name.value.trim() || null, memo: f.elements.memo.value.trim() || null, created_by: "광고관리" };
+      var w = await client.from("ad_inquiries").insert(row);
+      if (w.error) { this.disabled = false; alert("기록하지 못했어요: " + w.error.message); return; }
+      dlg.close(); toast("문의를 기록했어요 (업무일지에도 적었어요)"); await load();
+    };
+    dlg.showModal();
+  }
+
+  // ===== 이벤트 =====
+  function findListing(id) { return state.listings.find(function (l) { return l.id === id; }); }
+  document.addEventListener("click", function (e) {
+    var card = e.target.closest("[data-card]");
+    if (card) {
+      var k = card.dataset.card;
+      state.card = state.card === k ? "" : k;
+      if (k === "takedown" && state.card) { var tk = $("adTakedown"); if (!tk.hidden) tk.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      if (k === "inq" && state.card) $("adStats").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (state.card && ["empty", "posend", "price", "stale"].indexOf(k) >= 0) $("adFilter").value = k;
+      else if (!state.card) $("adFilter").value = "all";
+      render(); return;
+    }
+    var chip = e.target.closest("[data-tk]");
+    if (chip) { var l1 = findListing(chip.dataset.tk); if (l1) quickTakedown(l1, CH[chip.dataset.ch]); return; }
+    var cell = e.target.closest(".ad-cell[data-l]");
+    if (cell && !cell.classList.contains("ro")) { var l2 = findListing(cell.dataset.l); if (l2) openEditor(l2, CH[cell.dataset.ch]); }
+  });
+  $("adSearch").addEventListener("input", function () { state.search = this.value; render(); });
+  $("adCat").addEventListener("change", function () { state.cat = this.value; render(); });
+  $("adFilter").addEventListener("change", function () { state.filter = this.value; state.card = ""; render(); });
+  $("adSort").addEventListener("change", function () { state.sort = this.value; render(); });
+  $("adReload").addEventListener("click", load);
+  $("adInquiryBtn").addEventListener("click", openInquiry);
+
+  load();
+})();
