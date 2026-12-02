@@ -479,6 +479,7 @@ html body .apartment-listing-form .umgrid > :not(.umfield){order:20}
 html body .apartment-listing-form .umgrid > .umfield > div:has(> :is(#aptAddrRoad,#edit_aptAddrRoad)){flex:1 1 0!important;min-width:0!important}
 html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoad,#edit_aptAddrRoad)) > div:not(:has(> :is(#aptAddrRoad,#edit_aptAddrRoad))){flex:0 1 auto!important;max-width:45%;padding-right:8px}
 </style>
+<style id="pos-register-ref-css">html body #posRegisterRef[hidden]{display:none!important}#posRegisterRef{border:1px solid #a8cfc4;border-left:3px solid #25675f;background:#eef8f4;color:#1e293b;padding:10px 13px;border-radius:7px;margin:8px 0 12px;font-size:12px;line-height:1.55}#posRegisterMessage{color:#194d48;font-size:13px}#posRegisterDetails{color:#475569;margin-top:4px}#posRegisterRef a{color:#1767a7;font-weight:700}</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 <div class="page" id="registerPage">
@@ -500,6 +501,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
   <div id="registerPageIntro" style="font-size:0.82rem;color:#25675f;margin-bottom:16px;padding:10px 14px;background:rgba(37,103,95,0.06);border:1px solid rgba(37,103,95,0.5);border-radius:10px;">
     매물 정보를 등록해주세요. 홈페이지에 올릴 매물은 맨 아래 「홈페이지 등록」을 체크해 입력하세요.
   </div>
+  <section id="posRegisterRef" hidden role="status"><strong id="posRegisterMessage"></strong><div id="posRegisterDetails"></div><a href="ad-manager.html?office=hitop&posReview=1&v=20261203-pos-register1">미연결 목록으로 돌아가기</a></section>
   <!-- 빠른저장 전환 참고 정보 (sessionStorage 데이터가 있을 때만 표시) -->
   <div id="prefillRefBox" style="display:none;font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;padding:10px 14px;background:rgba(80,180,100,0.07);border:1px solid rgba(80,180,100,0.2);border-radius:10px;">
     <strong style="color:#177a55;">📌 빠른저장 내용 참고</strong><br />
@@ -1447,6 +1449,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
 
   // ── 저장 ────────────────────────────────────────
   document.getElementById('saveBtn').addEventListener('click', async () => {
+    if(window.HitopPosRegistration && !await window.HitopPosRegistration.beforeSave()) return;
     const cat1Raw = cat1El.value;
     const cat2 = cat2El.value;
     if (!cat1Raw || !cat2) { showToast('1차·2차구분을 선택하세요'); return; }
@@ -1546,6 +1549,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
       stickers,
     };
 
+    if(window.HitopPosRegistration)window.HitopPosRegistration.decorate(item);
     if (cat2 === "아파트") {
       const mapParams=new URLSearchParams(location.search),lat=Number(mapParams.get('mapLat')),lng=Number(mapParams.get('mapLng'));
       if(mapParams.has('mapLat') && mapParams.has('mapLng') && lat>=33 && lat<=39 && lng>=124 && lng<=132)item.mapCoordinates={lat,lng};
@@ -1578,6 +1582,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
         item.image_urls = item.is_public ? publicUrls : [];
       }
       const savedListingId = await addListingReturnId(item);
+      if(window.HitopPosRegistration && !await window.HitopPosRegistration.afterSave(savedListingId || item.id))return;
       const unitParams = new URLSearchParams(location.search);
       if (savedListingId && unitParams.get('buildingId') && unitParams.get('roomNo')) {
         try {
@@ -1598,7 +1603,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
       const _diaryId = new URLSearchParams(location.search).get('diaryId');
       if (_diaryId) await linkDiaryEntryToListing(_diaryId, savedListingId || item.id);
       showToast('✅ 저장완료!');
-      setTimeout(() => location.href = 'properties.html', 1000);
+      setTimeout(() => location.href = window.HitopPosRegistration ? 'detail.html?office=hitop&id='+encodeURIComponent(savedListingId || item.id) : 'properties.html', 1000);
     } catch(e) {
       showToast('❌ 저장 실패: ' + e.message);
       if (e.code === 'DUPLICATE_APARTMENT_UNIT') alert(e.message);
@@ -2022,6 +2027,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="assets/js/pos-register.js?v=20261203-pos-register1"></script>
 </body>
 </html>
 
