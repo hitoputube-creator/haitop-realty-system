@@ -741,8 +741,72 @@
     if(!Array.isArray(ring)||ring.length<4)throw Error('필지 모양을 찾지 못했습니다.');
     return ring;
   }
-  async function vworldBuildingAt(address){
-    const ring=await vworldLot(address);
+  const geoPolygons = geom => geom?.type==='MultiPolygon' ? geom.coordinates : geom?.type==='Polygon' ? [geom.coordinates] : [];
+  const lonM = 88150, latM = 111000;
+  function insideVerifiedLot(point, polygon, margin=1.25) {
+    const p=[point.lng,point.lat];
+    if(!polygon?.[0] || !vworldInside(p,polygon[0]) || polygon.slice(1).some(r=>vworldInside(p,r)))return false;
+    return polygon.every(r=>r.every((q,i)=>{
+      const n=r[(i+1)%r.length],a=(q[0]-p[0])*lonM,b=(q[1]-p[1])*latM,dx=(n[0]-q[0])*lonM,dy=(n[1]-q[1])*latM;
+      const t=Math.max(0,Math.min(1,-(a*dx+b*dy)/(dx*dx+dy*dy||1)));
+      return Math.hypot(a+t*dx,b+t*dy)>=margin;
+    }));
+  }
+  function mappedLotArea(polygon) {
+    return polygon.reduce((s,r,j)=>{
+      const o=r[0];if(!o)return s;
+      const a=Math.abs(r.reduce((sum,p,i)=>{const q=r[(i+1)%r.length];return sum+(p[0]-o[0])*(q[1]-o[1])-(q[0]-o[0])*(p[1]-o[1]);},0))*lonM*latM/2;
+      return s+(j?-a:a);
+    },0);
+  }
+  const normalLotAddress = value => String(value||'').trim().replace(/^경기도\s*파주시\s*/,'').replace(/-0$/,'');
+  const savedLotAddress = value => /^[가-힣]+(?:동|리)\s+(?:산\s*)?\d+(?:-\d+)?$/.test(normalLotAddress(value));
+  async function verifiedGeometricLots(targets, running) {
+    const proposals = new Map();
+    const missing = targets.filter(r=>r.sourceCell && !r.data?.mapPositionUnavailable && r.x!=null && r.y!=null && !savedLotAddress(r.data?.address));
+    if(!missing.length || !running())return proposals;
+    const blockId=current.id;
+    const response=await fetch('assets/data/lh-unjeong-detached.json?v=20261001-1');
+    if(!response.ok || !running())return proposals;
+    const official=new Map(((await response.json()).records||[]).filter(r=>r.blockId===blockId).map(r=>[key(r),r]));
+    const anchors=targets.flatMap(row=>{
+      const rec=official.get(key(row)),number=String(rec?.list?.lno||'').trim(),dong=String(rec?.list?.lgdnDtlAdr||'').trim().split(/\s+/).pop();
+      if(!row.sourceCell || row.x==null || row.y==null || !/^\d+(?:-\d+)?$/.test(number) || !/(?:동|리)$/.test(dong||''))return [];
+      const polygons=geoPolygons(rec.geometry);
+      if(polygons.length!==1 || !Array.isArray(polygons[0]?.[0]) || polygons[0][0].length<4)return [];
+      const [lng,lat]=vworldCenter(polygons[0][0]);
+      if(!Number.isFinite(lng) || !Number.isFinite(lat))return [];
+      return [{x:Number(row.x),y:Number(row.y),lng,lat,dong,polygon:polygons[0]}];
+    });
+    if(anchors.length<8)return proposals;
+    const fit=fitAffine(anchors), heldOut=anchors.map((_,i)=>fitAffine(anchors.filter((__,j)=>i!==j)));
+    if(!fit || heldOut.some(fn=>!fn) || anchors.some((a,i)=>{const p=heldOut[i](a);return !insideVerifiedLot(p,a.polygon,0) || Math.hypot((p.lng-a.lng)*lonM,(p.lat-a.lat)*latM)>7;}))return proposals;
+    const xs=anchors.map(a=>a.x),ys=anchors.map(a=>a.y),dongs=new Set(anchors.map(a=>a.dong));
+    const reserved=new Set(targets.map(r=>normalLotAddress(r.data?.address)).filter(savedLotAddress));
+    const qualified=missing.filter(row=>Number(row.x)>=Math.min(...xs) && Number(row.x)<=Math.max(...xs) && Number(row.y)>=Math.min(...ys) && Number(row.y)<=Math.max(...ys) && Number(row.data?.area)>0);
+    const records=await mapLimit(qualified,2,async row=>{
+      if(!running())return null;
+      const xy={x:Number(row.x),y:Number(row.y)},point=fit(xy);
+      let res;
+      for(let attempt=0;attempt<2 && running();attempt++){
+        try{res=await vworld('/req/data',{service:'data',request:'GetFeature',data:'LP_PA_CBND_BUBUN',geomFilter:'POINT('+point.lng+' '+point.lat+')',geometry:'true',attribute:'true',format:'json',crs:'EPSG:4326',size:4});break;}catch(_){/* retry a transient lookup failure */}
+      }
+      if(res?.status!=='OK' || Number(res.record?.total)!==1)return null;
+      const feature=res.result?.featureCollection?.features?.[0], address=normalLotAddress(feature?.properties?.addr);
+      const polygons=geoPolygons(feature?.geometry);
+      if(!/^\d{19}$/.test(String(feature?.properties?.pnu||'')) || !savedLotAddress(address) || !dongs.has(address.split(/\s+/)[0]) || reserved.has(address) || polygons.length!==1)return null;
+      const polygon=polygons[0],area=mappedLotArea(polygon);
+      if(!Number.isFinite(area) || Math.abs(area/Number(row.data.area)-1)>0.10)return null;
+      if(!insideVerifiedLot(point,polygon) || heldOut.some(fn=>!insideVerifiedLot(fn(xy),polygon)))return null;
+      return {key:key(row),address,ring:polygon[0]};
+    });
+    const dup=new Map();
+    for(const rec of records)if(rec)dup.set(rec.address,(dup.get(rec.address)||0)+1);
+    for(const rec of records)if(rec && dup.get(rec.address)===1)proposals.set(rec.key,rec);
+    return proposals;
+  }
+  async function vworldBuildingAt(address, verifiedRing){
+    const ring=verifiedRing||await vworldLot(address);
     const xs=ring.map(p=>p[0]),ys=ring.map(p=>p[1]);
     const res=await vworld('/req/data',{service:'data',request:'GetFeature',data:'LT_C_SPBD',geomFilter:'BOX('+Math.min(...xs)+','+Math.min(...ys)+','+Math.max(...xs)+','+Math.max(...ys)+')',geometry:'true',attribute:'true',format:'json',crs:'EPSG:4326',size:30});
     if(res?.status!=='OK'&&res?.status!=='NOT_FOUND')throw Error('건물 조회에 실패했습니다.');
@@ -759,26 +823,35 @@
     const task={generation,blockId:current.id,batchId:crypto.randomUUID(),cancelled:false};buildingUpdateRun=task;busy=true;
     const button=$('parcelBuildingUpdate');if(button)button.textContent='업데이트 중지';
     const targets=[...combinedParcels().values()];
-    let found=0,vacant=0,review=0,skipped=0,completed=0,saveErrors=0,anchor=null;
+    let found=0,vacant=0,review=0,skipped=0,completed=0,saveErrors=0,anchor=null,geoFound=0,geoNoBuilding=0;
     try{
+      const running=()=>!task.cancelled&&task.generation===generation;
+      status('브이월드 지적도와 도면의 필지를 대조하는 중입니다.');
+      const matched=await verifiedGeometricLots(targets,running).catch(()=>new Map());
       for(const row of targets){
-        if(task.cancelled||task.generation!==generation)break;
-        const address=String(row.data.address||'').trim();
-        if(!/[가-힣]+(?:동|리)\s+(?:산\s*)?\d+/.test(address)){skipped++;completed++;continue;}
+        if(!running())break;
+        const originalAddress=String(row.data.address||'').trim();
+        const geometric=savedLotAddress(originalAddress)?null:matched.get(key(row));
+        const address=geometric?.address||normalLotAddress(originalAddress);
+        if(!savedLotAddress(address)){skipped++;completed++;continue;}
         status('건물 현황 확인 '+(completed+1)+' / '+targets.length+' · '+address);
         let changes;
         try{
-          const checkedAt=new Date().toISOString(),result=await vworldBuildingAt(address);
-          const check={address,checkedAt,source:'브이월드 도로명주소 건물',batchId:task.batchId,multiple:result.count>1};
+          const checkedAt=new Date().toISOString();
+          let result;
+          try { result=await vworldBuildingAt(address,geometric?.ring); }
+          catch (error) { if(!running())break; result=await vworldBuildingAt(address,geometric?.ring); }
+          const check={address,checkedAt,source:'브이월드 도로명주소 건물',batchId:task.batchId,multiple:result.count>1,...(geometric?{matchedBy:'LH 도면·브이월드 공식 지적도 대조'}:{})};
           if(result.count){
             changes={building:'building',buildingRoadAddress:result.road,buildingCheck:{...check,status:'found'},buildingCheckAttempt:null};
             if(result.floors&&!row.data.buildingFloors)changes.buildingFloors='지상 '+result.floors+'층';
             if(result.name&&!row.data.buildingName)changes.buildingName=result.name;
-            found++;
+          }else if(geometric){
+            // Do not change the saved address or mark an unaddressed parcel vacant automatically.
+            geoNoBuilding++;completed++;continue;
           }else{
             changes={building:'vacant',buildingCheck:{...check,status:'none'},buildingCheckAttempt:null};
             ['buildingName','buildingPurpose','buildingFloors','buildingStructure','buildingApproval','buildingFootprint','buildingTotalArea','buildingRoadAddress'].forEach(field=>{changes[field]=undefined;});
-            vacant++;
           }
         }
         catch(error){changes={buildingCheckAttempt:{status:'review',address,checkedAt:new Date().toISOString(),source:'브이월드',batchId:task.batchId}};review++;}
@@ -788,12 +861,14 @@
           const latest=await request('?block_id=eq.'+encodeURIComponent(task.blockId)+'&subblock=eq.'+encodeURIComponent(row.subblock)+'&parcel=eq.'+encodeURIComponent(row.parcel));
           if(task.cancelled||task.generation!==generation)break;
           const saved=latest[0],base={...row.data,...saved?.data};
-          if(String(base.address||'').trim()!==address){skipped++;completed++;continue;}
+          if(String(base.address||'').trim()!==originalAddress){skipped++;completed++;continue;}
           const data={...base,...changes};
           const body={block_id:task.blockId,subblock:row.subblock,parcel:row.parcel,x:saved?.x??row.x??0,y:saved?.y??row.y??0,data,updated_at:new Date().toISOString()};
           const result=await request(saved?'?id=eq.'+encodeURIComponent(saved.id):'',{method:saved?'PATCH':'POST',body:JSON.stringify(body)});
           if(!result[0])throw Error('저장 실패');
           anchor=result[0];
+          if(changes.building==='building'){found++;if(geometric)geoFound++;}
+          if(changes.building==='vacant')vacant++;
           if(task.generation!==generation)break;
           const index=rows.findIndex(item=>key(item)===key(row));
           if(index<0)rows.push(result[0]);else rows[index]=result[0];
@@ -809,14 +884,14 @@
           const latest=await request('?id=eq.'+encodeURIComponent(anchor.id));
           if(!latest[0])throw Error('업데이트 기록을 저장할 필지가 없습니다.');
           if(!task.cancelled&&task.generation===generation){
-            const data={...latest[0].data,buildingSnapshot:{batchId:task.batchId,completedAt:new Date().toISOString(),found,vacant,review,skipped,total:targets.length,source:'브이월드'}};
+            const data={...latest[0].data,buildingSnapshot:{batchId:task.batchId,completedAt:new Date().toISOString(),found,vacant,review,skipped,geoFound,geoNoBuilding,total:targets.length,source:'브이월드'}};
             const result=await request('?id=eq.'+encodeURIComponent(anchor.id),{method:'PATCH',body:JSON.stringify({data})});
             if(!result[0])throw Error('업데이트 날짜 저장 실패');
             if(task.generation===generation){const index=rows.findIndex(item=>item.id===anchor.id);if(index>=0)rows[index]=result[0];draw();}
           }
         }catch(error){saveErrors++;}
       }
-      if(task.generation===generation)status((task.cancelled?'업데이트 중지 · 저장된 일부 결과 유지 · ':saveErrors?'일부 저장 · 업데이트 날짜 갱신 실패 · ':!anchor?'조회 가능한 지번주소가 없어 업데이트 날짜를 유지했습니다. · ':'업데이트 완료 · ')+'건물 있음 '+found+'건 · 건물 없음 '+vacant+'건 · 조회 실패 '+review+'건 · 주소 미확인/변경 '+skipped+'건'+(saveErrors?' · 저장 실패 '+saveErrors+'건':'')+' · 브이월드 기준');
+      if(task.generation===generation)status((task.cancelled?'업데이트 중지 · 저장된 일부 결과 유지 · ':saveErrors?'일부 저장 · 업데이트 날짜 갱신 실패 · ':!anchor?'조회 가능한 지번주소가 없어 업데이트 날짜를 유지했습니다. · ':'업데이트 완료 · ')+'건물 있음 '+found+'건'+(geoFound?' (지적도 대조로 추가 '+geoFound+'건)':'')+' · 건물 없음 '+vacant+'건'+(geoNoBuilding?' · 지번 미등록·건물 도형 없음 '+geoNoBuilding+'건(상태 유지)':'')+' · 조회 실패 '+review+'건 · 필지 미확인 '+skipped+'건'+(saveErrors?' · 저장 실패 '+saveErrors+'건':'')+' · 브이월드 기준');
     }finally{
       window.dispatchEvent(new CustomEvent('parcel-search-invalidate',{detail:{block_id:task.blockId}}));
       buildingUpdateRun=null;busy=false;if(button){button.textContent='업데이트';button.disabled=false;}
@@ -1056,6 +1131,7 @@
     allUpdateRun = {run};
     button.disabled = true;
     button.textContent = '업데이트 중…';
+    if (!views.building) $('parcelBuildingToggle')?.click();
     const messages = [];
     try {
       status('최신 저장 자료를 불러오는 중입니다.');
