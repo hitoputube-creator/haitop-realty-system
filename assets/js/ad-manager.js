@@ -238,11 +238,13 @@
     var month = todayStr().slice(0, 7);
     var inqMonth = state.inquiries.filter(function (q) { return String(q.inquiry_date).slice(0, 7) === month; }).length;
     var liveAds = 0; active.forEach(function (l) { liveAds += liveChannels(l).length; });
+    var liveList = active.filter(function (l) { return liveChannels(l).length > 0; });
 
     $("adSub").textContent = (state.mode === "ai" ? "🤖 " + state.aiName + " 작업 모드 · " : "") + "진행 매물 " + active.length + "건 · 게시중 광고 " + liveAds + "개";
 
     var cards = [
       { k: "takedown", n: tk.length, l: "🚨 내려야 할 매물", cls: tk.length ? "red" : "green" },
+      { k: "live", n: liveList.length, l: "📢 광고 중인 매물", cls: liveList.length ? "green" : "" },
       { k: "empty", n: empty.length, l: "📭 광고 안 한 매물", cls: empty.length ? "orange" : "green" },
       { k: "posend", n: posSoon.length, l: "⏰ " + CH.pos.short + " 만료 임박", cls: posSoon.length ? "orange" : "" },
       { k: "price", n: price.length, l: "💰 가격 바뀜", cls: price.length ? "orange" : "" },
@@ -279,8 +281,12 @@
       }).join("");
   }
 
+  function unitMark(s) {
+    return s.replace(/(^|[\s·,(\/])((?:(?:\d{1,4}|[A-Za-z]|[가-힣][A-Za-z])동\s*)?(?:B|지하)?\d{1,5}호)(?![가-힣])/g, '$1<span class="ad-unit">$2</span>');
+  }
+
   function nameLink(l) {
-    var t = esc(shortTitle(l.title));
+    var t = unitMark(esc(shortTitle(l.title)));
     if (state.mode === "ai") return t;
     return '<a href="' + esc(urlFor("detail.html?id=" + encodeURIComponent(l.id))) + '" target="_blank" rel="noopener" title="' + esc(l.title) + '">' + t + "</a>" +
       '<a class="ad-studio" href="https://hitoputube-creator.github.io/hitop-content-studio/?office=' + (IS_KTOP ? "ktop" : "hitop") + "&id=" + encodeURIComponent(l.id) + '" target="_blank" rel="noopener" title="콘텐츠 만들기">🎬</a>';
@@ -544,7 +550,7 @@
       state.page = 1;
       if (k === "takedown" && state.card) { var tk = $("adTakedown"); if (!tk.hidden) tk.scrollIntoView({ behavior: "smooth", block: "start" }); }
       if (k === "inq" && state.card) $("adStats").scrollIntoView({ behavior: "smooth", block: "start" });
-      if (state.card && ["empty", "posend", "price", "stale"].indexOf(k) >= 0) $("adFilter").value = k;
+      if (state.card && ["live", "empty", "posend", "price", "stale"].indexOf(k) >= 0) $("adFilter").value = k;
       else if (!state.card) $("adFilter").value = "all";
       render(); return;
     }
