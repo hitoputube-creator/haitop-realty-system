@@ -44,6 +44,50 @@
     } catch (_) {}
     return raw.category1 || d.category1 || "미분류";
   }
+  function subOf(raw, d) {
+    try {
+      if (typeof normalizeListingCategory === "function") {
+        var n = normalizeListingCategory({ type: raw.type, category1: raw.category1 || d.category1 || "", category2: raw.category2 || d.category2 || "" });
+        return n.subLabel || (n.majorKey ? n.majorLabel : "미분류");
+      }
+    } catch (_) {}
+    return raw.category2 || d.category2 || raw.category1 || d.category1 || "미분류";
+  }
+
+  // ===== 보기 좋게 바꾸기 (화면 표시 전용, 원자료는 그대로) =====
+  // 원 단위 숫자 → "3억 5,000만" / "6,800만". 숫자가 아니거나 1만 미만이면 적힌 그대로 보여준다.
+  function money(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s || s === "-" || s === "0") return "";
+    var digits = s.replace(/[,\s원]/g, "");
+    if (!/^\d+$/.test(digits)) return s;
+    var n = Number(digits);
+    if (n < 10000) return n.toLocaleString("ko-KR");
+    var man = Math.round(n / 10000), eok = Math.floor(man / 10000), rest = man % 10000;
+    if (eok && rest) return eok + "억 " + rest.toLocaleString("ko-KR") + "만";
+    if (eok) return eok + "억";
+    return rest.toLocaleString("ko-KR") + "만";
+  }
+  function priceHtml(l) {
+    var out = [];
+    var sale = money(l.sale), dep = money(l.dep), rent = money(l.rent), prem = money(l.prem);
+    if (sale) out.push('<div><span class="k">' + esc(l.deal && l.deal !== "매매" ? l.deal : "매매") + "</span>" + esc(sale) + "</div>");
+    if (dep || rent) out.push('<div><span class="k">보</span>' + esc(dep || "-") + ' <span class="k">월</span>' + esc(rent || "-") + "</div>");
+    if (prem) out.push('<div><span class="k">권</span>' + esc(prem) + "</div>");
+    if (!out.length && l.quick) out.push("<div>" + esc(String(l.quick).replace(/_/g, " ")) + "</div>");
+    return out.length ? out.join("") : '<span class="ad-muted">—</span>';
+  }
+  // 제목 앞에 붙은 "토지 · ", "상가/사무실 · " 같은 유형 글자는 유형 표시와 겹쳐서 화면에서만 뺀다.
+  function shortTitle(t) { return String(t || "").replace(/^(토지|오피스텔|상가\/사무실|상가|사무실|기타|아파트|공장|창고|건물) · /, ""); }
+  function shortAddr(a) { return String(a || "").replace(/^경기도\s*/, "").replace(/새주소:\s*경기도\s*/, "새주소: "); }
+  function areaText(a) {
+    var s = String(a || "").replace(/평$/, "").trim();
+    if (!s) return "";
+    var n = Number(s.replace(/,/g, ""));
+    if (!isFinite(n)) return String(a);
+    return (Math.round(n * 10) / 10).toLocaleString("ko-KR") + "평";
+  }
+  function typeBadge(l) { return '<span class="ad-type" data-major="' + esc(l.major || "미분류") + '">' + esc(l.sub || l.major || "미분류") + "</span>"; }
   function shapeListing(raw, ads, isAi) {
     var d = isAi ? raw : (raw.data && typeof raw.data === "object" ? raw.data : {});
     var deal = d.dealType || "";
@@ -61,6 +105,9 @@
       cat1: raw.category1 || d.category1 || "",
       cat2: raw.category2 || d.category2 || "",
       major: majorOf(raw, d),
+      sub: subOf(raw, d),
+      deal: deal, sale: d.salePrice, dep: d.deposit, rent: d.monthlyRent, prem: d.premium,
+      quick: d.quick_price || "",
       address: isAi ? (raw.address || "") : (raw.display_address || d.publicAddress || raw.address || ""),
       priceLabel: price.join(" · "),
       area: area ? String(area).replace(/평$/, "") + "평" : "",
@@ -233,12 +280,14 @@
   }
 
   function nameLink(l) {
-    if (state.mode === "ai") return esc(l.title);
-    return '<a href="' + esc(urlFor("detail.html?id=" + encodeURIComponent(l.id))) + '" target="_blank" rel="noopener">' + esc(l.title) + "</a>";
+    var t = esc(shortTitle(l.title));
+    if (state.mode === "ai") return t;
+    return '<a href="' + esc(urlFor("detail.html?id=" + encodeURIComponent(l.id))) + '" target="_blank" rel="noopener" title="' + esc(l.title) + '">' + t + "</a>" +
+      '<a class="ad-studio" href="https://hitoputube-creator.github.io/hitop-content-studio/?office=' + (IS_KTOP ? "ktop" : "hitop") + "&id=" + encodeURIComponent(l.id) + '" target="_blank" rel="noopener" title="콘텐츠 만들기">🎬</a>';
   }
 
   function cellHtml(l, c, withLabel) {
-    var cls = "none", d = "—", ro = false, title = c.label;
+    var cls = "none", d = "+", ro = false, title = c.label + " · 없음 (누르면 입력)";
     if (c.virtual) {
       if (l.isPublic) { cls = "live"; d = "공개"; }
       ro = state.mode === "ai";
@@ -262,7 +311,6 @@
     if (f.price.length) h.push('<span class="ad-flag warn">가격 바뀜: ' + esc(f.price.join("·")) + "</span>");
     if (f.stale.length) h.push('<span class="ad-flag">재광고: ' + esc(f.stale.join("·")) + "</span>");
     if (l.inqCount) h.push('<span class="ad-flag">📞 문의 ' + l.inqCount + "</span>");
-    if (state.mode !== "ai") h.push('<span class="ad-flag"><a href="https://hitoputube-creator.github.io/hitop-content-studio/?office=' + (IS_KTOP ? "ktop" : "hitop") + "&id=" + encodeURIComponent(l.id) + '" target="_blank" rel="noopener">🎬 콘텐츠 만들기</a></span>');
     return h.length ? '<div class="ad-flags">' + h.join("") + "</div>" : "";
   }
 
@@ -296,15 +344,21 @@
     var from = (state.page - 1) * PAGE_SIZE;
     list = list.slice(from, from + PAGE_SIZE);
 
-    var info = function (l) { return [l.cat2 || l.cat1, l.priceLabel, l.area, l.address].filter(Boolean).map(esc).join(" · "); };
-    var table = '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>매물 (' + total + ")</th>" +
-      CHANNELS.map(function (c) { return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    var addr = function (l) { var a = shortAddr(l.address); return a ? '<div class="ad-addr" title="' + esc(l.address) + '">' + esc(a) + "</div>" : ""; };
+    var countPill = function (l) { var n = liveChannels(l).length; return n ? '<span class="ad-count on">' + n + "곳</span>" : '<span class="ad-count">없음</span>'; };
+    var hold = function (l) { return l.status === "보류" ? ' <span class="ad-flag bad">보류</span>' : ""; };
+    var table = '<div class="ad-table-wrap"><table class="ad-table"><thead><tr>' +
+      '<th class="ad-th-info">매물 (' + total + ')</th><th class="ad-th-price">금액</th><th>면적</th><th class="ad-th-count">광고</th>' +
+      CHANNELS.map(function (c, i) { return '<th class="ad-th-ch' + (i === 0 ? " first" : "") + '">' + esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       list.map(function (l) {
-        return '<tr><td><div class="ad-lname">' + nameLink(l) + (l.status === "보류" ? ' <span class="ad-flag bad">보류</span>' : "") + '</div><div class="ad-lmeta">' + info(l) + "</div>" + flagsHtml(l, fl[l.id]) + "</td>" +
-          CHANNELS.map(function (c) { return "<td>" + cellHtml(l, c, false) + "</td>"; }).join("") + "</tr>";
+        return '<tr><td class="ad-info"><div class="ad-lname">' + typeBadge(l) + nameLink(l) + hold(l) + "</div>" + addr(l) + flagsHtml(l, fl[l.id]) + "</td>" +
+          '<td class="ad-price">' + priceHtml(l) + '</td><td class="ad-area">' + (l.area ? esc(areaText(l.area)) : '<span class="ad-muted">—</span>') + '</td><td class="ad-countcell">' + countPill(l) + "</td>" +
+          CHANNELS.map(function (c, i) { return '<td class="ad-ch' + (i === 0 ? " first" : "") + '">' + cellHtml(l, c, false) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
     var cards = '<div class="ad-mcards">' + list.map(function (l) {
-      return '<div class="ad-mcard"><div class="ad-lname">' + nameLink(l) + '</div><div class="ad-lmeta">' + info(l) + "</div>" + flagsHtml(l, fl[l.id]) +
+      return '<div class="ad-mcard"><div class="ad-lname">' + typeBadge(l) + nameLink(l) + hold(l) + "</div>" +
+        '<div class="ad-mrow"><div class="ad-price">' + priceHtml(l) + "</div>" + (l.area ? '<span class="ad-area">' + esc(areaText(l.area)) + "</span>" : "") + countPill(l) + "</div>" +
+        addr(l) + flagsHtml(l, fl[l.id]) +
         '<div class="ad-mgrid">' + CHANNELS.map(function (c) { return cellHtml(l, c, true); }).join("") + "</div></div>";
     }).join("") + "</div>";
     $("adBoard").innerHTML = table + cards + pagerHtml(state.page, pages, total, from, list.length);
