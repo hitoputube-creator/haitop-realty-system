@@ -12,7 +12,7 @@
   <script src="assets/js/auth.js?v=20261128-sso"></script>
   <script src="assets/js/nav.js?v=20261202-ad1"></script>
   <link rel="stylesheet" href="assets/css/white-navy-workspace.css?v=20261108-btn-match1">
-  <link rel="stylesheet" href="assets/css/ad-manager.css?v=20261202-page1">
+  <link rel="stylesheet" href="assets/css/ad-manager.css?v=20261202-cat1">
   <script>
   (function(){
     var office = typeof OfficeConfig !== 'undefined' ? OfficeConfig.id : 'hitop';
@@ -50,9 +50,10 @@
 
     <section class="ad-panel ad-danger" id="adTakedown" hidden></section>
 
+    <div class="ad-cats" id="adCats"></div>
+
     <div class="ad-bar" id="adBar">
       <input type="search" id="adSearch" placeholder="매물 이름·주소 검색" />
-      <select id="adCat"></select>
       <select id="adFilter">
         <option value="all">전체 진행 매물</option>
         <option value="empty">광고 안 한 매물</option>
@@ -84,6 +85,6 @@
 <dialog class="ad-dialog" id="adEdit"><form method="dialog" id="adEditForm"></form></dialog>
 <dialog class="ad-dialog" id="adInq"><form method="dialog" id="adInqForm"></form></dialog>
 
-<script src="assets/js/ad-manager.js?v=20261202-page2"></script>
+<script src="assets/js/ad-manager.js?v=20261202-cat1"></script>
 </body>
 </html>
