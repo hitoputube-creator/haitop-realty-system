@@ -19,7 +19,8 @@
   var ST = { todo: "올릴 예정", live: "게시중", take_down: "내려야 함", ended: "종료" };
   var STALE_DAYS = 30, POS_SOON_DAYS = 7;
 
-  var state = { mode: "staff", aiName: "", listings: [], inquiries: [], card: "", search: "", cat: "", filter: "all", sort: "new" };
+  var state = { mode: "staff", aiName: "", listings: [], inquiries: [], card: "", search: "", cat: "", filter: "all", sort: "new", page: 1 };
+  var PAGE_SIZE = 20;
   var client = null;
 
   function $(id) { return document.getElementById(id); }
@@ -256,8 +257,16 @@
 
     if (!list.length) { $("adBoard").innerHTML = '<div class="ad-empty">조건에 맞는 매물이 없어요.</div>'; return; }
 
+    // 페이지 나누기: 한 번에 PAGE_SIZE건씩 보여준다.
+    var total = list.length;
+    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (state.page > pages) state.page = pages;
+    if (state.page < 1) state.page = 1;
+    var from = (state.page - 1) * PAGE_SIZE;
+    list = list.slice(from, from + PAGE_SIZE);
+
     var info = function (l) { return [l.cat2 || l.cat1, l.priceLabel, l.area, l.address].filter(Boolean).map(esc).join(" · "); };
-    var table = '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>매물 (' + list.length + ")</th>" +
+    var table = '<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>매물 (' + total + ")</th>" +
       CHANNELS.map(function (c) { return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       list.map(function (l) {
         return '<tr><td><div class="ad-lname">' + nameLink(l) + (l.status === "보류" ? ' <span class="ad-flag bad">보류</span>' : "") + '</div><div class="ad-lmeta">' + info(l) + "</div>" + flagsHtml(l, fl[l.id]) + "</td>" +
@@ -267,7 +276,24 @@
       return '<div class="ad-mcard"><div class="ad-lname">' + nameLink(l) + '</div><div class="ad-lmeta">' + info(l) + "</div>" + flagsHtml(l, fl[l.id]) +
         '<div class="ad-mgrid">' + CHANNELS.map(function (c) { return cellHtml(l, c, true); }).join("") + "</div></div>";
     }).join("") + "</div>";
-    $("adBoard").innerHTML = table + cards;
+    $("adBoard").innerHTML = table + cards + pagerHtml(state.page, pages, total, from, list.length);
+  }
+
+  function pagerHtml(page, pages, total, from, shown) {
+    if (pages <= 1) return "";
+    var nums = [];
+    for (var i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || Math.abs(i - page) <= 2) nums.push(i);
+      else if (nums[nums.length - 1] !== "…") nums.push("…");
+    }
+    var btn = function (p, label, extra) {
+      return '<button type="button" class="ad-btn sm' + (extra || "") + '" data-page="' + p + '">' + label + "</button>";
+    };
+    return '<div class="ad-pager">' +
+      (page > 1 ? btn(page - 1, "‹ 이전") : '<button type="button" class="ad-btn sm" disabled>‹ 이전</button>') +
+      nums.map(function (n) { return n === "…" ? '<span class="ad-pager-gap">…</span>' : btn(n, n, n === page ? " main" : ""); }).join("") +
+      (page < pages ? btn(page + 1, "다음 ›") : '<button type="button" class="ad-btn sm" disabled>다음 ›</button>') +
+      '<span class="ad-pager-info">' + (from + 1) + "–" + (from + shown) + " / " + total + "건</span></div>";
   }
 
   function renderStats(active) {
@@ -417,10 +443,18 @@
   // ===== 이벤트 =====
   function findListing(id) { return state.listings.find(function (l) { return l.id === id; }); }
   document.addEventListener("click", function (e) {
+    var pg = e.target.closest("[data-page]");
+    if (pg) {
+      state.page = Number(pg.dataset.page) || 1;
+      render();
+      var bar = $("adBar"); if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     var card = e.target.closest("[data-card]");
     if (card) {
       var k = card.dataset.card;
       state.card = state.card === k ? "" : k;
+      state.page = 1;
       if (k === "takedown" && state.card) { var tk = $("adTakedown"); if (!tk.hidden) tk.scrollIntoView({ behavior: "smooth", block: "start" }); }
       if (k === "inq" && state.card) $("adStats").scrollIntoView({ behavior: "smooth", block: "start" });
       if (state.card && ["empty", "posend", "price", "stale"].indexOf(k) >= 0) $("adFilter").value = k;
@@ -432,10 +466,10 @@
     var cell = e.target.closest(".ad-cell[data-l]");
     if (cell && !cell.classList.contains("ro")) { var l2 = findListing(cell.dataset.l); if (l2) openEditor(l2, CH[cell.dataset.ch]); }
   });
-  $("adSearch").addEventListener("input", function () { state.search = this.value; render(); });
-  $("adCat").addEventListener("change", function () { state.cat = this.value; render(); });
-  $("adFilter").addEventListener("change", function () { state.filter = this.value; state.card = ""; render(); });
-  $("adSort").addEventListener("change", function () { state.sort = this.value; render(); });
+  $("adSearch").addEventListener("input", function () { state.search = this.value; state.page = 1; render(); });
+  $("adCat").addEventListener("change", function () { state.cat = this.value; state.page = 1; render(); });
+  $("adFilter").addEventListener("change", function () { state.filter = this.value; state.card = ""; state.page = 1; render(); });
+  $("adSort").addEventListener("change", function () { state.sort = this.value; state.page = 1; render(); });
   $("adReload").addEventListener("click", load);
   $("adInquiryBtn").addEventListener("click", openInquiry);
 
