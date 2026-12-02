@@ -20,7 +20,7 @@
   var STALE_DAYS = 30, POS_SOON_DAYS = 7;
 
   var state = { mode: "staff", aiName: "", listings: [], inquiries: [], card: "", search: "", cat: "", filter: "all", sort: "new", page: 1 };
-  var PAGE_SIZE = 20;
+  var PAGE_SIZE = 10;
   var client = null;
 
   function $(id) { return document.getElementById(id); }
