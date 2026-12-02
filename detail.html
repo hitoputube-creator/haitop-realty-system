@@ -3130,6 +3130,22 @@ function closeHomepageTab(tab) {
 <script>
 (function(){var m=document.getElementById('editModal'),c=document.getElementById('edit_category1');if(!m||!c)return;function s(){m.classList.toggle('fac-edit',c.value==='공장창고');}c.addEventListener('change',s);setInterval(s,400);s();})();
 </script>
+<script id="hitop-pos-detail-links">
+(async function(){
+  try{
+    const qs=new URLSearchParams(location.search),id=qs.get('id');
+    if(!id||qs.get('embed')==='1'||typeof OfficeConfig==='undefined'||OfficeConfig.id!=='hitop'||typeof hitopAuthClient==='undefined')return;
+    await window.hitopAuthReady;
+    const {data,error}=await hitopAuthClient.rpc('hitop_pos_links',{p_listing_id:id});
+    if(error||!Array.isArray(data)||!data.length)return;
+    const host=document.getElementById('detailArea');if(!host)return;
+    const valid=data.filter(row=>/^[0-9]{6,12}$/.test(row.pos_no));if(!valid.length)return;
+    function add(){const target=host.querySelector('.detail-actions');if(!target||target.querySelector('.hitop-pos-detail-btn'))return;
+      valid.forEach(row=>{const a=document.createElement('a');a.className='btn hitop-pos-detail-btn';a.href='https://new.rfine.kr/Pos/Regi_verify.php?PK_ID='+encodeURIComponent(row.pos_no);a.target='_blank';a.rel='noopener';a.textContent=valid.length>1?'포스 상세 '+row.pos_no:'포스 상세';if(row.match_note)a.title=row.match_note;target.append(a);});}
+    add();new MutationObserver(()=>add()).observe(host,{childList:true});
+  }catch(e){console.warn('포스 상세 링크 미확인');}
+})();
+</script>
 </body>
 </html>
 
