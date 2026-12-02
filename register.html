@@ -1449,6 +1449,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
 
   // ── 저장 ────────────────────────────────────────
   document.getElementById('saveBtn').addEventListener('click', async () => {
+    if(window.HitopDiaryRegistration && !await window.HitopDiaryRegistration.beforeSave()) return;
     if(window.HitopPosRegistration && !await window.HitopPosRegistration.beforeSave()) return;
     const cat1Raw = cat1El.value;
     const cat2 = cat2El.value;
@@ -1550,6 +1551,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
     };
 
     if(window.HitopPosRegistration)window.HitopPosRegistration.decorate(item);
+    if(window.HitopDiaryRegistration)window.HitopDiaryRegistration.decorate(item);
     if (cat2 === "아파트") {
       const mapParams=new URLSearchParams(location.search),lat=Number(mapParams.get('mapLat')),lng=Number(mapParams.get('mapLng'));
       if(mapParams.has('mapLat') && mapParams.has('mapLng') && lat>=33 && lat<=39 && lng>=124 && lng<=132)item.mapCoordinates={lat,lng};
@@ -1583,6 +1585,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
       }
       const savedListingId = await addListingReturnId(item);
       if(window.HitopPosRegistration && !await window.HitopPosRegistration.afterSave(savedListingId || item.id))return;
+      if(!window.HitopPosRegistration && window.HitopDiaryRegistration && !await window.HitopDiaryRegistration.afterSave(savedListingId || item.id))return;
       const unitParams = new URLSearchParams(location.search);
       if (savedListingId && unitParams.get('buildingId') && unitParams.get('roomNo')) {
         try {
@@ -1603,7 +1606,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
       const _diaryId = new URLSearchParams(location.search).get('diaryId');
       if (_diaryId) await linkDiaryEntryToListing(_diaryId, savedListingId || item.id);
       showToast('✅ 저장완료!');
-      setTimeout(() => location.href = window.HitopPosRegistration ? 'detail.html?office=hitop&id='+encodeURIComponent(savedListingId || item.id) : 'properties.html', 1000);
+      setTimeout(() => location.href = (window.HitopPosRegistration || window.HitopDiaryRegistration?.savedId) ? 'detail.html?office=hitop&id='+encodeURIComponent(savedListingId || item.id) : 'properties.html', 1000);
     } catch(e) {
       showToast('❌ 저장 실패: ' + e.message);
       if (e.code === 'DUPLICATE_APARTMENT_UNIT') alert(e.message);
@@ -2027,7 +2030,8 @@ html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoa
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="assets/js/pos-register.js?v=20261203-pos-register1"></script>
+<script src="assets/js/pos-register.js?v=20261203-diary-link1"></script>
+<script src="assets/js/diary-property-link.js?v=20261203-diary-link1"></script>
 </body>
 </html>
 
