@@ -131,3 +131,53 @@
 .ad-cat[aria-pressed="true"] { background: var(--gold, #25675f); border-color: var(--gold, #25675f); color: #fff; }
 .ad-cat[aria-pressed="true"] b { color: #fff; }
 .ad-cat.zero { opacity: .5; }
+
+/* ===== 목록 가독성 정리 ===== */
+.ad-table td { padding: 9px 6px; }
+.ad-table tbody tr:nth-child(even) td { background: #fafbfc; }
+.ad-table tr:hover td { background: #f3f8f7 !important; }
+.ad-table td.ad-info { min-width: 250px; max-width: 360px; }
+.ad-table th.ad-th-price, .ad-table td.ad-price { text-align: left; }
+.ad-table th.ad-th-ch { font-size: 11.5px; font-weight: 700; color: var(--sub, #68788a); }
+.ad-table th.ad-th-ch.first, .ad-table td.ad-ch.first { border-left: 2px solid #e4eaf0; }
+.ad-table td.ad-ch { padding: 6px 2px; }
+.ad-lname { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+.ad-type { flex: none; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px; background: #eef1f4; color: #5b6772; }
+.ad-type[data-major="상가·사무실"] { background: #e6f0fb; color: #1d5fa8; }
+.ad-type[data-major="토지"] { background: #ecf5e3; color: #46721a; }
+.ad-type[data-major="주거용"] { background: #f4eafa; color: #7a3aa0; }
+.ad-type[data-major="공장·창고"] { background: #fff0dc; color: #94560a; }
+.ad-type[data-major="건물·빌딩"] { background: #e3f2f0; color: #1f6b62; }
+.ad-studio { font-size: 12px; text-decoration: none !important; opacity: .55; margin-left: 2px; }
+.ad-studio:hover { opacity: 1; }
+.ad-addr { font-size: 11.5px; color: var(--sub, #68788a); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+.ad-price { font-size: 12.5px; font-weight: 700; line-height: 1.55; white-space: nowrap; }
+.ad-price .k { display: inline-block; min-width: 14px; margin-right: 4px; font-size: 11px; font-weight: 600; color: var(--sub, #68788a); }
+.ad-area { font-size: 12.5px; white-space: nowrap; }
+.ad-muted { color: #b5c0ca; }
+.ad-count { display: inline-block; min-width: 34px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #eef1f4; color: #8a97a5; white-space: nowrap; }
+.ad-count.on { background: #e3f4ec; color: var(--green, #177a55); }
+/* 광고 칸: 빈 칸은 흐린 점만, 있는 칸은 색깔 표시 */
+.ad-cell { flex-direction: row; justify-content: center; gap: 4px; min-width: 56px; padding: 4px 6px; border-radius: 999px; }
+.ad-cell .d { font-size: 11px; font-weight: 700; }
+.ad-cell.none .dot { width: 7px; height: 7px; background: #dfe5eb; }
+.ad-cell.none .d { display: none; color: var(--gold, #25675f); }
+.ad-cell.none:hover .dot { display: none; }
+.ad-cell.none:hover .d { display: inline; }
+.ad-cell.live { background: #e3f4ec; }
+.ad-cell.todo { background: #fff3d1; }
+.ad-cell.todo .d { color: #8a5a00; }
+.ad-cell.take_down { background: #fde3e0; }
+.ad-cell.ended { background: #eef1f4; }
+.ad-cell:not(.none) .dot { width: 7px; height: 7px; }
+@media (max-width: 760px) {
+  .ad-mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; }
+  .ad-mrow .ad-price { display: flex; gap: 8px; }
+  .ad-addr { max-width: 100%; }
+  .ad-mgrid .ad-cell { border-radius: 8px; }
+  .ad-mgrid .ad-cell.none .d { display: none; }
+}
+.ad-table td.ad-info { min-width: 230px; max-width: 320px; }
+.ad-addr { max-width: 300px; }
+.ad-cell { min-width: 50px; padding: 4px 5px; }
+.ad-table th.ad-th-ch { padding-left: 3px; padding-right: 3px; }
