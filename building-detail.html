@@ -526,7 +526,9 @@
     .btn-listing-view:hover { background: rgba(34,197,94,0.22); }
     .unit-contact-tabs { margin-left: auto; padding-left: 12px; border-left: 1px solid var(--line, #d7dee6); }
     .unit-contact-tabs .ftab b { font-weight: 800; margin-left: 2px; }
-    .btn-listing-view.is-off { background: #f3f5f7; color: #68788a; border-color: #cfd8e1; }
+    #unitStatus .units-tbl td.tbl-actions .unit-mini-actions { display: inline-flex; flex-direction: column; gap: 3px; vertical-align: middle; }
+    html body.resources-page #unitStatus .unit-mini-actions .btn-unit-edit, html body.resources-page #unitStatus .unit-mini-actions .btn-unit-del { height: auto !important; min-height: 0 !important; padding: 1px 7px !important; font-size: 10.9px !important; line-height: 1.35 !important; border-radius: 5px !important; }
+    html body.resources-page #unitStatus .units-tbl td.tbl-actions .btn-unit-send, html body.resources-page #unitStatus .units-tbl td.tbl-actions > .btn-listing-view { padding: 0 8px !important; }
     .sum-card.unlisted { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.30); }
     .sum-card.unlisted .sum-num { color: #b45309; }
     .btn-listing-home {
@@ -916,7 +918,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
       <button type="button" class="sum-card occupied unit-summary-filter" data-unit-status="occ" aria-pressed="false" title="임차중 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumOccupied">-</span><span class="sum-label">임차중</span></button>
       <button type="button" class="sum-card vacant unit-summary-filter" data-unit-status="vac" aria-pressed="false" title="공실 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumVacant">-</span><span class="sum-label">공실</span></button>
       <button type="button" class="sum-card forsale unit-summary-filter" data-unit-status="sale" aria-pressed="false" title="진행중인 매매 매물 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumForSale">-</span><span class="sum-label">매매가능</span></button>
-      <button type="button" class="sum-card revenue unit-summary-filter" data-unit-status="listed" aria-pressed="false" title="진행중인 매물 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumListed">-</span><span class="sum-label">매물진행중</span></button> <button type="button" class="sum-card unlisted unit-summary-filter" data-unit-status="unlisted" aria-pressed="false" title="매물관리 목록에 진행중 매물이 없는 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumUnlisted">-</span><span class="sum-label">매물없음</span></button> <button type="button" class="sum-card own unit-summary-filter" data-unit-status="promo" aria-pressed="false" title="진행 중인 특별분양·홍보(📌) 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumPromo">-</span><span class="sum-label">📌 특별분양</span></button>
+      <button type="button" class="sum-card revenue unit-summary-filter" data-unit-status="listed" aria-pressed="false" title="진행중인 매물 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumListed">-</span><span class="sum-label">매물진행중</span></button> <button type="button" class="sum-card unlisted unit-summary-filter" data-unit-status="unlisted" aria-pressed="false" title="매물관리에 없는 호실만 보기 (거래완료는 없음으로 봄) · 다시 누르면 전체"><span class="sum-num" id="sumUnlisted">-</span><span class="sum-label">매물없음</span></button> <button type="button" class="sum-card own unit-summary-filter" data-unit-status="promo" aria-pressed="false" title="진행 중인 특별분양·홍보(📌) 호실만 보기 · 다시 누르면 전체"><span class="sum-num" id="sumPromo">-</span><span class="sum-label">📌 특별분양</span></button>
     </div>
 
     <div class="unit-toolbar">
@@ -1983,9 +1985,11 @@ async function deleteBFile(id) {
       const roomKey = value => String(value || '').replace(/\s+/g, '').replace(/호$/, '');
       for (const unit of rows) {
         if (!roomKey(unit.호수)) throw new Error('호수가 없는 호실은 수정 후 보내세요.');
-        if (unit.listing_id && commercialListings[String(unit.listing_id)]) { linked++; continue; }
-        // 같은 건물·같은 호수로 이미 등록된 매물이 있으면 새로 만들지 않고 연결만 한다.
-        const same = all.find(l => l.category1 === '상가사무실' && String(l.resource_id || '') === String(buildingId)
+        if (unit.listing_id && unitInListing(commercialListings[String(unit.listing_id)])) { linked++; continue; }
+        // 매물관리에서 거래완료된 매물은 자료만 남기고, 다시 보내면 새 매물로 만든다.
+        if (unit.listing_id && commercialListings[String(unit.listing_id)]) { delete unit.listing_id; delete unit.pending_listing_id; }
+        // 같은 건물·같은 호수로 이미 등록된(거래완료 아닌) 매물이 있으면 새로 만들지 않고 연결만 한다.
+        const same = all.find(l => unitInListing(l) && l.category1 === '상가사무실' && String(l.resource_id || '') === String(buildingId)
           && roomKey(l.ho) === roomKey(unit.호수));
         if (same) { unit.listing_id = same.id; delete unit.pending_listing_id; await saveBuildingUnits(bName, bName, units); linked++; continue; }
         if (!unit.listing_id && !unit.pending_listing_id) unit.pending_listing_id = crypto.randomUUID();
@@ -2666,17 +2670,14 @@ async function deleteBFile(id) {
     return activeListingLoaded ? commercialLinkedIds(units).filter(id => isActiveListing(commercialListings[id])).length : null;
   }
 
-  // 호실 줄: 매물관리 목록에 있으면 [매물보기], 없으면 [매물보내기]
+  // 호실 줄: 매물관리에 있으면 [매물보기], 없으면 [매물보내기]
+  // 매물관리에서 거래완료된 매물은 '없음'으로 본다(자료만 남음).
+  function unitInListing(l) { return !!l && listingProgressStatus(l) !== '거래완료'; }
+  function unitListedId(u) { return commercialLinkedIds([u]).find(id => unitInListing(commercialListings[id])) || ''; }
   function unitListingAction(u, ri) {
-    const id = u.listing_id ? String(u.listing_id) : '';
-    const l = id ? commercialListings[id] : null;
-    if (id && (l || !activeListingLoaded)) {
-      const url = esc(OfficeConfig.urlFor('detail.html?id=' + encodeURIComponent(id)));
-      if (!l || isActiveListing(l)) return '<a class="btn-listing-view" href="' + url + '" title="매물관리 목록에 있는 매물">매물보기</a>';
-      const st = l.listingKind === '명단' ? '명단' : (listingProgressStatus(l) || '종료');
-      return '<a class="btn-listing-view is-off" href="' + url + '" title="매물관리에 있지만 진행중이 아님 (' + esc(st) + ')">매물보기 · ' + esc(st) + '</a>';
-    }
-    return '<button type="button" class="btn-listing-reg btn-unit-send" data-send-ri="' + ri + '" title="이 호실을 매물관리 목록으로 보냅니다">매물보내기</button>';
+    const id = activeListingLoaded ? (u.listing_id && unitInListing(commercialListings[String(u.listing_id)]) ? String(u.listing_id) : '') : (u.listing_id ? String(u.listing_id) : '');
+    if (id) return '<a class="btn-listing-view" href="' + esc(OfficeConfig.urlFor('detail.html?id=' + encodeURIComponent(id))) + '" title="매물관리에 있는 매물">매물보기</a>';
+    return '<button type="button" class="btn-listing-reg btn-unit-send" data-send-ri="' + ri + '" title="이 호실을 매물관리로 보냅니다">매물보내기</button>';
   }
   function commercialLinkedIds(rows) {
     return [...new Set(rows.flatMap(u => [u.listing_id, ...(u.묶음매물연결 || []).map(link => link.id)]).filter(Boolean).map(String))];
@@ -2729,7 +2730,7 @@ async function deleteBFile(id) {
     $("sumForSale").closest(".sum-card").title = "진행중인 매매 매물 건수 · 묶음매물은 1건 · 누르면 해당 호실만 보기";
     $("sumListed").closest(".sum-card").title = "진행중인 매물 건수 · 묶음매물은 1건 · 누르면 해당 호실만 보기";
     $("sumListed").textContent   = listedActive === null ? "-" : listedActive;
-    if ($("sumUnlisted")) $("sumUnlisted").textContent = activeListingLoaded && !residentialUnitMode() ? scopedUnits().filter(u => !commercialLinkedIds([u]).some(id => isActiveListing(commercialListings[id]))).length : "-"; if ($("sumPromo")) $("sumPromo").textContent = recordsLoaded ? scopedUnits().filter(unitHasPromo).length : "-";
+    if ($("sumUnlisted")) $("sumUnlisted").textContent = activeListingLoaded && !residentialUnitMode() ? scopedUnits().filter(u => !unitListedId(u)).length : "-"; if ($("sumPromo")) $("sumPromo").textContent = recordsLoaded ? scopedUnits().filter(unitHasPromo).length : "-";
     document.querySelectorAll('[data-unit-status]').forEach(button => {
       const active = !residentialUnitMode() && filterUnitStatus === button.dataset.unitStatus;
       button.classList.toggle('active', active);
@@ -2898,7 +2899,7 @@ async function deleteBFile(id) {
     if (s === 'vac') return commercialOccupancy(u) === '공실'; if (s === 'promo') return unitHasPromo(u);
     const ids = commercialLinkedIds([u]);
     if (s === 'listed') return ids.some(id => isActiveListing(commercialListings[id]));
-    if (s === 'unlisted') return !ids.some(id => isActiveListing(commercialListings[id]));
+    if (s === 'unlisted') return !ids.some(id => unitInListing(commercialListings[id]));
     if (s === 'sale') return ids.some(id => {
       const listing = commercialListings[id];
       return isActiveListing(listing) && String(listing.dealType || listing.deal_type || '').includes('매매') && CommercialPriceCore.price(listing).amount !== null;
@@ -3068,9 +3069,7 @@ async function deleteBFile(id) {
         <td style="text-align:right">${commercialRentPrice(u, 'rent')}</td>
         <td><span class="sbadge ${bc}">${status}</span></td>
         <td class="tbl-actions">
-          ${unitListingAction(u, ri)}
-          <button class="btn-unit-edit" data-ri="${ri}">수정</button>
-          <button class="btn-unit-del" data-ri="${ri}">삭제</button>
+          ${unitListingAction(u, ri)}<span class="unit-mini-actions"><button class="btn-unit-edit" data-ri="${ri}">수정</button><button class="btn-unit-del" data-ri="${ri}">삭제</button></span>
           ${(u.묶음매물연결 || []).map(link=>`<a class="btn-listing-view" href="detail.html?id=${encodeURIComponent(link.id)}" title="${esc(link.title)}">묶음매물 보기</a>`).join('')}
         </td>
       </tr>`;
