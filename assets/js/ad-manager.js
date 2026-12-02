@@ -101,6 +101,7 @@
     return {
       id: raw.id,
       title: raw.title || d.complexName || raw.address || raw.id,
+      bldg: String(d.complexName || d.buildingName || "").trim(),
       status: raw.status || "",
       cat1: raw.category1 || d.category1 || "",
       cat2: raw.category2 || d.category2 || "",
@@ -285,8 +286,17 @@
     return s.replace(/(^|[\s·,(\/])((?:(?:\d{1,4}|[A-Za-z]|[가-힣][A-Za-z])동\s*)?(?:B|지하)?\d{1,5}호)(?![가-힣])/g, '$1<span class="ad-unit">$2</span>');
   }
 
+  // 제목에 빌딩명이 없으면 앞에 붙여 보여준다 (데이터는 그대로)
+  function dispTitle(l) {
+    var s = shortTitle(l.title), b = l.bldg || "";
+    if (!b) return s;
+    var n = function (x) { return String(x).replace(/\s+/g, ""); };
+    if (n(s).indexOf(n(b)) >= 0 || n(s).indexOf(b.split(/\s+/)[0]) >= 0) return s;
+    return b + " · " + s;
+  }
+
   function nameLink(l) {
-    var t = unitMark(esc(shortTitle(l.title)));
+    var t = unitMark(esc(dispTitle(l)));
     if (state.mode === "ai") return t;
     return '<a href="' + esc(urlFor("detail.html?id=" + encodeURIComponent(l.id))) + '" target="_blank" rel="noopener" title="' + esc(l.title) + '">' + t + "</a>" +
       '<a class="ad-studio" href="https://hitoputube-creator.github.io/hitop-content-studio/?office=' + (IS_KTOP ? "ktop" : "hitop") + "&id=" + encodeURIComponent(l.id) + '" target="_blank" rel="noopener" title="콘텐츠 만들기">🎬</a>';
@@ -324,7 +334,7 @@
     var q = state.search.trim().toLowerCase();
     var mode = state.card && state.card !== "takedown" && state.card !== "inq" ? state.card : state.filter;
     var base = active.filter(function (l) {
-      if (q && (l.title + " " + l.address + " " + l.cat2).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (l.title + " " + (l.bldg || "") + " " + l.address + " " + l.cat2).toLowerCase().indexOf(q) < 0) return false;
       var f = fl[l.id], live = liveChannels(l).length;
       if (mode === "empty") return l.status !== "보류" && !live && !CHANNELS.some(function (c) { return l.ads[c.k] && l.ads[c.k].status === "todo"; });
       if (mode === "live") return live > 0;
