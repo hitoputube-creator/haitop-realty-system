@@ -26,24 +26,24 @@
   function hasContact(row) { return /\d{7,}/.test(String(row.data.contact || '').replace(/\D/g,'')); }
   function hasOwnerData(row) { return Boolean(String(row.data.owner||'').trim()) || hasContact(row); }
   function contactState(row) { return hasOwnerData(row) ? 'contact' : !recordsLoaded ? 'unknown' : row.id ? 'registered' : 'missing'; }
-  function updateDateTags() {
-    // 업데이트 버튼 옆에 무엇을 업데이트하는지와 마지막 업데이트 날짜를 작게 표시합니다.
-    const fmt=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value)).replace(/\s/g,'').replace(/\.$/,'');
-    const latest=list=>list.map(value=>Date.parse(value)).filter(Number.isFinite).sort((a,b)=>b-a)[0];
-    const items=[['parcelBuildingUpdate','건물 현황',latest(rows.flatMap(row=>[row.data?.buildingSnapshot?.completedAt,row.data?.buildingCheck?.checkedAt]))],
-      ['parcelOwnershipUpdate','소유 구분',latest(rows.flatMap(row=>[row.data?.ownershipSnapshot?.completedAt,row.data?.ownershipCheck?.checkedAt]))],
-      ['parcelAddressUpdate','소재지 지번',latest(rows.map(row=>row.data?.addressCheckedAt))]];
-    for(const [id,label,time] of items){
-      const button=$(id);if(!button)continue;
-      let tag=button.nextElementSibling;
-      if(!tag||!tag.classList.contains('update-date-tag')){tag=document.createElement('span');tag.className='update-date-tag';button.after(tag);}
-      tag.textContent=label+' · '+(!recordsLoaded?'불러오는 중':time?fmt(time)+' 업데이트':'기록 없음');
-    }
+  let allUpdateRun = null;
+  function updateDateTag() {
+    const tag = $('parcelLastUpdate');
+    if (!tag) return;
+    const latest = rows.reduce((last, row) => {
+      const d = row.data || {};
+      return Math.max(last, ...[d.buildingSnapshot?.completedAt, d.buildingCheck?.checkedAt,
+        d.ownershipSnapshot?.completedAt, d.ownershipCheck?.checkedAt, d.addressCheckedAt]
+        .map(value => Date.parse(value)).filter(Number.isFinite));
+    }, 0);
+    const date = latest ? new Intl.DateTimeFormat('ko-KR', {
+      timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'
+    }).format(new Date(latest)).replace(/\s/g,'').replace(/\.$/,'') : '기록 없음';
+    tag.textContent = '마지막 업데이트: ' + (recordsLoaded ? date : '기록 확인 불가');
+    $('parcelUpdate').disabled = !recordsLoaded || !sourcesLoaded || !!allUpdateRun;
   }
   function viewLegend() {
-    $('parcelBuildingSnapshot').textContent=recordsLoaded ? window.HitopParcelBuilding.savedSummary(rows) : '건물 업데이트 현황 · 저장 자료를 불러오지 못했습니다.';
-    $('parcelOwnershipSnapshot').textContent=recordsLoaded ? window.HitopParcelOwnership.savedSummary(rows) : '소유 구분 현황 · 저장 자료를 불러오지 못했습니다.';
-    updateDateTags();
+    updateDateTag();
     const parts=[];
     if(views.building) parts.push('건물 있음: 붉은색 강조 · 건물 없음/미입력: 원본 그대로');
     if(views.data) parts.push('공급금액·토지면적이 모두 없는 필지만 X · 지번 제외');
@@ -530,9 +530,10 @@
   async function open(block, image) {
     noteParcelKeys=new Set();noteKnownKeys=new Set();notesLoaded=false;noteSearchTexts=new Map();pendingSearchParcel=null;$('parcelSearchInput').value='';
     $('parcelDataFilter').value='all';$('parcelDataFilter').disabled=true;
-    $('parcelOwnershipSnapshot').textContent='소유 구분 현황 · 저장 자료를 불러오는 중입니다.';
-    $('parcelBuildingSnapshot').textContent='건물 업데이트 현황 · 저장 자료를 불러오는 중입니다.';
-    const run = ++generation; $('parcelBuildingUpdate').textContent='업데이트'; $('parcelBuildingUpdate').disabled=false; current=block; rows=[]; cells=[]; sourceMeta=null; $('lhParcelSection').hidden=true;{const r=$('detailRules');if(r){r.hidden=true;r.textContent='';}} parcelVectorRegions=new Map(); if(buildingVectorUrl){URL.revokeObjectURL(buildingVectorUrl);buildingVectorUrl=null;} buildingVectorOverlay=null; buildingVectorCandidates=[]; buildingVectorViewBox=null; selected=null; placing=false; recordsLoaded=false;sourcesLoaded=false;
+    const updateButton = $('parcelUpdate'), dateTag = $('parcelLastUpdate');
+    if (updateButton) updateButton.disabled = true;
+    if (dateTag) dateTag.textContent = '마지막 업데이트: 불러오는 중';
+    const run = ++generation; current=block; rows=[]; cells=[]; sourceMeta=null; $('lhParcelSection').hidden=true;{const r=$('detailRules');if(r){r.hidden=true;r.textContent='';}} parcelVectorRegions=new Map(); if(buildingVectorUrl){URL.revokeObjectURL(buildingVectorUrl);buildingVectorUrl=null;} buildingVectorOverlay=null; buildingVectorCandidates=[]; buildingVectorViewBox=null; selected=null; placing=false; recordsLoaded=false;sourcesLoaded=false;
     $('parcelSourceSection').hidden=true;$('parcelSourceDetail').hidden=true;$('parcelList').hidden=false;
     $('parcelViewControls').hidden=!image; $('parcelViewLegend').hidden=!image;
     closeEditor(); $('parcelManager').hidden=!image;
@@ -750,13 +751,13 @@
     return {count:inside.length,road:first?String(first.rd_nm||'')+' '+String(first.buld_no||''):'',floors:first?Number(first.gro_flo_co)||null:null,name:first?String(first.buld_nm||'').trim():''};
   }
   let buildingUpdateRun=null;
-  $('parcelBuildingUpdate').addEventListener('click',async()=>{
+  async function updateBuilding() {
     if(buildingUpdateRun){buildingUpdateRun.cancelled=true;return;}
     if(busy||window.HitopParcelNotes?.busy||!current)return;
     if(!recordsLoaded){status('저장 자료를 불러온 뒤 다시 시도해주세요.');return;}
     closeEditor();selected=null;placing=false;$('parcelAdd').setAttribute('aria-pressed','false');
     const task={generation,blockId:current.id,batchId:crypto.randomUUID(),cancelled:false};buildingUpdateRun=task;busy=true;
-    const button=$('parcelBuildingUpdate');button.textContent='업데이트 중지';
+    const button=$('parcelBuildingUpdate');if(button)button.textContent='업데이트 중지';
     const targets=[...combinedParcels().values()];
     let found=0,vacant=0,review=0,skipped=0,completed=0,saveErrors=0,anchor=null;
     try{
@@ -818,9 +819,10 @@
       if(task.generation===generation)status((task.cancelled?'업데이트 중지 · 저장된 일부 결과 유지 · ':saveErrors?'일부 저장 · 업데이트 날짜 갱신 실패 · ':!anchor?'조회 가능한 지번주소가 없어 업데이트 날짜를 유지했습니다. · ':'업데이트 완료 · ')+'건물 있음 '+found+'건 · 건물 없음 '+vacant+'건 · 조회 실패 '+review+'건 · 주소 미확인/변경 '+skipped+'건'+(saveErrors?' · 저장 실패 '+saveErrors+'건':'')+' · 브이월드 기준');
     }finally{
       window.dispatchEvent(new CustomEvent('parcel-search-invalidate',{detail:{block_id:task.blockId}}));
-      buildingUpdateRun=null;busy=false;button.textContent='업데이트';button.disabled=false;
+      buildingUpdateRun=null;busy=false;if(button){button.textContent='업데이트';button.disabled=false;}
     }
-  });
+  }
+  $('parcelBuildingUpdate')?.addEventListener('click',updateBuilding);
 
   // ---- 소재지 지번 업데이트 ----
   // 1) LH 공고에 지번이 있는 필지는 그대로 채웁니다.
@@ -875,11 +877,11 @@
     return out;
   }
 
-  $('parcelAddressUpdate').addEventListener('click',async()=>{
+  async function updateAddress({ allowEstimate = true } = {}) {
     if(busy||window.HitopParcelNotes?.busy||!current)return;
     if(!recordsLoaded){status('저장 자료를 불러온 뒤 다시 시도해주세요.');return;}
     const button=$('parcelAddressUpdate'),blockId=current.id,run=generation;
-    busy=true;button.disabled=true;button.textContent='확인 중';
+    busy=true;if(button){button.disabled=true;button.textContent='확인 중';}
     let filled=0,estimated=0,same=0,different=0,noLh=0,errors=0,verify=null;const review=[];let notice='';
     // 최신 저장본과 합쳐 주소만 바꿔 저장합니다(메모·건물·소유주 등은 유지).
     async function saveAddress(row,address,extra){
@@ -895,9 +897,10 @@
       return true;
     }
     try{
-      const lhResponse=await fetch('assets/data/lh-unjeong-detached.json?v=20261001-1');
+      const lhResponse=await fetch('assets/data/lh-unjeong-detached.json?v=20261001-1',{cache:'no-cache'});
       if(!lhResponse.ok)throw Error('LH 공고 자료를 불러오지 못했습니다.');
       const lhRecords=new Map(((await lhResponse.json()).records||[]).filter(item=>item.blockId===blockId).map(item=>[String(item.subblock)+'-'+String(item.parcel),item]));
+      if(run!==generation)return;
       closeEditor();selected=null;
       const unresolved=[],controls=[],manual=[];let manualUsed=0;
       for(const row of [...combinedParcels().values()]){
@@ -920,7 +923,7 @@
         try{if(await saveAddress(row,address,{addressSource:'LH 공고'}))filled++;else same++;}catch(error){errors++;if(errors>=3)break;}
       }
       // ---- 2단계: LH 공고에 없는 필지의 지번을 위치로 추정 ----
-      if(run===generation&&errors<3&&unresolved.length){
+      if(allowEstimate&&run===generation&&errors<3&&unresolved.length){
         if(manual.length){
           try{
             status('직접 입력한 지번 '+manual.length+'곳의 위치 확인 중');
@@ -965,14 +968,15 @@
       {
         if(run===generation)draw();
         const text='소재지 지번 업데이트 · LH 지번으로 채움 '+filled+'건'+(estimated||verify?' · 위치 추정으로 채움 '+estimated+'건':'')+(verify?' (기준 지번 검증 '+verify.ok+'/'+verify.total+' 일치)':'')+(manualUsed?' · 직접 입력 지번 '+manualUsed+'곳을 기준으로 사용':'')+' · 이미 같음 '+same+'건'+(different?' · 기존 주소가 달라 그대로 둠 '+different+'건':'')+(review.length?' · 확인 필요(저장 안 함) '+review.length+'건: '+review.slice(0,12).join(', ')+(review.length>12?' 외':''):'')+(!verify&&!notice?' · LH 지번 아직 없음 '+noLh+'건':'')+(errors?' · 저장 실패 '+errors+'건':'')+(notice?' · '+notice:'');
-        $('parcelAddressSnapshot').textContent=text;if(run===generation)status(text);
+        if(run===generation)status(text);
       }
-    }catch(error){status('소재지 지번 업데이트에 실패했습니다. '+(error&&error.message?error.message:''));}
+    }catch(error){if(run===generation)status('소재지 지번 업데이트에 실패했습니다. '+(error&&error.message?error.message:''));}
     finally{
       window.dispatchEvent(new CustomEvent('parcel-search-invalidate',{detail:{block_id:blockId}}));
-      busy=false;button.disabled=false;button.textContent='업데이트';
+      busy=false;if(button){button.disabled=false;button.textContent='업데이트';}
     }
-  });
+  }
+  $('parcelAddressUpdate')?.addEventListener('click',updateAddress);
 
   let ownershipUpdateRun=null;
   async function lookupParcelOwnership(address,probe=false){
@@ -987,13 +991,13 @@
     if(!['person','corporation','other','unknown'].includes(result.category))throw Error('소유 구분 응답을 확인하지 못했습니다.');
     return {...result,address,checkedAt:new Date().toISOString()};
   }
-  $('parcelOwnershipUpdate').addEventListener('click',async()=>{
+  async function updateOwnership() {
     if(ownershipUpdateRun){ownershipUpdateRun.cancelled=true;return;}
     if(busy||window.HitopParcelNotes?.busy||!current)return;
     if(!recordsLoaded){status('저장 자료를 불러온 뒤 다시 시도해주세요.');return;}
     closeEditor();selected=null;placing=false;$('parcelAdd').setAttribute('aria-pressed','false');
     const task={generation,blockId:current.id,batchId:crypto.randomUUID(),cancelled:false};ownershipUpdateRun=task;busy=true;
-    const button=$('parcelOwnershipUpdate');button.textContent='업데이트 중지';
+    const button=$('parcelOwnershipUpdate');if(button)button.textContent='업데이트 중지';
     const targets=[...combinedParcels().values()];
     let found=0,review=0,skipped=0,completed=0,saveErrors=0,anchor=null,lastError='',dateSaved=false;
     try{
@@ -1041,8 +1045,49 @@
       }
       if(task.generation===generation)status((dateSaved?'소유 구분 업데이트 완료 · ':task.cancelled?'업데이트 중지 · 기존 완료 날짜 유지 · ':'일부 조회 또는 주소 미확인 · 기존 완료 날짜 유지 · ')+'조회 결과 '+found+'건 · 조회 실패 '+review+'건 · 주소 미확인/변경 '+skipped+'건'+(saveErrors?' · 저장 실패 '+saveErrors+'건':'')+(lastError?' · '+lastError:''));
     }catch(error){if(task.generation===generation)status(error.message);}
-    finally{window.dispatchEvent(new CustomEvent('parcel-search-invalidate',{detail:{block_id:task.blockId}}));ownershipUpdateRun=null;busy=false;button.textContent='업데이트';button.disabled=false;}
-  });
+    finally{window.dispatchEvent(new CustomEvent('parcel-search-invalidate',{detail:{block_id:task.blockId}}));ownershipUpdateRun=null;busy=false;if(button){button.textContent='업데이트';button.disabled=false;}}
+  }
+  $('parcelOwnershipUpdate')?.addEventListener('click',updateOwnership);
+
+  // Run the existing checks serially so the building and ownership checks see new addresses.
+  async function updateCurrentBlock() {
+    if (!current || !recordsLoaded || !sourcesLoaded || allUpdateRun || busy || window.HitopParcelNotes?.busy) return;
+    const run = generation, blockId = current.id, button = $('parcelUpdate');
+    allUpdateRun = {run};
+    button.disabled = true;
+    button.textContent = '업데이트 중…';
+    const messages = [];
+    try {
+      status('최신 저장 자료를 불러오는 중입니다.');
+      busy = true;
+      try {
+        const latest = await request('?block_id=eq.'+encodeURIComponent(blockId)+'&order=subblock.asc,parcel.asc');
+        if (generation !== run) return;
+        rows = latest;
+        if (overlay) draw();
+      } finally { busy = false; }
+      for (const [label, step] of [['소재지 지번', () => updateAddress({allowEstimate:false})], ['건물 현황', updateBuilding], ['소유 구분', updateOwnership]]) {
+        if (generation !== run) return;
+        status(label+' 확인 중입니다.');
+        try {
+          await step();
+          if (generation !== run) return;
+          messages.push(label+': '+$('parcelStatus').textContent);
+        } catch (error) {
+          if (generation !== run) return;
+          messages.push(label+': '+(error?.message || '조회하지 못했습니다.'));
+        }
+      }
+      if (generation === run) status(messages.join(' / '));
+    } catch (error) {
+      if (generation === run) status(error?.message || '최신 자료를 불러오지 못했습니다.');
+    } finally {
+      allUpdateRun = null;
+      button.textContent = '업데이트';
+      if (current) updateDateTag();
+    }
+  }
+  $('parcelUpdate')?.addEventListener('click',updateCurrentBlock);
 
   $('parcelPrint').addEventListener('click',async()=>{
     if(busy||window.HitopParcelNotes?.busy||!selected||!current)return;
