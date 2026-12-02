@@ -32,6 +32,7 @@
     #sysAuto{margin-top:6px !important;font-weight:700}#sysAuto[data-state="missed"]{color:#9b2522}#sysRecordsHint{margin-bottom:4px !important}#sysHistory{max-height:230px;overflow:auto;margin-top:5px}
     #sysHistory .sys-entry{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #e2e8f0;font-size:12px}#sysHistory .sys-entry > div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#sysHistory button{height:26px;border-color:#cbd5e1;color:#25675f;background:#fff}
     #sysArchived:not([hidden]){border-top:1px solid #e2e8f0;margin-top:7px;padding-top:7px}#sysArchived .sys-archive-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-height:300px;overflow:auto}#sysArchived ul{list-style:none;padding:0}#sysArchived li{display:flex;gap:6px;padding:4px 0;align-items:start;font-size:12px}#sysArchived small{display:block;color:#475569}
+    #sysAudit .sys-week{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}#sysAudit .sys-week label,#sysWeekRange{font-size:12px;color:#475569}#sysWeekRange{margin-left:7px}#sysAudit #sysWeek{height:29px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#1e293b;padding:0 7px;font-size:12px;font-weight:700}#sysTrash{background:#fff!important;color:#25675f!important;border-color:#cbd5e1!important}#sysTrash[aria-pressed="true"]{background:#e6f2ef!important}#sysHistory button.sys-delete{color:#9b2522}
     @media(max-width:620px){#sysOutput,#sysArchived .sys-archive-cols{grid-template-columns:1fr}#sysAudit{padding:10px 12px}}
   </style>
 </head>
@@ -68,7 +69,7 @@
         <div class="sys-actions"><span id="sysDone" class="sys-chip">실행 확인 중</span><span id="sysHealth" class="sys-chip">오류 확인 중</span><span id="sysSec" class="sys-chip">보안 확인 중</span><button id="sysRun" type="button" disabled>지금 점검</button></div>
       </div>
       <p id="sysAuto" aria-live="polite"></p>
-      <details id="sysRecords"><summary>점검 기록</summary><p id="sysRecordsHint">Supabase에 저장된 최근 30회 · 최대 120일</p><div id="sysHistory"></div><div id="sysArchived" hidden></div></details>
+      <details id="sysRecords"><summary>점검 기록</summary><div class="sys-week"><div><label for="sysWeek">기록 주차</label> <select id="sysWeek"><option value="0">이번 주</option></select><span id="sysWeekRange"></span></div><button type="button" id="sysTrash" aria-pressed="false">삭제한 기록 보기</button></div><p id="sysRecordsHint" role="status">월요일부터 일요일까지 · 최대 120일 보관</p><div id="sysHistory"></div><div id="sysArchived" hidden></div></details>
       <details id="sysDetails"><summary>점검 결과 보기</summary><p class="sys-limit">운영 주소의 응답과 하이탑 Supabase의 기본 권한 설정을 확인합니다. 로그인 후 기능, 케이탑 DB 권한, GitHub·Vercel 계정 보안은 이 점검에 포함되지 않습니다.</p><div id="sysOutput"></div></details>
     </section>
 
@@ -124,9 +125,18 @@
   function chip(el,text,state){el.textContent=text;el.className='sys-chip '+(state||'');}
   function group(title, rows){const block=document.createElement('section'), head=document.createElement('h3'), list=document.createElement('ul');head.textContent=title;block.append(head,list);[...rows].sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok')).forEach(row=>{const li=document.createElement('li'), status=document.createElement('span'), info=document.createElement('div'), name=document.createElement('strong'), note=document.createElement('small');chip(status,labels[row.state]||'미확인',row.state);name.textContent=row.label;note.textContent=[row.code?'HTTP '+row.code:'',row.note].filter(Boolean).join(' · ');info.append(name,note);li.append(status,info);list.append(li);});return block;}
   async function report(){const r=await hitopAuthClient.rpc('hitop_system_check_report');if(r.error)throw r.error;return r.data;}
+  const week=document.getElementById('sysWeek'), weekRange=document.getElementById('sysWeekRange'), trash=document.getElementById('sysTrash'), histHint=document.getElementById('sysRecordsHint');
+  let historySeq=0;
+  for(let n=1;n<=18;n++){const option=document.createElement('option');option.value=String(n);option.textContent=n===1?'지난주':n+'주 전';week.append(option);}
+  function clearArchive(){archived.hidden=true;archived.replaceChildren();}
+  function baseHint(){histHint.textContent='월요일부터 일요일까지 · 최대 120일 보관';}
+  week.addEventListener('change',()=>{clearArchive();baseHint();refreshHistory();});
+  trash.addEventListener('click',()=>{const show=trash.getAttribute('aria-pressed')!=='true';trash.setAttribute('aria-pressed',String(show));trash.textContent=show?'일반 기록 보기':'삭제한 기록 보기';clearArchive();baseHint();refreshHistory();});
   async function refreshHistory(){
+    const seq=++historySeq, offset=Number(week.value), hidden=trash.getAttribute('aria-pressed')==='true';
     try{
-      const {data,error}=await hitopAuthClient.rpc('hitop_system_check_history'); if(error||!data)throw Error('history');
+      const {data,error}=await hitopAuthClient.rpc('hitop_system_check_week',{p_offset:offset,p_hidden:hidden}); if(seq!==historySeq)return;if(error||!data)throw Error('history');
+      weekRange.textContent=data.week_start+' ~ '+data.week_end;
       auto.dataset.state=data.auto_state||'';
       const autoMap={scheduled:'자동 점검 예정 · 첫 실행 12월 7일 월요일 오전 10시',waiting:'자동 점검 실행 확인 중',running:'자동 점검 진행 중',complete:'이번 주 자동 점검 완료',missed:'이번 주 자동 점검 미실행'};
       auto.textContent=(autoMap[data.auto_state]||'자동 점검 상태 미확인')+(data.last_auto_at?' · 최근 자동 실행 '+timer.format(new Date(data.last_auto_at)):'');
@@ -137,10 +147,12 @@
         sum.textContent=x.finished_at?'오류 '+err+'건 · 보안 확인 '+warn+'건'+(unk?' · 미확인 '+unk+'건':''):'완료 대기 중';
         body.append(date,st,typ,sum);button.type='button';button.textContent='결과 보기';button.setAttribute('aria-label',date.textContent+' '+typ.textContent+' 점검 결과 보기');
         button.addEventListener('click',()=>{const label=document.createElement('h3'),cols=document.createElement('div');label.textContent=date.textContent+' '+typ.textContent+' 점검 결과';cols.className='sys-archive-cols';cols.append(group('운영 주소 응답',x.http),group('하이탑 기본 권한',x.security));archived.replaceChildren(label,cols);archived.hidden=false;});
-        row.append(body,button);return row;
+        const actions=document.createElement('div');actions.append(button);
+        if(x.finished_at){const del=document.createElement('button');del.type='button';del.className=hidden?'':'sys-delete';del.textContent=hidden?'복원':'삭제';del.setAttribute('aria-label',date.textContent+' '+del.textContent);actions.append(del);del.addEventListener('click',async()=>{del.disabled=true;try{const {data,error}=await hitopAuthClient.rpc('hitop_system_check_set_hidden',{p_id:x.id,p_hidden:!hidden});if(error||!data)throw Error('change');clearArchive();histHint.textContent=hidden?'복원했어요. [일반 기록 보기]에서 확인할 수 있어요.':'삭제했어요. [삭제한 기록 보기]에서 복원할 수 있어요.';await refreshHistory();}catch(e){histHint.textContent='기록을 변경하지 못했어요. 다시 시도해 주세요.';del.disabled=false;}});}
+        row.append(body,actions);return row;
       });
-      if(elements.length)hist.replaceChildren(...elements);else hist.textContent='저장된 점검 기록이 없어요.';
-    }catch(e){auto.textContent='자동 점검 상태를 확인하지 못했어요.';hist.textContent='점검 기록을 불러오지 못했어요. 새로고침해 주세요.';}
+      if(elements.length)hist.replaceChildren(...elements);else hist.textContent=hidden?'선택한 주에 삭제한 기록이 없어요.':'선택한 주에 점검 기록이 없어요.';
+    }catch(e){if(seq!==historySeq)return;auto.textContent='자동 점검 상태를 확인하지 못했어요.';hist.textContent='점검 기록을 불러오지 못했어요. 새로고침해 주세요.';}
   }
   function render(r){toggle.hidden=false;b.disabled=false;if(r.empty){chip(done,'미실행','unknown');meta.textContent='아직 점검 결과 없음 · 매주 월요일 오전 10시 자동 실행';chip(h,'오류 미점검');chip(s,'보안 미점검');return;}
     chip(done,r.finished_at?'점검 완료':'점검 중',r.finished_at?'ok':'');
