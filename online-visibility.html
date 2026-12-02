@@ -42,7 +42,7 @@
     .ov-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
     .ov-row:first-child{border-top:0}
     .ov-row:hover{background:var(--face)}
-    .ov-row input{width:17px;height:17px;margin:0;accent-color:var(--ac);cursor:pointer}
+    .ov-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--ac);cursor:pointer}
     .ov-name{font-size:14px;font-weight:800;color:var(--ink)}
     .ov-desc{margin-top:2px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ov-row:has(input:checked){background:var(--ac-soft)}
@@ -69,6 +69,37 @@
     #historyList{max-height:220px;overflow-y:auto}
     @media(max-width:960px){.ov-grid{grid-template-columns:1fr}}
     @media(max-width:600px){.ov{padding:16px 12px 32px}.ov-head{flex-direction:column;align-items:flex-start}.ov-desc{white-space:normal}.ov-bar{width:70px}}
+
+    /* 결과 입력 + 규칙집 (20261202-ai) */
+    .ov-row{grid-template-columns:20px minmax(0,1fr) 240px auto}
+    .ov-result{height:30px;width:100%;border:1px solid var(--bd);border-radius:6px;padding:0 9px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;outline:none}
+    .ov-result:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}
+    .ov-row:has(input:checked) .ov-result{border-color:#b7d6cf}
+    .ov-tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px}
+    .ov-tab{height:32px;padding:0 12px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--sub);font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .ov-tab:hover{background:var(--face)}
+    .ov-badge[hidden]{display:none!important}
+    .ov-tab.on{background:var(--ac-soft);border-color:var(--ac);color:var(--ac)}
+    .ov-badge{min-width:18px;height:18px;padding:0 5px;border-radius:5px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+    .ov-pane[hidden]{display:none}
+    .ov-hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:8px}
+    .save-status.err{color:#dc2626}
+    .history-src{font-size:11px;font-weight:800;color:var(--muted);background:#eef2f7;padding:2px 6px;border-radius:5px;margin-left:6px}
+    .history-results{margin-top:3px;color:var(--muted);font-size:12px;line-height:1.5}
+    .rule-sec{font-size:11.5px;font-weight:800;color:var(--muted);margin:2px 0 6px;display:flex;justify-content:space-between;align-items:center}
+    .rule-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;max-height:250px;overflow-y:auto}
+    .rule{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff}
+    .rule.pending{border-left:3px solid #f59e0b}
+    .rule.active{border-left:3px solid var(--ac)}
+    .rule-text{font-size:13px;font-weight:700;color:var(--ink);line-height:1.45}
+    .rule-why{margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.45}
+    .rule-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px}
+    .rule-meta{font-size:11px;color:var(--muted);font-weight:700}
+    .rule-btns{display:flex;gap:4px;align-items:center}
+    .rule-btns select{height:24px;border:1px solid var(--bd);border-radius:5px;font-size:11.5px;padding:0 4px;background:#fff;color:var(--ink)}
+    .ov-btn.sm{height:24px;padding:0 8px;font-size:11.5px;min-width:0}
+    .rule-empty{font-size:12px;color:#94a3b8;padding:8px 0}
+    @media(max-width:1100px){.ov-row{grid-template-columns:20px minmax(0,1fr) auto}.ov-row .ov-result{grid-column:2/4;grid-row:2}}
   </style>
 </head>
 <body class="resources-page" data-nav-active="tools">
@@ -87,7 +118,7 @@
     <div class="ov-head">
       <div>
         <h1 class="ov-title">온라인 노출 점검</h1>
-        <p class="ov-sub">블로그와 홈페이지가 잘 검색되는지 주 1회 확인하고 기록하세요.</p>
+        <p class="ov-sub">주 1회 점검하고 결과를 남기면, 클로드·GPT가 다음 글에 반영할 규칙을 뽑아 줍니다.</p>
       </div>
       <div class="ov-actions">
         <a class="ov-btn" href="ad-manager.html">광고관리</a>
@@ -103,28 +134,45 @@
         </div>
         <div class="ov-group">네이버 블로그</div>
         <div class="ov-list">
-          <label class="ov-row"><input type="checkbox" data-item="traffic"><span><span class="ov-name">크리에이터 어드바이저</span><span class="ov-desc" style="display:block">유입경로 · 검색어 · 인기 게시물</span></span><a class="ov-btn check-link" data-check="traffic" href="https://creator-advisor.naver.com/" target="_blank" rel="noopener noreferrer">열기</a></label>
-          <label class="ov-row"><input type="checkbox" data-item="ai"><span><span class="ov-name">NAEO AI 인용 진단</span><span class="ov-desc" style="display:block">네이버 AI 브리핑에 블로그 글이 인용되는지</span></span><a class="ov-btn check-link" data-check="ai" href="https://www.naeo.kr/mate" target="_blank" rel="noopener noreferrer">열기</a></label>
-          <label class="ov-row"><input type="checkbox" data-item="blog"><span><span class="ov-name">하이탑 네이버 블로그</span><span class="ov-desc" style="display:block">최신 글 · 이미지 · 연락처 · 모바일 화면</span></span><a class="ov-btn check-link" data-check="blog" href="https://blog.naver.com/newpajucity" target="_blank" rel="noopener noreferrer">열기</a></label>
+          <label class="ov-row"><input type="checkbox" data-item="traffic"><span><span class="ov-name">크리에이터 어드바이저</span><span class="ov-desc" style="display:block">유입경로 · 검색어 · 인기글</span></span><input class="ov-result" type="text" data-result="traffic" placeholder="예: 유입 1,240 · 상위 검색어 운정 상가" aria-label="크리에이터 어드바이저 결과"><a class="ov-btn check-link" data-check="traffic" href="https://creator-advisor.naver.com/" target="_blank" rel="noopener noreferrer">열기</a></label>
+          <label class="ov-row"><input type="checkbox" data-item="ai"><span><span class="ov-name">NAEO AI 인용 진단</span><span class="ov-desc" style="display:block">AI 브리핑 인용 여부</span></span><input class="ov-result" type="text" data-result="ai" placeholder="예: AI 인용 2건 / 인용 없음" aria-label="NAEO AI 인용 진단 결과"><a class="ov-btn check-link" data-check="ai" href="https://www.naeo.kr/mate" target="_blank" rel="noopener noreferrer">열기</a></label>
+          <label class="ov-row"><input type="checkbox" data-item="blog"><span><span class="ov-name">하이탑 네이버 블로그</span><span class="ov-desc" style="display:block">최신 글 · 사진 · 연락처</span></span><input class="ov-result" type="text" data-result="blog" placeholder="예: 최신 글 11/28 · 사진 잘림" aria-label="하이탑 네이버 블로그 결과"><a class="ov-btn check-link" data-check="blog" href="https://blog.naver.com/newpajucity" target="_blank" rel="noopener noreferrer">열기</a></label>
         </div>
         <div class="ov-group">하이탑 홈페이지</div>
         <div class="ov-list">
-          <label class="ov-row"><input type="checkbox" data-item="search"><span><span class="ov-name">네이버 서치어드바이저</span><span class="ov-desc" style="display:block">수집 · 색인 · 검색 노출 상태와 오류</span></span><a class="ov-btn check-link" data-check="search" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">열기</a></label>
-          <label class="ov-row"><input type="checkbox" data-item="homepage"><span><span class="ov-name">하이탑부동산 홈페이지</span><span class="ov-desc" style="display:block">최신 매물 · 전화·카카오 문의 버튼 · 모바일 화면</span></span><a class="ov-btn check-link" data-check="homepage" href="https://hitoprealty.com/" target="_blank" rel="noopener noreferrer">열기</a></label>
+          <label class="ov-row"><input type="checkbox" data-item="search"><span><span class="ov-name">네이버 서치어드바이저</span><span class="ov-desc" style="display:block">수집 · 색인 · 오류</span></span><input class="ov-result" type="text" data-result="search" placeholder="예: 수집 152 · 색인 오류 0" aria-label="네이버 서치어드바이저 결과"><a class="ov-btn check-link" data-check="search" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener noreferrer">열기</a></label>
+          <label class="ov-row"><input type="checkbox" data-item="homepage"><span><span class="ov-name">하이탑부동산 홈페이지</span><span class="ov-desc" style="display:block">매물 · 문의 버튼 · 모바일</span></span><input class="ov-result" type="text" data-result="homepage" placeholder="예: 문의 버튼 정상 · 매물 사진 누락" aria-label="하이탑부동산 홈페이지 결과"><a class="ov-btn check-link" data-check="homepage" href="https://hitoprealty.com/" target="_blank" rel="noopener noreferrer">열기</a></label>
         </div>
+        <div class="ov-hint">각 사이트를 열어 확인한 숫자나 핵심을 결과 칸에 적으세요. 결과를 적으면 자동으로 체크됩니다.</div>
       </section>
 
       <section class="ov-card">
-        <div class="ov-card-head"><div class="ov-card-title">점검 기록</div></div>
-        <div class="ov-meta"><span>최근 점검일 <b id="lastChecked">아직 없음</b></span><span>권장 주기 <b>주 1회</b></span></div>
-        <label class="ov-label" for="checkDate">점검일</label>
-        <input class="ov-field" type="date" id="checkDate" aria-label="점검일">
-        <label class="ov-label" for="checkMemo" style="margin-top:10px">메모</label>
-        <textarea class="ov-field" id="checkMemo" placeholder="확인한 검색어, 수정할 글, 색인 오류 등 조치할 내용"></textarea>
-        <div class="ov-save"><span class="save-status" id="saveStatus"></span><button class="ov-btn primary" type="button" id="saveCheck">기록 저장</button></div>
-        <div class="ov-history">
-          <div class="ov-history-title">최근 기록 <span style="font-weight:600;color:#94a3b8">· 이 브라우저에 저장</span></div>
+        <div class="ov-tabs" role="tablist">
+          <button class="ov-tab on" type="button" data-tab="write">기록하기</button>
+          <button class="ov-tab" type="button" data-tab="history">최근 기록</button>
+          <button class="ov-tab" type="button" data-tab="rules" id="rulesTab">노출 규칙집 <span class="ov-badge" id="pendingBadge" hidden>0</span></button>
+        </div>
+
+        <div class="ov-pane" data-pane="write">
+          <div class="ov-meta"><span>최근 점검일 <b id="lastChecked">아직 없음</b></span><span>권장 주기 <b>주 1회</b></span></div>
+          <label class="ov-label" for="checkDate">점검일</label>
+          <input class="ov-field" type="date" id="checkDate" aria-label="점검일">
+          <label class="ov-label" for="checkMemo" style="margin-top:10px">현장 메모</label>
+          <textarea class="ov-field" id="checkMemo" placeholder="숫자에 안 나오는 것: 문의가 많았던 글, 손님 반응, 고칠 점 등"></textarea>
+          <div class="ov-save"><span class="save-status" id="saveStatus"></span><button class="ov-btn primary" type="button" id="saveCheck">저장하고 AI 분석</button></div>
+          <div class="ov-hint" id="aiHint">저장하면 클로드와 GPT가 이번 결과와 지난 기록을 비교해 규칙 후보를 만듭니다. 후보는 [반영]을 눌러야 제작실 글쓰기에 들어갑니다.</div>
+        </div>
+
+        <div class="ov-pane" data-pane="history" hidden>
           <div id="historyList"></div>
+        </div>
+
+        <div class="ov-pane" data-pane="rules" hidden>
+          <div class="rule-sec"><span>새 규칙 후보</span></div>
+          <div class="rule-list" id="pendingRules"></div>
+          <div class="rule-sec"><span>반영 중인 규칙 · 제작실 글쓰기에 자동 적용</span><button class="ov-btn sm" type="button" id="copyRules">규칙집 복사</button></div>
+          <div class="rule-list" id="activeRules"></div>
+          <div class="ov-hint">claude.ai 프로젝트나 ChatGPT 맞춤 지침에도 쓰려면 [규칙집 복사] 후 붙여넣으세요.</div>
         </div>
       </section>
     </div>
@@ -132,67 +180,288 @@
 </div>
 <script>
 (function(){
+  'use strict';
   var office = (typeof OfficeConfig !== 'undefined' && OfficeConfig.id) ? OfficeConfig.id : 'hitop';
-  var key = 'onlineVisibilityChecks:' + office;
+  var SERVER = office === 'hitop' && typeof SUPABASE_URL !== 'undefined' && typeof hitopAuthClient !== 'undefined';
+  var LOCAL_KEY = 'onlineVisibilityChecks:' + office;
+  var ITEMS = ['traffic','ai','blog','search','homepage'];
+  var ITEM_LABEL = {traffic:'유입·검색어(크리에이터 어드바이저)', ai:'AI 브리핑 인용(NAEO)', blog:'블로그 화면', search:'색인·수집(서치어드바이저)', homepage:'홈페이지·문의 버튼'};
+  var CH_LABEL = {all:'전체', blog:'블로그', cafe:'카페', insta:'인스타', threads:'스레드', youtube:'유튜브'};
   var checks = Array.from(document.querySelectorAll('.ov-row input[type=checkbox]'));
+  var resultInputs = Array.from(document.querySelectorAll('.ov-result'));
   var dateInput = document.getElementById('checkDate');
   var memoInput = document.getElementById('checkMemo');
   var progress = document.getElementById('progressText');
   var status = document.getElementById('saveStatus');
+  var saveBtn = document.getElementById('saveCheck');
+  var isAdmin = false;
+  var state = { checks: [], rules: [] };
 
-  function todayLocal(){
-    var d = new Date(), off = d.getTimezoneOffset();
-    return new Date(d.getTime() - off * 60000).toISOString().slice(0,10);
-  }
+  function todayLocal(){ var d = new Date(), off = d.getTimezoneOffset(); return new Date(d.getTime() - off * 60000).toISOString().slice(0,10); }
   dateInput.value = todayLocal();
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];}); }
+  function setStatus(msg, err){ status.textContent = msg || ''; status.classList.toggle('err', !!err); }
 
-  function records(){
-    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch(e) { return []; }
+  // ── 서버 호출 ──
+  async function token(){
+    var r = await hitopAuthClient.auth.getSession();
+    var t = r && r.data && r.data.session && r.data.session.access_token;
+    if (!t) throw new Error('로그인이 필요해요');
+    return t;
   }
+  async function rest(path, method, body, prefer){
+    var t = await token();
+    var h = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' };
+    if (prefer) h.Prefer = prefer;
+    var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, { method: method || 'GET', headers: h, body: body == null ? undefined : JSON.stringify(body) });
+    var txt = await res.text();
+    if (!res.ok) throw new Error(txt || res.statusText);
+    return txt ? JSON.parse(txt) : null;
+  }
+  async function askAI(provider, prompt){
+    var t = await token();
+    var res = await fetch(SUPABASE_URL + '/functions/v1/content-studio-generate', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt, provider: provider, maxTokens: 2000 })
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if (!res.ok || data.error) throw new Error(data.detail || data.error || ('오류 ' + res.status));
+    return data.text || '';
+  }
+
+  // ── 진행 표시 ──
   function updateProgress(){
     var done = checks.filter(function(c){return c.checked;}).length;
     progress.textContent = done + ' / ' + checks.length;
-    var bar = document.getElementById('progressBar'); if(bar) bar.style.width = (done / checks.length * 100) + '%';
-  }
-  function renderHistory(){
-    var data = records();
-    document.getElementById('lastChecked').textContent = data.length ? data[0].date : '아직 없음';
-    var mount = document.getElementById('historyList');
-    if(!data.length){ mount.innerHTML = '<div class="history-empty">저장된 점검 기록이 없습니다.</div>'; return; }
-    mount.innerHTML = data.slice(0,8).map(function(r){
-      var safe = String(r.memo || '특이사항 없음').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]});
-      return '<div class="history-item"><div class="history-top"><span class="history-date">'+r.date+'</span><span class="history-score">'+r.count+' / 5 완료</span></div><div class="history-note">'+safe+'</div></div>';
-    }).join('');
+    var bar = document.getElementById('progressBar'); if (bar) bar.style.width = (done / checks.length * 100) + '%';
   }
   checks.forEach(function(c){ c.addEventListener('change', updateProgress); });
+  resultInputs.forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var c = document.querySelector('[data-item="' + inp.dataset.result + '"]');
+      if (c && inp.value.trim() && !c.checked){ c.checked = true; updateProgress(); }
+    });
+  });
   document.querySelectorAll('.check-link').forEach(function(a){
     a.addEventListener('click', function(e){
       e.stopPropagation();
-      var target = document.querySelector('[data-item="'+a.dataset.check+'"]');
-      if(target){ target.checked = true; updateProgress(); }
+      var target = document.querySelector('[data-item="' + a.dataset.check + '"]');
+      if (target){ target.checked = true; updateProgress(); }
     });
   });
   document.getElementById('openAllBtn').addEventListener('click', function(){
-    document.querySelectorAll('.check-link').forEach(function(a){ window.open(a.href,'_blank','noopener'); });
+    document.querySelectorAll('.check-link').forEach(function(a){ window.open(a.href, '_blank', 'noopener'); });
   });
-  document.getElementById('saveCheck').addEventListener('click', function(){
-    var data = records();
-    var item = {
-      date: dateInput.value || todayLocal(),
+
+  // ── 탭 ──
+  function showTab(name){
+    document.querySelectorAll('.ov-tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
+    document.querySelectorAll('.ov-pane').forEach(function(p){ p.hidden = p.dataset.pane !== name; });
+  }
+  document.querySelectorAll('.ov-tab').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.tab); }); });
+
+  // ── 기록 읽기·그리기 ──
+  function localRecords(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch(e){ return []; } }
+  async function loadChecks(){
+    if (!SERVER){
+      state.checks = localRecords().map(function(r){ return { check_date: r.date, memo: r.memo, items: r.items || [], results: {}, source: 'manual' }; });
+      return;
+    }
+    state.checks = await rest('visibility_checks?office=eq.' + office + '&select=*&order=check_date.desc,created_at.desc&limit=20');
+  }
+  function renderHistory(){
+    var data = state.checks;
+    document.getElementById('lastChecked').textContent = data.length ? data[0].check_date : '아직 없음';
+    var mount = document.getElementById('historyList');
+    if (!data.length){ mount.innerHTML = '<div class="history-empty">저장된 점검 기록이 없습니다.</div>'; return; }
+    mount.innerHTML = data.slice(0, 12).map(function(r){
+      var res = r.results || {};
+      var parts = ITEMS.filter(function(k){ return res[k]; }).map(function(k){ return '<b>' + esc(ITEM_LABEL[k].split('(')[0]) + '</b> ' + esc(res[k]); });
+      return '<div class="history-item"><div class="history-top"><span class="history-date">' + esc(r.check_date) + (r.source === 'auto' ? '<span class="history-src">자동</span>' : '') + '</span><span class="history-score">' + (r.items || []).length + ' / 5 완료</span></div>'
+        + (parts.length ? '<div class="history-results">' + parts.join(' · ') + '</div>' : '')
+        + (r.memo ? '<div class="history-note">' + esc(r.memo) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+
+  // ── 규칙집 ──
+  async function loadRules(){
+    if (!SERVER){ state.rules = []; return; }
+    state.rules = await rest('visibility_rules?office=eq.' + office + '&status=in.(pending,active)&select=*&order=created_at.desc&limit=100');
+  }
+  function provName(p){ return p === 'anthropic' ? '클로드' : p === 'openai' ? 'GPT' : p === 'gemini' ? '제미나이' : (p || 'AI'); }
+  function chSelect(r){
+    return '<select data-ch="' + r.id + '"' + (isAdmin ? '' : ' disabled') + '>' + Object.keys(CH_LABEL).map(function(k){ return '<option value="' + k + '"' + (r.channel === k ? ' selected' : '') + '>' + CH_LABEL[k] + '</option>'; }).join('') + '</select>';
+  }
+  function renderRules(){
+    var pend = state.rules.filter(function(r){ return r.status === 'pending'; });
+    var act = state.rules.filter(function(r){ return r.status === 'active'; });
+    var badge = document.getElementById('pendingBadge');
+    badge.hidden = !pend.length; badge.textContent = pend.length;
+    var P = document.getElementById('pendingRules'), A = document.getElementById('activeRules');
+    if (!SERVER){
+      P.innerHTML = '<div class="rule-empty">노출 규칙집은 하이탑 계정에서만 쓸 수 있어요.</div>'; A.innerHTML = ''; return;
+    }
+    P.innerHTML = pend.length ? pend.map(function(r){
+      return '<div class="rule pending"><div class="rule-text">' + esc(r.rule) + '</div>' + (r.reason ? '<div class="rule-why">근거: ' + esc(r.reason) + '</div>' : '')
+        + '<div class="rule-foot"><span class="rule-meta">' + provName(r.ai_provider) + ' 제안 · ' + esc(String(r.created_at).slice(0,10)) + '</span>'
+        + '<span class="rule-btns">' + chSelect(r) + (isAdmin ? '<button class="ov-btn sm primary" data-act="active" data-id="' + r.id + '">반영</button><button class="ov-btn sm" data-act="rejected" data-id="' + r.id + '">보류</button>' : '') + '</span></div></div>';
+    }).join('') : '<div class="rule-empty">새 후보가 없어요. 점검 결과를 저장하면 만들어집니다.</div>';
+    A.innerHTML = act.length ? act.map(function(r){
+      return '<div class="rule active"><div class="rule-text">' + esc(r.rule) + '</div>'
+        + '<div class="rule-foot"><span class="rule-meta">' + CH_LABEL[r.channel] + ' · ' + esc(String(r.decided_at || r.created_at).slice(0,10)) + ' 반영</span>'
+        + '<span class="rule-btns">' + (isAdmin ? '<button class="ov-btn sm" data-act="rejected" data-id="' + r.id + '">빼기</button>' : '') + '</span></div></div>';
+    }).join('') : '<div class="rule-empty">아직 반영된 규칙이 없어요.</div>';
+  }
+  document.querySelector('[data-pane="rules"]').addEventListener('click', async function(e){
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var id = b.dataset.id, act = b.dataset.act;
+    var sel = document.querySelector('select[data-ch="' + id + '"]');
+    var patch = { status: act, decided_at: new Date().toISOString() };
+    if (sel) patch.channel = sel.value;
+    b.disabled = true;
+    try {
+      await rest('visibility_rules?id=eq.' + id, 'PATCH', patch, 'return=minimal');
+      await loadRules(); renderRules();
+    } catch(err){ alert('저장하지 못했어요: ' + err.message); b.disabled = false; }
+  });
+  document.getElementById('copyRules').addEventListener('click', async function(){
+    var act = state.rules.filter(function(r){ return r.status === 'active'; });
+    if (!act.length){ alert('반영된 규칙이 아직 없어요.'); return; }
+    var groups = {};
+    act.forEach(function(r){ (groups[r.channel] = groups[r.channel] || []).push(r.rule); });
+    var txt = '# 하이탑부동산 온라인 노출 규칙집 (' + todayLocal() + ')\n온라인 노출 점검 결과에서 나온 글쓰기 규칙입니다. 블로그·SNS 글을 쓸 때 반드시 반영하세요.\n';
+    Object.keys(CH_LABEL).forEach(function(k){ if (groups[k]) txt += '\n## ' + CH_LABEL[k] + '\n' + groups[k].map(function(x){ return '- ' + x; }).join('\n') + '\n'; });
+    try { await navigator.clipboard.writeText(txt); this.textContent = '복사했어요'; var self = this; setTimeout(function(){ self.textContent = '규칙집 복사'; }, 1800); }
+    catch(e){ prompt('아래 내용을 복사하세요', txt); }
+  });
+
+  // ── AI 분석 ──
+  function buildPrompt(cur){
+    var prev = state.checks.filter(function(r){ return r.id !== cur.id; }).slice(0, 4);
+    var act = state.rules.filter(function(r){ return r.status === 'active'; }).map(function(r){ return '- [' + CH_LABEL[r.channel] + '] ' + r.rule; });
+    var pend = state.rules.filter(function(r){ return r.status === 'pending'; }).map(function(r){ return '- ' + r.rule; });
+    function fmt(r){
+      var res = r.results || {};
+      return '점검일 ' + r.check_date + (r.source === 'auto' ? ' (자동 점검)' : '') + '\n' + ITEMS.map(function(k){ return '  ' + ITEM_LABEL[k] + ': ' + (res[k] || '(기록 없음)'); }).join('\n') + (r.memo ? '\n  현장 메모: ' + r.memo : '');
+    }
+    return '당신은 경기도 파주시 운정신도시 하이탑부동산(23년차 공인중개사)의 네이버 블로그·SNS 노출 코치입니다.\n'
+      + '아래 온라인 노출 점검 결과를 보고, 앞으로 블로그·카페·인스타·스레드·유튜브 글을 쓸 때 지킬 구체적인 규칙을 뽑으세요.\n\n'
+      + '[이번 점검]\n' + fmt(cur) + '\n\n[지난 점검]\n' + (prev.length ? prev.map(fmt).join('\n\n') : '(없음)') + '\n\n'
+      + '[이미 반영된 규칙 — 같은 뜻은 다시 제안하지 말 것]\n' + (act.length ? act.join('\n') : '(없음)') + '\n'
+      + '[검토 대기 중인 후보 — 중복 금지]\n' + (pend.length ? pend.join('\n') : '(없음)') + '\n\n'
+      + '규칙 조건:\n- 점검 결과나 현장 메모에 실제로 근거가 있는 것만. 근거 없는 일반론(예: "좋은 글을 쓰세요")은 쓰지 말 것.\n'
+      + '- 글 쓰는 AI가 바로 따라 할 수 있게 구체적으로 (제목·첫 문단·검색어·형식·길이·사진·연락처 등).\n'
+      + '- 한 줄 60자 이내, 최대 5개. 근거가 부족하면 0~2개만 내도 됨.\n'
+      + '- channel은 all, blog, cafe, insta, threads, youtube 중 하나.\n\n'
+      + '오직 JSON 배열만 출력하세요. 설명·마크다운 금지.\n[{"rule":"규칙","channel":"blog","reason":"점검 결과의 어떤 근거인지 한 줄"}]';
+  }
+  function parseRules(text){
+    var t = String(text || '').replace(/```(json)?/gi, '').trim();
+    var a = t.indexOf('['), b = t.lastIndexOf(']');
+    if (a < 0 || b < a) return [];
+    try {
+      var arr = JSON.parse(t.slice(a, b + 1));
+      return (Array.isArray(arr) ? arr : []).filter(function(x){ return x && typeof x.rule === 'string' && x.rule.trim(); }).slice(0, 5).map(function(x){
+        var ch = CH_LABEL[x.channel] ? x.channel : 'all';
+        return { rule: x.rule.trim().slice(0, 200), channel: ch, reason: String(x.reason || '').trim().slice(0, 300) };
+      });
+    } catch(e){ return []; }
+  }
+  function norm(s){ return String(s).replace(/\s+/g, '').replace(/[.,·'"]/g, ''); }
+  async function analyze(cur){
+    var prompt = buildPrompt(cur);
+    var providers = ['anthropic', 'openai'];
+    var outs = await Promise.allSettled(providers.map(function(p){ return askAI(p, prompt); }));
+    // 클로드·GPT 둘 다 안 되면(키 오류·충전금 부족) 제미나이로 대신 분석
+    if (!outs.some(function(o){ return o.status === 'fulfilled'; })){
+      providers.push('gemini');
+      outs.push((await Promise.allSettled([askAI('gemini', prompt)]))[0]);
+    }
+    var seen = {}; state.rules.forEach(function(r){ seen[norm(r.rule)] = 1; });
+    var rows = [], notes = [];
+    outs.forEach(function(o, i){
+      var p = providers[i];
+      if (o.status !== 'fulfilled'){ var m = String(o.reason && o.reason.message || ''); notes.push(provName(p) + (/401|api-key|api key/i.test(m) ? ' 키 오류' : /429|credit|quota|billing/i.test(m) ? ' 충전금 부족' : ' 실패')); return; }
+      var list = parseRules(o.value);
+      var n = 0;
+      list.forEach(function(x){ var k = norm(x.rule); if (seen[k]) return; seen[k] = 1; n++; rows.push({ office: office, rule: x.rule, channel: x.channel, reason: x.reason, ai_provider: p, status: 'pending', check_id: cur.id }); });
+      notes.push(provName(p) + ' ' + n + '개');
+    });
+    if (rows.length) await rest('visibility_rules', 'POST', rows, 'return=minimal');
+    return { count: rows.length, notes: notes, errors: outs.map(function(o, i){ return o.status === 'rejected' ? provName(providers[i]) + ': ' + (o.reason && o.reason.message || o.reason) : null; }).filter(Boolean) };
+  }
+
+  // ── 저장 ──
+  function collect(){
+    var results = {};
+    resultInputs.forEach(function(inp){ var v = inp.value.trim(); if (v) results[inp.dataset.result] = v; });
+    return {
+      check_date: dateInput.value || todayLocal(),
       memo: memoInput.value.trim(),
-      count: checks.filter(function(c){return c.checked;}).length,
-      items: checks.filter(function(c){return c.checked;}).map(function(c){return c.dataset.item;}),
-      savedAt: new Date().toISOString()
+      items: checks.filter(function(c){ return c.checked; }).map(function(c){ return c.dataset.item; }),
+      results: results
     };
-    data.unshift(item);
-    localStorage.setItem(key, JSON.stringify(data.slice(0,20)));
-    status.textContent = '점검 기록을 저장했습니다.';
-    memoInput.value = '';
-    renderHistory();
-    setTimeout(function(){status.textContent='';},2500);
+  }
+  async function submit(payload, source){
+    if (!SERVER){
+      var data = localRecords();
+      data.unshift({ date: payload.check_date, memo: payload.memo, count: payload.items.length, items: payload.items, savedAt: new Date().toISOString() });
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(data.slice(0, 20)));
+      await loadChecks(); renderHistory();
+      return { saved: true, ai: null };
+    }
+    var row = Object.assign({ office: office, source: source || 'manual' }, payload);
+    var ins = await rest('visibility_checks', 'POST', row, 'return=representation');
+    var cur = ins && ins[0];
+    await loadChecks(); renderHistory();
+    var ai = null;
+    var hasContent = Object.keys(payload.results).length || payload.memo;
+    if (cur && hasContent){
+      setStatus('저장했어요. 클로드·GPT가 분석 중…');
+      try { ai = await analyze(cur); } catch(e){ ai = { count: 0, notes: [], errors: [e.message] }; }
+      await loadRules(); renderRules();
+    }
+    return { saved: true, ai: ai, id: cur && cur.id };
+  }
+  saveBtn.addEventListener('click', async function(){
+    var p = collect();
+    if (!p.items.length && !p.memo && !Object.keys(p.results).length){ setStatus('점검 결과나 메모를 먼저 적어 주세요.', true); return; }
+    saveBtn.disabled = true; setStatus('저장 중…');
+    try {
+      var r = await submit(p, 'manual');
+      memoInput.value = ''; resultInputs.forEach(function(i){ i.value = ''; }); checks.forEach(function(c){ c.checked = false; }); updateProgress();
+      if (!r.ai) setStatus(SERVER ? '저장했어요. (결과나 메모가 없어 AI 분석은 건너뜀)' : '점검 기록을 저장했습니다.');
+      else if (r.ai.count) { setStatus('규칙 후보 ' + r.ai.count + '개가 생겼어요 (' + r.ai.notes.join(', ') + ')'); showTab('rules'); }
+      else setStatus('저장했어요. 새 규칙 후보는 없어요' + (r.ai.notes.length ? ' (' + r.ai.notes.join(', ') + ')' : ''), !!r.ai.errors.length && !r.ai.notes.some(function(n){ return /\d개$/.test(n); }));
+      if (r.ai && r.ai.errors.length) console.warn('AI 분석 오류', r.ai.errors);
+    } catch(e){ setStatus('저장하지 못했어요: ' + e.message, true); }
+    saveBtn.disabled = false;
   });
+
+  // 주간 자동 점검(Aside 루틴)에서 부르는 입구: window.ovSubmit({results:{traffic:'..'}, memo:'..'})
+  window.ovSubmit = async function(input){
+    input = input || {};
+    var results = {};
+    ITEMS.forEach(function(k){ if (input.results && input.results[k]) results[k] = String(input.results[k]).trim(); });
+    var payload = { check_date: input.date || todayLocal(), memo: String(input.memo || '').trim(), items: Object.keys(results), results: results };
+    return submit(payload, 'auto');
+  };
+
   updateProgress();
-  renderHistory();
+  (async function init(){
+    try {
+      if (SERVER) {
+        await (window.hitopAuthReady || Promise.resolve());
+        try { var t = await token(); var r = await fetch(SUPABASE_URL + '/rest/v1/rpc/is_admin', { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' }); isAdmin = r.ok && (await r.json()) === true; } catch(_){}
+      } else {
+        document.getElementById('aiHint').textContent = '이 화면의 기록은 이 브라우저에만 저장됩니다.';
+        saveBtn.textContent = '기록 저장';
+      }
+      await Promise.all([loadChecks(), loadRules()]);
+    } catch(e){ setStatus('기록을 불러오지 못했어요: ' + e.message, true); }
+    renderHistory(); renderRules();
+  })();
 })();
 </script>
 </body>
