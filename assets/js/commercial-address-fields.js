@@ -4,7 +4,7 @@
  if(typeof base!=='function')return;
  const style=document.createElement('style');
  style.textContent='.commercial-address-parts[hidden]{display:none!important}.commercial-address-field{grid-column:1 / -1!important}.commercial-address-parts{display:grid;grid-template-columns:minmax(0,2fr) minmax(100px,1fr);gap:12px;margin-top:10px}.commercial-address-parts>.field{grid-column:auto!important;margin:0!important;min-width:0}.commercial-address-parts input{width:100%;box-sizing:border-box}.commercial-old-building-picker{display:none!important}';
- style.textContent += ".commercial-address-field{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,2.6fr) minmax(80px,.7fr);column-gap:12px;row-gap:6px;align-items:start}.commercial-address-field>label{grid-column:2;grid-row:1}.commercial-address-field>div:not(.commercial-address-parts){grid-column:2;grid-row:2;min-width:0}.commercial-address-field>span{grid-column:1 / -1;grid-row:3}.commercial-address-field .commercial-address-parts{display:contents!important}.commercial-address-field .commercial-address-parts>.field{grid-column:auto!important;grid-row:1 / span 2;min-width:0}.commercial-address-field .commercial-address-parts>.field:first-child{grid-column:1!important}.commercial-address-field .commercial-address-parts>.field:last-child{grid-column:3!important}.commercial-address-field input{min-width:0;width:100%;box-sizing:border-box}.commercial-address-field .commercial-address-parts[hidden]{display:none!important}@media(max-width:520px){.commercial-address-field{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(56px,.6fr);column-gap:6px}.commercial-address-field input{font-size:12px;padding-left:6px;padding-right:6px}.commercial-address-field button{font-size:0!important;padding:6px!important}.commercial-address-field button::after{content:'조회';font-size:12px}}";
+ style.textContent += ".commercial-address-field{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,2.6fr) minmax(80px,.7fr);column-gap:12px;row-gap:6px;align-items:start}.commercial-address-field>label{grid-column:2;grid-row:1}.commercial-address-field>div:not(.commercial-address-parts){grid-column:2;grid-row:2;min-width:0}.commercial-address-field>span{grid-column:1 / -1;grid-row:3}.commercial-address-field .commercial-address-parts{display:contents!important}.commercial-address-field .commercial-address-parts>.field{grid-column:auto!important;grid-row:1 / span 2;min-width:0}.commercial-address-field .commercial-address-parts>.field:first-child{grid-column:1!important}.commercial-address-field .commercial-address-parts>.field:last-child{grid-column:3!important}.commercial-address-field input{min-width:0;width:100%;box-sizing:border-box}.commercial-address-field .commercial-address-parts[hidden]{display:none!important}@media(max-width:520px){.commercial-address-field{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(56px,.6fr);column-gap:6px}.commercial-address-field input{font-size:12px;padding-left:6px;padding-right:6px}.commercial-address-field button.btn-ghost{font-size:11px!important;padding:4px!important}.commercial-address-field>div:not(.commercial-address-parts):has(input[id$=roadAddress]){flex-wrap:wrap}.commercial-address-field input[id$=roadAddress]{flex-basis:100%!important}}";
  document.head.appendChild(style);
  root.setupQuickBuildingSelect=function(selectId,publicId,mapId,complexId,cat1Id,cat2Id){
   const original=base.apply(this,arguments);
@@ -48,7 +48,7 @@
   }
   async function convert(from){
    if(!road||!convStatus)return;
-   const query=from==='road'?String(road.value||'').trim():cleanQuery(map.value);
+   const query=cleanQuery(from==='road'?road.value:map.value);
    if(!query){convStatus.textContent='구주소나 새주소 중 한쪽을 먼저 입력해 주세요.';return;}
    convBtn.disabled=true;convStatus.textContent='';
    try{
@@ -58,8 +58,10 @@
     if(list.length>1&&!/[가-힣]+(시|군|구)(\s|$)/.test(query))hit=list.find(r=>/파주/.test(r.address_name))||list[0];
     const target=from==='road'?(hit.address&&hit.address.address_name):(hit.road_address&&hit.road_address.address_name);
     if(!target){convStatus.textContent=from==='road'?'이 새주소에 해당하는 구주소를 찾지 못했어요.':'이 번지에는 아직 새주소(도로명)가 없어요.';return;}
-    if(hit.address&&hit.address.address_name){map.value=fullAddr(hit.address.address_name);autoMap=true;}
-    if(hit.road_address&&hit.road_address.address_name){road.value=fullAddr(hit.road_address.address_name);autoRoad=true;}
+    if(from==='road'){
+     const unit=String(map.value||'').match(/(?:[,，]\s*|\s+)((?:\d+\s*동\s*)?\d+\s*호(?:\s.*)?)$/);
+     map.value=fullAddr(target)+(unit?', '+unit[1]:'');autoMap=true;
+    }else{road.value=fullAddr(target);autoRoad=true;}
     convStatus.textContent=list.length>1?'검색 결과 '+list.length+'건 중 첫 번째 주소예요. 맞는지 확인해 주세요.':'';
    }catch(e){convStatus.textContent=e.message||'주소 변환에 실패했어요.';}
    finally{convBtn.disabled=false;}
