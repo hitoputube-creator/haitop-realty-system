@@ -170,7 +170,7 @@
    if(enabled){
     parts.appendChild(nameField);parts.appendChild(roomField);
     nameField.style.display='';roomField.style.display='';
-    addressField.querySelector('label').textContent='상세주소 (구주소 · 새주소)';
+    addressField.querySelector('label').innerHTML='상세주소<span class="caf-address-note">(구주소 · 새주소)</span>';
     mountRoad(true);
     nameField.querySelector('label').textContent='건물명';
     roomField.querySelector('label').textContent='호수';
@@ -180,7 +180,7 @@
    }else{
     nameAnchor.after(nameField);roomAnchor.after(roomField);
     mountRoad(paired);
-    if(paired)addressField.querySelector('label').textContent='상세주소 (구주소 · 새주소)';
+    if(paired)addressField.querySelector('label').innerHTML='상세주소<span class="caf-address-note">(구주소 · 새주소)</span>';
     else addressField.querySelector('label').innerHTML=defaults.mapLabel;
     nameField.querySelector('label').innerHTML=defaults.nameLabel;
     roomField.querySelector('label').innerHTML=defaults.roomLabel;
