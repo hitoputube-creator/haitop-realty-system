@@ -730,6 +730,20 @@ html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.
 html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field:has(>.price-preview:not(:empty)){flex-wrap:wrap}
 html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field>.price-preview:not(:empty){flex:0 0 100%!important;margin:0!important;padding:0 7px 4px 93px!important;box-sizing:border-box}
 </style>
+<style id="edit-address-price-compact">
+html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field:has(> .price-preview){position:relative}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field:has(> .price-preview) > input{flex:1 1 0!important;min-width:0!important;width:auto!important;padding:0 10px!important;font-size:15px!important;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field > .price-preview.has-value{position:absolute!important;inset:auto 18px auto auto!important;top:50%!important;transform:translateY(-50%);flex:none!important;width:auto!important;margin:0!important;padding:0!important;font-size:14.5px!important;font-weight:700!important;line-height:1!important;white-space:nowrap;color:var(--em-ink)!important;pointer-events:none}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field:has(> .price-preview.has-value) > input:not(:focus){color:transparent!important}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field:focus-within > .price-preview.has-value{visibility:hidden!important}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field > .price-preview:empty{display:none!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line:has(> .price-building-name){grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr)!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name > label{flex-basis:66px!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name .caf-address-control input{flex:1 1 0}
+@media(max-width:960px){html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line:has(> .price-building-name){grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name{grid-column:1/-1}html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:640px){html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line:has(> .price-building-name),html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare){grid-template-columns:minmax(0,1fr)!important}}
+@media(forced-colors:active){html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field:has(> .price-preview.has-value) > input:not(:focus){color:CanvasText!important}html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field > .price-preview{display:none!important}}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name{flex-wrap:nowrap!important} html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name > label{flex:0 0 66px!important} html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name > .caf-address-control{flex:1 1 0!important;width:auto!important;min-width:0!important} html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name{flex-direction:row!important;align-items:center!important}</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 
@@ -1227,15 +1241,16 @@ function closeHomepageTab(tab) {
     const digits = editPriceDigits(value);
     if (!digits) return "";
     const won = Number(digits);
-    if (!won) return "";
-    const eok = Math.floor(won / 100000000);
-    const man = Math.floor((won % 100000000) / 10000);
-    const rest = won % 10000;
+    if (!won) return "0원";
+    const units = [[1000000000000,"조"],[100000000,"억"],[10000,"만"],[1,""]];
+    let left = won;
     const parts = [];
-    if (eok) parts.push(eok.toLocaleString("ko-KR") + "억");
-    if (man) parts.push(man.toLocaleString("ko-KR") + "만원");
-    if (!parts.length && rest) parts.push(rest.toLocaleString("ko-KR") + "원");
-    return parts.length ? "약 " + parts.join(" ") : "";
+    for (const [unit,label] of units) {
+      const count = Math.floor(left / unit);
+      if (count) parts.push(count.toLocaleString("ko-KR") + label);
+      left %= unit;
+    }
+    return parts.join(" ") + "원";
   }
   function formatWonKr(value) {
     const digits = String(value || "").replace(/[^\d]/g, "");
@@ -1260,6 +1275,7 @@ function closeHomepageTab(tab) {
     const formatted = editFormatPriceInput(input.value);
     if (input.value && input.value !== formatted) input.value = formatted;
     const text = editFormatWonPreview(input.value);
+    preview.setAttribute("aria-hidden", "true");
     preview.textContent = text;
     preview.classList.toggle("has-value", !!text);
   }
@@ -1675,7 +1691,33 @@ function closeHomepageTab(tab) {
   const syncEditApartmentFields = setupApartmentUnitFields("edit_", "edit_category2");
   const syncEditQuickBuildingFields = setupQuickBuildingSelect('edit_quickBuildingSelect', 'edit_publicAddress', 'edit_mapAddress', 'edit_complexName', 'edit_category1', 'edit_category2');
   const syncEditApartmentListingForm = setupApartmentListingForm("edit_", "edit_category2");
+function placeEditBuildingName() {
+  const input = document.getElementById('edit_buildingNamePrice');
+  const field = input?.closest('.price-building-name');
+  const category = document.getElementById('edit_category1');
+  const line = document.getElementById('editLookupBuildingBtn')?.closest('.caf-address-line');
+  const grid = document.getElementById('editPriceTable');
+  if (!field || !grid || !category) return;
+  if (category.value === '건물빌딩' && line) {
+    field.classList.add('caf-address-item');
+    let control = input.closest('.caf-address-control');
+    if (!control) {
+      control = document.createElement('div');
+      control.className = 'caf-address-control';
+      field.append(control);
+      control.append(input);
+    }
+    if (line.lastElementChild !== field) line.append(field);
+  } else if (field.parentElement !== grid) {
+    field.classList.remove('caf-address-item');
+    grid.querySelector('[data-price-presale]')?.after(field);
+  }
+}
   EditUi.init();
+  const editAddressLayout = document.getElementById('edit_basicInfoGrid');
+  if (editAddressLayout) new MutationObserver(placeEditBuildingName).observe(editAddressLayout,{childList:true,subtree:true});
+  document.getElementById('edit_category1')?.addEventListener('change',placeEditBuildingName);
+  placeEditBuildingName();
   setupListingDescriptionEmojiToolbar('edit_detailDescription');
 
 
