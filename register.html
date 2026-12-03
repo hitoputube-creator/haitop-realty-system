@@ -495,6 +495,16 @@ html[data-office-theme] body.property-form-page #editModal.fac-edit #edit_basicI
  html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)) { grid-column:span 10!important }
 }
 </style>
+<style id="basic-info-start-align">
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select) > .field:has(> :is(#category1Select,#category2Select,#dealType,#listingKind,#status)){flex-wrap:nowrap!important}
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select) > .field:has(> :is(#category1Select,#category2Select,#dealType,#listingKind,#status))>label{flex:0 0 86px!important;padding:8px 6px 8px 12px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:start!important;white-space:nowrap!important;font-size:12px!important;gap:3px}
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select) > .field:has(> :is(#category1Select,#category2Select,#dealType,#listingKind,#status))>label>span{display:inline!important;margin:0!important;font-size:inherit!important}
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select) > .field:has(> :is(#category1Select,#category2Select,#dealType,#listingKind,#status))>select{flex:1 1 0!important;min-width:0;margin:5px 6px!important;width:auto!important;padding:0 4px 0 8px!important;font-size:12.5px!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)){flex-wrap:nowrap!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus))>label{flex:0 0 86px!important;padding:8px 6px 8px 12px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:start!important;white-space:nowrap!important;font-size:12px!important;gap:3px}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus))>label>span{display:inline!important;margin:0!important;font-size:inherit!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus))>select{flex:1 1 0!important;min-width:0;margin:5px 6px!important;width:auto!important;padding:0 4px 0 8px!important;font-size:12.5px!important}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 <div class="page" id="registerPage">
