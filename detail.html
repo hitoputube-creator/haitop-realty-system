@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="assets/css/style.css?v=20261110-tone4" />
 <script src="assets/js/storage.js?v=20261119-imgz"></script>
-<script src="assets/js/commercial-address-two-rows.js?v=20261203-tworows1"></script>
+<script src="assets/js/commercial-address-three-columns.js?v=20261203-three1"></script>
 <script src="assets/js/office-brand.js?v=20261201-logo1"></script>
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -660,28 +660,35 @@ html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid >
 html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus))>label>span{display:inline!important;margin:0!important;font-size:inherit!important}
 html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus))>select{flex:1 1 0!important;min-width:0;margin:5px 6px!important;width:auto!important;padding:0 4px 0 8px!important;font-size:12.5px!important}
 </style>
-<style id="listing-basic-two-rows">
-html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select){grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important}
+<style id="listing-basic-three-columns">
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select){grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important}
 html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select)>.field:has(> #status){grid-column:auto!important}
-html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)){grid-column:span 4!important}
-html[data-office-theme] body.property-form-page #registerPage .form-grid-3:has(#quickBuildingSelect)>#titleField{grid-column:1/-1!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid{grid-template-columns:repeat(24,minmax(0,1fr))!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field{grid-column:span 12!important}
+html[data-office-theme] body.property-form-page #editModal.fac-edit #edit_basicInfoGrid > .field:has(#edit_mapAddress):not(.caf-paired-address){grid-column:1/13!important}
+html[data-office-theme] body.property-form-page #editModal.fac-edit #edit_basicInfoGrid > #edit_roadField:not(.caf-inline-road-hidden){grid-column:13/-1!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)){grid-column:span 8!important}
 html[data-office-theme] body.property-form-page #registerPage .form-grid-3>.caf-paired-address.caf-two-rows{order:-1}
-html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.caf-paired-address.caf-two-rows{grid-row:2}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-paired-address.caf-two-rows:not(.commercial-address-field){grid-template-columns:minmax(0,1fr)!important}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows>label[hidden]{display:none!important}
-html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows>div.caf-address-line{grid-column:1/-1!important;grid-row:1!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr);align-items:stretch!important;gap:0!important;padding:0!important;background:var(--em-th);box-shadow:none!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows>div.caf-address-line{grid-column:1/-1!important;grid-row:1!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch!important;gap:0!important;padding:0!important;background:var(--em-th);box-shadow:none!important}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows .commercial-address-parts>.field{grid-row:2!important}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows :is(.caf-address-item,#titleField,#edit_titleField){display:flex;align-items:center;min-width:0;gap:0!important;margin:0!important;padding:0!important;background:var(--em-th);box-shadow:inset -1px -1px 0 var(--em-line)}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows :is(.caf-address-item,#titleField,#edit_titleField)>label{display:flex!important;flex:0 0 86px!important;box-sizing:border-box;flex-direction:column!important;align-self:stretch;align-items:flex-start!important;justify-content:center!important;padding:6px 5px 6px 12px!important;margin:0!important;border-right:1px solid var(--em-line);font-size:12px!important;font-weight:800;line-height:1.25;text-align:left!important;white-space:nowrap}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows .caf-address-note{display:block!important;margin-top:2px;font-size:10px!important;line-height:1.2;font-weight:500;color:var(--em-mute)}
-html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows .caf-address-item>.caf-address-control{display:flex;flex:1 1 0;align-self:stretch;align-items:center;gap:5px;min-width:0;padding:5px 6px;background:var(--rp-soft,#fff);box-shadow:inset -1px -1px 0 var(--em-line)}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows .caf-address-item>.caf-address-control{display:flex;flex:1 1 0;align-self:stretch;align-items:center;gap:5px;min-width:0;padding:5px 6px;background:#fff;box-shadow:inset -1px -1px 0 var(--em-line)}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows .caf-address-control>input{height:28px!important;width:100%;box-sizing:border-box;min-width:0;margin:0!important;font-size:12px!important}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows .caf-address-control>button{height:28px!important;padding:0 7px!important;font-size:11px!important;line-height:1!important;white-space:nowrap}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows #titleField>label{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:3px}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows :is(#titleField,#edit_titleField)>input{flex:1 1 0!important;height:28px!important;width:auto!important;min-width:0;margin:5px 6px!important;font-size:12px!important}
-@media(max-width:820px){
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select)>#titleField{grid-column:span 1!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>#edit_titleField.field:has(>#edit_title){grid-column:span 8!important}
+html[data-office-theme] body.property-form-page :is(#registerPage #titleField,#editModal #edit_titleField)>label{flex:0 0 86px!important;padding-inline-start:12px!important;box-sizing:border-box;align-items:center!important;flex-direction:row!important;justify-content:flex-start!important;font-size:12px!important}
+html[data-office-theme] body.property-form-page :is(#registerPage #titleField,#editModal #edit_titleField)>input{margin:5px 6px!important;flex:1 1 0!important;min-width:0}
+@media(max-width:720px){
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>#edit_titleField.field:has(>#edit_title){grid-column:span 12!important}
 html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select){grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)){grid-column:span 10!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)){grid-column:span 12!important}
 html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.caf-paired-address.caf-two-rows{grid-row:auto}
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows>div.caf-address-line{grid-template-columns:minmax(0,1fr)}
 }
@@ -795,6 +802,10 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .c
         <label for="edit_progressStatus">거래상태</label>
         <select id="edit_progressStatus"><option>진행중</option><option>보류</option><option>거래완료</option></select>
       </div>
+      <div class="field" id="edit_titleField">
+        <label for="edit_title">제목</label>
+        <input id="edit_title" type="text" placeholder="매물 제목" maxlength="20" />
+      </div>
       <div class="field">
         <label>지도검색주소 <span style="font-size:0.78rem;color:#888;">🔒 비공개 · 지도 마커용</span></label>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -802,10 +813,6 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .c
           <button type="button" id="editLookupBuildingBtn" class="btn btn-ghost" style="flex-shrink:0;font-size:0.82rem;padding:6px 12px;white-space:nowrap;">🔍 자동조회</button>
         </div>
         <span id="editLookupBuildingStatus" style="font-size:0.78rem;color:var(--text-muted);"></span>
-      </div>
-      <div class="field" id="edit_titleField">
-        <label for="edit_title">제목</label>
-        <input id="edit_title" type="text" placeholder="매물 제목" maxlength="20" />
       </div>
       <div class="field" id="edit_roadField" style="display:none;">
         <label>새주소 <span style="font-size:0.78rem;color:#888;">도로명 · 자동조회 시 채워짐</span></label>
