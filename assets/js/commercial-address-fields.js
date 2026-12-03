@@ -58,7 +58,8 @@
     if(list.length>1&&!/[가-힣]+(시|군|구)(\s|$)/.test(query))hit=list.find(r=>/파주/.test(r.address_name))||list[0];
     const target=from==='road'?(hit.address&&hit.address.address_name):(hit.road_address&&hit.road_address.address_name);
     if(!target){convStatus.textContent=from==='road'?'이 새주소에 해당하는 구주소를 찾지 못했어요.':'이 번지에는 아직 새주소(도로명)가 없어요.';return;}
-    if(from==='road'){map.value=fullAddr(target);autoMap=true;}else{road.value=fullAddr(target);autoRoad=true;}
+    if(hit.address&&hit.address.address_name){map.value=fullAddr(hit.address.address_name);autoMap=true;}
+    if(hit.road_address&&hit.road_address.address_name){road.value=fullAddr(hit.road_address.address_name);autoRoad=true;}
     convStatus.textContent=list.length>1?'검색 결과 '+list.length+'건 중 첫 번째 주소예요. 맞는지 확인해 주세요.':'';
    }catch(e){convStatus.textContent=e.message||'주소 변환에 실패했어요.';}
    finally{convBtn.disabled=false;}
@@ -67,7 +68,7 @@
    if(!road)return;
    if(on){
     if(!convBtn){
-     convBtn=document.createElement('button');convBtn.type='button';convBtn.textContent='⇄';
+     convBtn=document.createElement('button');convBtn.type='button';convBtn.textContent='⇄ 변환';
      convBtn.title='구주소 ⇄ 새주소 변환 (한쪽만 적고 누르세요)';convBtn.className='btn btn-ghost';
      convBtn.style.cssText='flex:0 0 auto;padding:0 10px;font-size:.95rem;font-weight:700;white-space:nowrap;';
      convStatus=document.createElement('span');convStatus.className='caf-conv-status';
@@ -131,6 +132,17 @@
     nameAnchor.after(nameField);roomAnchor.after(roomField);
     mountRoad(false);
     addressField.querySelector('label').innerHTML=defaults.mapLabel;
+    // 일반 건물·공장·단독주택도 기존 주소 변환을 사용할 수 있게 한다.
+    // 아파트는 전용 주소 입력칸의 변환 버튼을, 토지는 지번 입력칸을 유지한다.
+    if(roadField&&byId(cat2Id)?.value!=='아파트'&&byId(cat1Id)?.value!=='토지'){
+     mountRoad(true);
+     let row=roadField.querySelector('.caf-road-convert-row');
+     if(!row){row=document.createElement('div');row.className='caf-road-convert-row';row.style.cssText='display:flex;gap:6px;align-items:stretch;min-width:0;';roadField.appendChild(row);}
+     row.append(road,convBtn);roadField.appendChild(convStatus);
+     convStatus.style.cssText='display:block;font-size:.74rem;color:#b45309;margin-top:3px;';
+     addressField.querySelector('label').textContent='구주소 (지번 · 지도검색주소)';
+     roadField.querySelector('label').textContent='새주소 (도로명)';
+    }
     nameField.querySelector('label').innerHTML=defaults.nameLabel;
     roomField.querySelector('label').innerHTML=defaults.roomLabel;
     map.placeholder=defaults.mapPlaceholder;room.placeholder=defaults.roomPlaceholder;
