@@ -1718,7 +1718,7 @@ function placeEditBuildingName() {
   if (category.value === '건물빌딩' && line) {
     if (building.parentElement !== grid || monthlyPriceAnchor.nextElementSibling !== building) monthlyPriceAnchor.after(building);
     if (!monthly.classList.contains('address-monthly-rent')) monthly.classList.add('address-monthly-rent');
-    if (monthly.parentElement !== line) line.append(monthly);
+    if (line.lastElementChild !== monthly) line.append(monthly);
   } else {
     if (buildingPriceAnchor.nextElementSibling !== building) buildingPriceAnchor.after(building);
     if (monthlyPriceAnchor.nextElementSibling !== monthly) monthlyPriceAnchor.after(monthly);
