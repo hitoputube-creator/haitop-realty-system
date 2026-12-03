@@ -65,9 +65,9 @@
    });
   }));}
   const fullAddr=v=>String(v||'').trim().replace(/^경기\s/,'경기도 ');
-  function cleanQuery(text){
+  function cleanQuery(text,plain){
    let q=String(text||'').split(/[,，]/)[0].replace(/\([^)]*\)/g,' ').replace(/\s*외\s*\d+\s*필지.*$/,'').replace(/(\d)\.\d.*$/,'$1').replace(/\s+\d+\s*호.*$/,'').replace(/\s+/g,' ').trim();
-   if(q&&!/[가-힣]+(시|군|구)(\s|$)/.test(q))q='파주시 '+q;
+   if(!plain&&q&&!/[가-힣]+(시|군|구)(\s|$)/.test(q))q='파주시 '+q;
    return q;
   }
   async function convert(from){
@@ -90,6 +90,42 @@
    }catch(e){convStatus.textContent=e.message||'주소 변환에 실패했어요.';}
    finally{convBtn.disabled=false;}
   }
+  // ── 지번만 적어도 전체주소로 자동 완성: "양평군 교평리 60" → "경기도 양평군 강상면 교평리 60" ──
+  const isFullAddress=v=>/^(경기|서울|인천|부산|대구|대전|광주|울산|세종|강원|충북|충남|충청|전북|전남|전라|경북|경남|경상|제주)/.test(String(v||'').trim());
+  async function completeJibun(value){
+   const raw=String(value||'').trim();
+   if(!raw||isFullAddress(raw)||raw.indexOf(' · ')>=0||!hasParcel(raw))return null;
+   const plain=cleanQuery(raw,true);
+   const tries=/[가-힣]+(시|군|구)(\s|$)/.test(plain)?[plain]:['파주시 '+plain,plain];
+   let found=[];
+   for(const q of tries){
+    const list=await geocodeAddr(q);
+    found=list.filter(hit=>hit.address&&hit.address.address_name);
+    if(found.length)break;
+   }
+   if(!found.length)return null;
+   if(new Set(found.map(hit=>hit.address.address_name)).size>1){
+    if(convStatus)convStatus.textContent='같은 번지가 여러 곳에 있어요. 앞에 시·군 이름을 같이 적어 주세요. 예) 양평군 교평리 60';
+    return null;
+   }
+   const hit=found[0],unit=unitTail(raw);
+   const address=fullAddr(hit.address.address_name)+(unit?', '+unit:'');
+   const roadName=hit.road_address&&hit.road_address.address_name?fullAddr(hit.road_address.address_name):'';
+   return {address,road:roadName};
+  }
+  async function autoCompleteJibun(){
+   if(!convBtn||!convBtn.isConnected)return;
+   const typed=map.value;
+   if(isFullAddress(typed)||typed.indexOf(' · ')>=0||!hasParcel(typed))return;
+   try{
+    const done=await completeJibun(typed);
+    if(!done||map.value!==typed)return;
+    map.value=done.address;
+    if(done.road)road.value=done.road;
+    editedRoadValue=null;lastEdited='jibun';
+    if(convStatus)convStatus.textContent='';
+   }catch(e){/* 못 찾으면 적은 그대로 둔다 */}
+  }
   const unitTail = value => (String(value || '').match(/(?:[,，]\s*|\s+)((?:\d+\s*동\s*)?\d+\s*호(?:\s.*)?)$/) || [])[1] || '';
   const hasParcel = value => /[가-힣]+(?:읍|면|동|리|가)\s*(?:산\s*)?\d/.test(cleanQuery(value));
   if(lookupBtn){
@@ -100,7 +136,12 @@
     if(convStatus)convStatus.textContent='';
     const roadValue=road.value.trim();
     const useRoad=!!roadValue&&(!mapValue||(lastEdited==='road'&&editedRoadValue===roadValue));
-    if(!useRoad&&mapValue&&hasParcel(mapValue))return {address:mapValue,roadHandled:false};
+    if(!useRoad&&mapValue&&hasParcel(mapValue)){
+     let done=null;
+     try{done=await completeJibun(mapValue);}catch(e){done=null;}
+     if(done){map.value=done.address;if(done.road)road.value=done.road;editedRoadValue=null;return {address:done.address,roadHandled:!!done.road};}
+     return {address:mapValue,roadHandled:false};
+    }
     const source=useRoad?roadValue:mapValue;
     if(!source)throw new Error('구주소나 새주소를 먼저 입력해 주세요.');
     const list=await geocodeAddr(cleanQuery(source));
@@ -129,6 +170,7 @@
       convert(hasMap&&hasRoad?(lastEdited==='road'?'road':'jibun'):(hasRoad?'road':'jibun'));
      });
      map.addEventListener('input',()=>{lastEdited='jibun';editedRoadValue=null;});
+     map.addEventListener('change',autoCompleteJibun);
      road.addEventListener('input',()=>{lastEdited='road';editedRoadValue=road.value.trim();});
     }
     road.readOnly=false;road.placeholder='새주소 (도로명) 예) 경기도 파주시 ○○로 123';
