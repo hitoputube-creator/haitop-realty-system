@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="assets/css/style.css?v=20261110-tone4" />
 <script src="assets/js/storage.js?v=20261119-imgz"></script>
-<script src="assets/js/commercial-address-fields.js?v=20261203-address1"></script>
+<script src="assets/js/commercial-address-one-click.js?v=20261203-one1"></script>
 <script src="assets/js/office-brand.js?v=20261201-logo1"></script>
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -1685,17 +1685,25 @@ function closeHomepageTab(tab) {
     }
 
     btn.addEventListener('click', async () => {
-      const address = document.getElementById('edit_mapAddress').value.trim();
-      if (!address) {
-        showToast('❌ 지도검색주소를 먼저 입력해주세요.');
+      btn.disabled = true;
+      if (statusEl) statusEl.textContent = '주소 확인 중...';
+      if (refBox) refBox.style.display = 'none';
+      let prepared;
+      try {
+        prepared = btn.prepareBuildingAddress ? await btn.prepareBuildingAddress() : {address: document.getElementById('edit_mapAddress').value.trim(),roadHandled:false};
+        if (!prepared.address) throw new Error('구주소나 새주소를 먼저 입력해 주세요.');
+      } catch (error) {
+        if (statusEl) statusEl.textContent = '';
+        btn.disabled = false;
+        showToast(error.message || '주소를 확인하지 못했어요.', 5000);
         return;
       }
+      const address = prepared.address;
       const detailAddressVal = document.getElementById('edit_privateDetailAddress').value;
       const hoNm = extractHoFromAddress(address) || extractHoNm(detailAddressVal);
       const dongNm = extractDongNm(address) || extractDongNm(detailAddressVal);
 
-      btn.disabled = true;
-      fillRoadAddress(address);
+      if (!prepared.roadHandled) fillRoadAddress(address);
       if (statusEl) statusEl.textContent = '조회 중...';
       if (refBox) refBox.style.display = 'none';
 
