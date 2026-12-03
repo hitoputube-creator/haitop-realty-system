@@ -744,6 +744,21 @@ html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .
 @media(max-width:640px){html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line:has(> .price-building-name),html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare){grid-template-columns:minmax(0,1fr)!important}}
 @media(forced-colors:active){html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field:has(> .price-preview.has-value) > input:not(:focus){color:CanvasText!important}html[data-office-theme] body.property-form-page #editModal #editPriceTable > .field > .price-preview{display:none!important}}
 html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name{flex-wrap:nowrap!important} html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name > label{flex:0 0 66px!important} html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name > .caf-address-control{flex:1 1 0!important;width:auto!important;min-width:0!important} html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .price-building-name{flex-direction:row!important;align-items:center!important}</style>
+<style id="swap-rent-building-contact-align">
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line:has(> .address-monthly-rent){grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr)!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;position:relative!important;min-width:0!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent > label{display:flex!important;flex:0 0 66px!important;align-self:stretch!important;align-items:center!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent > input{flex:1 1 0!important;min-width:0!important;width:auto!important;margin:5px 6px!important;padding:0 10px!important;font-size:15px!important;font-weight:700;text-align:right}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent > .price-preview.has-value{position:absolute!important;inset:auto 18px auto auto!important;top:50%!important;transform:translateY(-50%);width:auto!important;margin:0!important;padding:0!important;white-space:nowrap;font-size:14.5px!important;font-weight:700!important;line-height:1!important;color:var(--em-ink)!important;pointer-events:none}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent:has(> .price-preview.has-value) > input:not(:focus){color:transparent!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent:focus-within > .price-preview{visibility:hidden!important}
+html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid #edit_additionalContactsWrap > .contact-row{align-self:center!important;align-items:center!important;max-width:100%!important}
+html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid #edit_additionalContactsWrap > .contact-row > input{height:30px!important;box-sizing:border-box!important;margin:0!important}
+html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid #edit_additionalContactsWrap > .contact-row > button{height:30px!important;box-sizing:border-box!important;margin:0!important}
+@media(max-width:960px){html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line:has(> .address-monthly-rent){grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent{grid-column:1/-1}}
+@media(max-width:640px){html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line:has(> .address-monthly-rent){grid-template-columns:minmax(0,1fr)!important}html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid #edit_additionalContactsWrap > .contact-row > .contact-name-input{flex:1 1 90px!important;width:auto!important}html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid #edit_additionalContactsWrap > .contact-row > .contact-phone-input{flex:1 1 135px!important;width:auto!important}}
+@media(forced-colors:active){html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent:has(> .price-preview.has-value) > input:not(:focus){color:CanvasText!important}html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent > .price-preview{display:none!important}}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 
@@ -1563,6 +1578,7 @@ function closeHomepageTab(tab) {
     // 기존 category1="건물빌딩"+category2="상가주택"/"다가구주택" 매물은 화면상 "주거용" 그룹으로 표시한다.
     document.getElementById("edit_category1").value = resolveDisplayCategory1(category.category1, category.category2);
     renderEditCategory2Options(category.category2);
+    placeEditBuildingName();
 
     // 기본정보
     // 거래유형: 예전 매물은 dealType 대신 종류별 옛 필드나 가격 메모("매매 9억…")에만 들어 있을 수 있어, 상세정보 표와 같은 기준으로 찾는다.
@@ -1691,29 +1707,29 @@ function closeHomepageTab(tab) {
   const syncEditApartmentFields = setupApartmentUnitFields("edit_", "edit_category2");
   const syncEditQuickBuildingFields = setupQuickBuildingSelect('edit_quickBuildingSelect', 'edit_publicAddress', 'edit_mapAddress', 'edit_complexName', 'edit_category1', 'edit_category2');
   const syncEditApartmentListingForm = setupApartmentListingForm("edit_", "edit_category2");
+let monthlyPriceAnchor, buildingPriceAnchor;
 function placeEditBuildingName() {
-  const input = document.getElementById('edit_buildingNamePrice');
-  const field = input?.closest('.price-building-name');
+  const building = document.getElementById('edit_buildingNamePrice')?.closest('.price-building-name');
+  const monthly = document.getElementById('edit_monthlyRent')?.closest('.field');
   const category = document.getElementById('edit_category1');
   const line = document.getElementById('editLookupBuildingBtn')?.closest('.caf-address-line');
   const grid = document.getElementById('editPriceTable');
-  if (!field || !grid || !category) return;
+  if (!building || !monthly || !grid || !category || !monthlyPriceAnchor || !buildingPriceAnchor) return;
   if (category.value === '건물빌딩' && line) {
-    field.classList.add('caf-address-item');
-    let control = input.closest('.caf-address-control');
-    if (!control) {
-      control = document.createElement('div');
-      control.className = 'caf-address-control';
-      field.append(control);
-      control.append(input);
-    }
-    if (line.lastElementChild !== field) line.append(field);
-  } else if (field.parentElement !== grid) {
-    field.classList.remove('caf-address-item');
-    grid.querySelector('[data-price-presale]')?.after(field);
+    if (building.parentElement !== grid || monthlyPriceAnchor.nextElementSibling !== building) monthlyPriceAnchor.after(building);
+    if (!monthly.classList.contains('address-monthly-rent')) monthly.classList.add('address-monthly-rent');
+    if (monthly.parentElement !== line) line.append(monthly);
+  } else {
+    if (buildingPriceAnchor.nextElementSibling !== building) buildingPriceAnchor.after(building);
+    if (monthlyPriceAnchor.nextElementSibling !== monthly) monthlyPriceAnchor.after(monthly);
+    monthly.classList.remove('address-monthly-rent');
   }
 }
   EditUi.init();
+  monthlyPriceAnchor = document.createComment('월세 원래 위치');
+  buildingPriceAnchor = document.createComment('건물명 원래 위치');
+  document.getElementById('edit_monthlyRent')?.closest('.field')?.before(monthlyPriceAnchor);
+  document.getElementById('edit_buildingNamePrice')?.closest('.field')?.before(buildingPriceAnchor);
   const editAddressLayout = document.getElementById('edit_basicInfoGrid');
   if (editAddressLayout) new MutationObserver(placeEditBuildingName).observe(editAddressLayout,{childList:true,subtree:true});
   document.getElementById('edit_category1')?.addEventListener('change',placeEditBuildingName);
