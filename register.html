@@ -480,6 +480,21 @@ html body .apartment-listing-form .umgrid > .umfield > div:has(> :is(#aptAddrRoa
 html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoad,#edit_aptAddrRoad)) > div:not(:has(> :is(#aptAddrRoad,#edit_aptAddrRoad))){flex:0 1 auto!important;max-width:45%;padding-right:8px}
 </style>
 <style id="pos-register-ref-css">html body #posRegisterRef[hidden]{display:none!important}#posRegisterRef{border:1px solid #a8cfc4;border-left:3px solid #25675f;background:#eef8f4;color:#1e293b;padding:10px 13px;border-radius:7px;margin:8px 0 12px;font-size:12px;line-height:1.55}#posRegisterMessage{color:#194d48;font-size:13px}#posRegisterDetails{color:#475569;margin-top:4px}#posRegisterRef a{color:#1767a7;font-weight:700}</style>
+
+<style id="basic-info-four-cols">
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5 { grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:0!important }
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5 > .field:has(> #status) { grid-column:1 / 2!important }
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid { grid-template-columns:repeat(20,minmax(0,1fr))!important;grid-auto-flow:row!important }
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field { grid-column:span 10!important }
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)) { grid-column:span 5!important }
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > :is(#edit_titleField,#edit_landAreaField,.commercial-address-field,.caf-paired-address,.field:has(#edit_mapAddress)) { grid-column:1 / -1!important }
+html[data-office-theme] body.property-form-page #editModal.fac-edit #edit_basicInfoGrid > .field:has(#edit_mapAddress):not(.caf-paired-address) { grid-column:1 / 11!important }
+html[data-office-theme] body.property-form-page #editModal.fac-edit #edit_basicInfoGrid > #edit_roadField:not(.caf-inline-road-hidden) { grid-column:11 / -1!important }
+@media(max-width:720px){
+ html[data-office-theme] body.property-form-page #registerPage .form-grid-5 { grid-template-columns:repeat(2,minmax(0,1fr))!important }
+ html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid > .field:has(> :is(#edit_category1,#edit_category2,#edit_dealType,#edit_listingKind,#edit_progressStatus)) { grid-column:span 10!important }
+}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 <div class="page" id="registerPage">
