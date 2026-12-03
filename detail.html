@@ -693,6 +693,43 @@ html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows>div.caf-address-line{grid-template-columns:minmax(0,1fr)}
 }
 </style>
+<style id="building-price-name-style">
+html body.property-form-page .field.price-building-name{display:none!important}
+html body.property-form-page #editModal:has(#edit_category1 > option[value="건물빌딩"]:checked) [data-price-presale]{display:none!important}
+html body.property-form-page #editModal:has(#edit_category1 > option[value="건물빌딩"]:checked) .field.price-building-name{display:flex!important}
+</style><style id="detail-blue-edit-table">
+html[data-office-theme] body.property-form-page #editModal{--em-accent:#1f5fa8;--em-soft:#dce8f6;--em-line:#a9bdd3;--em-th:#d3e2f3;--em-ink:#0e304f;--em-sub:#17406b;--em-mute:#526b84;--gold:#1f5fa8;--gold-soft:#dce8f6}
+html[data-office-theme] body.property-form-page #editModal :is(.edit-modal-header,.edit-modal-footer){background:#eef3f9!important;border-color:var(--em-line)!important}
+html[data-office-theme] body.property-form-page #editModal .edit-modal-header .modal-title{color:var(--em-sub)!important}
+html[data-office-theme] body.property-form-page #editModal .edit-modal-body{background:#eef3f9!important}
+html[data-office-theme] body.property-form-page #editModal .modal-section-title{background:var(--em-soft)!important;color:var(--em-sub)!important;margin:12px 0 5px!important;border-left:4px solid var(--em-accent)!important;border-radius:4px!important;padding:5px 10px!important}
+html[data-office-theme] body.property-form-page #editModal .modal-section-title:before{content:none!important}
+html[data-office-theme] body.property-form-page #editModal :is(#edit_basicInfoGrid,.edit-grid-3,.edit-grid-4,.edit-area-flex,.umgrid){border:1px solid var(--em-line)!important;border-radius:7px!important;background:#fff!important}
+html[data-office-theme] body.property-form-page #editModal :is(.field,.umfield) > label,html[data-office-theme] body.property-form-page #editModal .area-row>.area-label{color:var(--em-sub)!important}
+html[data-office-theme] body.property-form-page #editModal :is(.field,.umfield,.area-row) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-color:#a9bdd3!important;color:var(--em-ink)!important}
+html[data-office-theme] body.property-form-page #editModal :is(.field,.umfield,.area-row) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select){background:#fff!important;border-radius:4px!important}
+html[data-office-theme] body.property-form-page #editModal :is(.field,.umfield,.area-row) :is(input,select,textarea):focus{border-color:var(--em-accent)!important;outline:1px solid var(--em-accent)!important;outline-offset:0}
+html[data-office-theme] body.property-form-page #editModal :is(.btn-ghost,.btn-secondary,.edit-modal-close){background:#fff!important;color:var(--em-sub)!important;border-color:var(--em-line)!important}
+html[data-office-theme] body.property-form-page #editModal :is(.btn-primary,.presale-switch button.active){background:var(--em-accent)!important;border-color:var(--em-accent)!important;color:#fff!important}
+html[data-office-theme] body.property-form-page #editModal :is(.sticker-chip:has(input:checked),.cf-btn:has(input:checked) span){background:var(--em-soft)!important;color:var(--em-sub)!important;border-color:var(--em-line)!important}
+html[data-office-theme] body.property-form-page #editModal #editBuildingLookupRefBox{background:var(--em-soft)!important;border-color:var(--em-line)!important;color:var(--em-sub)!important}
+html[data-office-theme] body.property-form-page #editModal #editBuildingLookupRefBox strong{color:var(--em-sub)!important}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare),html[data-office-theme] body.property-form-page #editModal #editFeaturesTable{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important}
+@media(max-width:720px){html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare),html[data-office-theme] body.property-form-page #editModal #editFeaturesTable{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:480px){html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare),html[data-office-theme] body.property-form-page #editModal #editFeaturesTable{grid-template-columns:minmax(0,1fr)!important}}
+#detailArea .ipt-value.detail-map-address[data-address-kind]:not([data-address-kind=""])::before,#detailArea .detail-address-secondary b{font-size:11px;color:#17406b;margin-right:5px;padding:2px 5px;border-radius:3px;background:#e6eff9;white-space:nowrap}
+#detailArea .ipt-value.detail-map-address[data-address-kind]:not([data-address-kind=""])::before{content:attr(data-address-kind)}
+#detailArea .detail-address-secondary{display:inline-block;margin:2px 6px 2px 12px;padding-left:10px;border-left:1px solid #a9bdd3;max-width:100%;overflow-wrap:anywhere}
+#detailArea .detail-address-secondary[hidden]{display:none!important}
+@media(max-width:720px){#detailArea .detail-address-secondary{display:block;margin-left:0;padding-left:0;border:0}}
+
+html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field{position:relative;min-width:0;flex-wrap:nowrap}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field>input{flex:1 1 0!important;min-width:0;margin:4px 7px!important;width:auto!important}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field>label{flex:0 0 86px!important}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field>.price-preview:empty{display:none!important}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field:has(>.price-preview:not(:empty)){flex-wrap:wrap}
+html[data-office-theme] body.property-form-page #editModal #editPriceTable:not(.commercial-price-compare)>.field>.price-preview:not(:empty){flex:0 0 100%!important;margin:0!important;padding:0 7px 4px 93px!important;box-sizing:border-box}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 
@@ -844,11 +881,12 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .c
     <div id="edit_nonApartmentFields">
     <!-- 가격정보 -->
     <div class="modal-section-title">💰 가격정보</div>
-    <div class="edit-grid-3">
+    <div class="edit-grid-3" id="editPriceTable">
       <div class="field"><label>매매가</label><input id="edit_salePrice" type="text" placeholder="예: 12억 5,000만" />
         <div class="price-preview" id="edit_salePrice_preview"></div></div>
       <div class="field" data-price-presale><label>분양가</label><input id="edit_presalePrice" type="text" placeholder="예: 8억 9,000만" />
         <div class="price-preview" id="edit_presalePrice_preview"></div></div>
+      <div class="field price-building-name"><label for="edit_buildingNamePrice">건물명</label><input id="edit_buildingNamePrice" type="text" placeholder="건물명 입력" /></div>
       <div class="field"><label>보증금</label><input id="edit_deposit" type="text" placeholder="예: 5,000만" />
         <div class="price-preview" id="edit_deposit_preview"></div></div>
       <div class="field"><label>월세</label><input id="edit_monthlyRent" type="text" placeholder="예: 300만" />
@@ -1530,7 +1568,8 @@ function closeHomepageTab(tab) {
     fillApartmentUnitFields("edit_", item);
     syncEditApartmentFields();
     // 레거시 type="hilsstate" 매물은 단지명 필드가 비어 있어도 "힐스테이트더운정"을 자동 표시한다(세부유형은 강제 선택하지 않음).
-    document.getElementById("edit_complexName").value        = item.complexName || (item.type === "hilsstate" ? "힐스테이트더운정" : "");
+    document.getElementById("edit_complexName").value        = item.complexName || (category.category1 === "건물빌딩" ? firstDetailValue(item.buildingName,item.building_name,item.complex_name) : "") || (item.type === "hilsstate" ? "힐스테이트더운정" : "");
+    document.getElementById("edit_buildingNamePrice").value = document.getElementById("edit_complexName").value;
     if (typeof syncEditQuickBuildingFields === "function") syncEditQuickBuildingFields();
     document.getElementById("edit_title").value              = item.title || "";
     fillApartmentListingForm("edit_", item);
@@ -2078,6 +2117,51 @@ function closeHomepageTab(tab) {
     return '<span class="detail-title-extra dt-dates">등록일 ' + escapeHtml(created) + '<i>·</i>최종 수정일 ' + escapeHtml(updated) + '</span>';
   }
 
+  const detailAddressResults = new Map();
+  function splitMapAddresses(item, mapAddress) {
+    const kind = value => /(?:대로|로|길)\s*\d/.test(value) ? '새주소' : /[가-힣]+(?:동|리|가|읍|면)\s*(?:산\s*)?\d/.test(value) ? '구주소' : '';
+    // mapAddress에 입력한 지번·도로명을 우선하고 기존 별도 칸도 확인한다.
+    const primary = detailText(mapAddress).trim();
+    const same = (a,b) => a.replace(/^(?:경기(?:도)?\s+)?파주시\s*/,'').replace(/\s+/g,'') === b.replace(/^(?:경기(?:도)?\s+)?파주시\s*/,'').replace(/\s+/g,'');
+    let primaryKind = kind(primary);
+    if (!primaryKind && item.roadAddress && same(primary,String(item.roadAddress))) primaryKind = '새주소';
+    if (!primaryKind && item.jibunAddress && same(primary,String(item.jibunAddress))) primaryKind = '구주소';
+    const road = [item.roadAddress,item.road_address,item.roadAddr,...(primaryKind==='구주소'?[item.address,item.locationAddress]:[])].map(detailText).find(x=>kind(x)==='새주소'&&!same(x,primary));
+    const lot = [item.jibunAddress,item.jibun_address,item.lotAddress,...(primaryKind==='새주소'?[item.address,item.locationAddress]:[])].map(detailText).find(x=>kind(x)==='구주소'&&!same(x,primary));
+    return {primary,primaryKind,secondary:primaryKind==='새주소'?lot:primaryKind==='구주소'?road:'',secondaryKind:primaryKind==='새주소'?'구주소':'새주소'};
+  }
+  function detailMapAddressRow(item, address) {
+    const p = splitMapAddresses(item,address);
+    return '<div class="ipt-label">지도검색주소</div><div class="ipt-value ipt-value-span5 detail-map-address" data-address-kind="'+escapeAttr(p.primaryKind)+'" data-map-original="'+escapeAttr(p.primary)+'">'+escapeHtml(p.primary||'—')+'<span class="detail-address-secondary"'+(p.secondary?'':' hidden')+'><b>'+escapeHtml(p.secondaryKind)+'</b><span>'+escapeHtml(p.secondary||'')+'</span></span></div>';
+  }
+  async function hydrateDetailAddressPair() {
+    const el = document.querySelector('#detailArea .detail-map-address');
+    const secondary = el?.querySelector('.detail-address-secondary[hidden]');
+    const address = el?.dataset.mapOriginal?.split(/[,，]/)[0].replace(/\([^)]*\)/g,' ').replace(/\s+\d+\s*호.*$/,'').replace(/\s+/g,' ').trim();
+    const type = el?.dataset.addressKind;
+    if (!secondary || !type || !address || !window.HitopRoadAddress) return;
+    const query = /[가-힣]+(?:시|군|구)(?:\s|$)/.test(address) ? address : '파주시 ' + address;
+    const key = type+'|'+query;
+    if (!detailAddressResults.has(key)) {
+      const task = window.HitopRoadAddress.loadServices().then(() => new Promise(resolve=>{
+        const timer = setTimeout(()=>resolve(''),8500);
+        new window.kakao.maps.services.Geocoder().addressSearch(query,(rows,status)=>{
+          clearTimeout(timer);
+          if (status!==window.kakao.maps.services.Status.OK) return resolve('');
+          const found = new Set(rows.map(row=>type==='새주소'?row.address?.address_name:row.road_address?.address_name).filter(Boolean));
+          resolve(found.size===1?[...found][0]:'');
+        });
+      })).catch(()=>'');
+      detailAddressResults.set(key,task);
+      task.then(x=>{if(!x&&detailAddressResults.get(key)===task)detailAddressResults.delete(key);});
+    }
+    const result=await detailAddressResults.get(key);
+    if (result && el.isConnected) {
+      secondary.querySelector('span').textContent=result;
+      secondary.hidden=false;
+    }
+  }
+
   function renderListingInfoTable(item, category, complexName, publicAddress, mapAddress, contact) {
     if (category.category2 === "아파트" || item.type === "apartment") {
       // 아파트도 상가·사무실과 같은 "매물 상세정보" 한 장짜리 표(.listing-info-table)로 보여준다.
@@ -2119,8 +2203,7 @@ function closeHomepageTab(tab) {
         iptRow([["아파트명", firstDetailValue(u.아파트명, complexName)], ["동", unitText(u.동, "동")], ["호수", unitText(u.호, "호")]]),
         iptRow([["분양평형", u.평형], ["타입", u.타입], ["매물 구분", u.권리구분 || "일반 아파트"]]),
         ...(p => [iptRow(p.slice(0, 3)), iptRow(p.slice(3))].filter(r => r))([...listingStatusPairsLite(item), ["접수일자", u.접수일자]]),
-        iptRow([["지도검색주소", aptMapAddress]]),
-        ...(addresses.roadAddress && addresses.roadAddress !== aptMapAddress ? [iptRow([["새주소(도로명)", addresses.roadAddress]])] : []),
+        detailMapAddressRow({ ...item, ...addresses }, aptMapAddress),
         iptRow([["매매가", won(u.현_매매가격)], [dealRaw === "전세" ? "전세금" : "보증금", won(u.현_보증금)], ["월세", won(u.현_월세)]]),
         iptRow([["전용면적", formatApartmentArea(u.전용_m2, u.전용_평)], ["공급면적", formatApartmentArea(u.분양_m2, u.분양_평)]]),
         ...presaleRows,
@@ -2240,11 +2323,11 @@ function closeHomepageTab(tab) {
     const saleText = firstDetailValue(formatWonOrText(commercialPrice?commercialPrice.amount:item.salePrice), profileKey === "land" ? formatManWon(item.land_price) : "", legacyPrice && legacyPrice.sale ? formatWonOrText(legacyPrice.sale) : "");
     const depositText = firstDetailValue(formatWonOrText(item.deposit), legacyPrice && legacyPrice.deposit ? formatWonOrText(legacyPrice.deposit) : "");
     const rentText = firstDetailValue(formatWonOrText(item.monthlyRent), legacyPrice && legacyPrice.rent ? formatWonOrText(legacyPrice.rent) : "");
-    // 등록·수정 화면의 가격 입력 항목과 같게 맞춘다(토지·주거용은 관리비·권리금 없음, 분양가는 오피스텔·건물·공장만).
+    // 등록·수정 화면의 가격 입력 항목과 같게 맞춘다(토지·주거용은 관리비·권리금 없음, 분양가는 오피스텔·상가 등에만).
     const dispCat1 = resolveDisplayCategory1(cat1Raw, category.category2 || item.category2);
     const dispCat2 = category.category2 || item.category2;
     const priceAllow = {
-      presale: dispCat1 === "주거용" ? (dispCat2 === "오피스텔" || dispCat2 === "아파트") : (dispCat1 !== "토지" && dispCat1 !== "공장창고"),
+      presale: dispCat1 === "주거용" ? (dispCat2 === "오피스텔" || dispCat2 === "아파트") : (dispCat1 !== "토지" && dispCat1 !== "공장창고" && dispCat1 !== "건물빌딩"),
       fee: dispCat1 !== "주거용" && dispCat1 !== "토지" && dispCat1 !== "공장창고",
     };
     let priceCore, priceCond;
@@ -2282,14 +2365,14 @@ function closeHomepageTab(tab) {
       ...(identityKeys ? [iptRow([...identityKeys.map(k => cells[k]), ...(profileKey === "commercial" ? [["상가구분", shopKind]] : [])])] : []),
       ...(p => [iptRow(p.slice(0, 3)), iptRow(p.slice(3))].filter(r => r))(listingStatusPairsLite(item)),
       ...(profileKey === "commercial"
-        ? [iptRow([["지도검색주소", mapAddress]])]
-        : [...(item.is_public === true ? [iptRow([["제목", item.title]]), iptRow([["공개주소", publicAddress]])] : []), iptRow([["지도검색주소", mapAddress]])]),
+        ? [detailMapAddressRow(item, mapAddress)]
+        : [...(item.is_public === true ? [iptRow([["제목", item.title]]), iptRow([["공개주소", publicAddress]])] : []), detailMapAddressRow(item, mapAddress)]),
       ...(profileKey === "commercial" ? (shopKind === "기존상가" ? [
         iptRow([["현재 매매가", formatWonOrText(item.salePrice)], ["현재 보증금", depositText], ["현재 월세", rentText]])
       ] : [
         iptRow([["기존 분양가", formatWonOrText(item.presalePrice)], ["기존 보증금", formatWonOrText(item.originalDeposit ?? (item.import_unit_snapshot?.보증금 != null ? Number(item.import_unit_snapshot.보증금)*10000 : null))], ["기존 월세", formatWonOrText(item.originalMonthlyRent ?? (item.import_unit_snapshot?.월차임 != null ? Number(item.import_unit_snapshot.월차임)*10000 : null))]]),
         iptRow([["현재 매매가", formatWonOrText(item.salePrice)], ["현재 보증금", depositText], ["현재 월세", rentText]])
-      ]) : [iptRow(priceCore)]),
+      ]) : (profileKey === "building" ? (priceCore.length < 3 ? [iptRow([...priceCore, cells.buildingName])] : [iptRow(priceCore), iptRow([cells.buildingName])]) : [iptRow(priceCore)])),
       ...profileRows,
       packRows([...(profileKey === "commercial" ? [] : priceCond), ...profileCondPairs], 3),
       iptRow([["소유주", ownerName], ["소유주 연락처", contact], ["통신사", item.ownerCarrier]]),
@@ -2749,6 +2832,7 @@ function closeHomepageTab(tab) {
   }
 
   function rebindButtons() {
+    hydrateDetailAddressPair();
     try { loadListingPromos(); } catch (e) { console.warn(e); }
     const item = _currentItem;
     const id   = item.id;
@@ -2987,7 +3071,7 @@ function closeHomepageTab(tab) {
         const mapAddress = category2 === "아파트" ? apartmentAddresses.mapAddress : gv("edit_mapAddress");
         const apartmentUnit = category2 === "아파트" ? readApartmentUnitFields("edit_") : {};
         const privateDetailAddress = category2 === "아파트" ? apartmentUnit.privateDetailAddress : gv("edit_privateDetailAddress");
-        const complexName        = gv("edit_complexName");
+        const complexName        = category1 === "건물빌딩" ? gv("edit_buildingNamePrice") : gv("edit_complexName");
         const editTitle          = gv("edit_title");
         const stickers           = Array.from(document.querySelectorAll("input[name='edit_stickers']:checked")).map(c => c.value);
         const newImageFiles      = _editNewImageFiles;

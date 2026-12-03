@@ -538,6 +538,11 @@ html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .caf-two-rows>div.caf-address-line{grid-template-columns:minmax(0,1fr)}
 }
 </style>
+<style id="building-price-name-style">
+html body.property-form-page .field.price-building-name{display:none!important}
+html body.property-form-page #registerPage:has(#category1Select > option[value="건물빌딩"]:checked) [data-price-presale]{display:none!important}
+html body.property-form-page #registerPage:has(#category1Select > option[value="건물빌딩"]:checked) .field.price-building-name{display:flex!important}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 <div class="page" id="registerPage">
@@ -676,6 +681,7 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .c
         <input id="presalePrice" type="text" placeholder="예: 8억 9,000만" />
         <div class="price-preview" id="presalePrice_preview"></div>
       </div>
+      <div class="field price-building-name"><label for="buildingNamePrice">건물명</label><input id="buildingNamePrice" type="text" placeholder="건물명 입력" /></div>
       <div class="field">
         <label>보증금</label>
         <input id="deposit" type="text" placeholder="예: 5,000만" />
@@ -1541,13 +1547,13 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .c
     syncApartmentFields();
     const apartmentUnit = cat2 === "아파트" ? readApartmentUnitFields("") : {};
     const privateDetailAddress = cat2 === "아파트" ? apartmentUnit.privateDetailAddress : document.getElementById("privateDetailAddress").value.trim();
-    const complexName          = document.getElementById("complexName").value.trim();
+    const complexName          = cat1 === "건물빌딩" ? gv("buildingNamePrice") : gv("complexName");
     const _additionalContacts  = collectAdditionalContacts();
 
     const item = {
       id: 'HITOP-' + Date.now(),
       type, category1: cat1, category2: cat2,
-      title: title || [gv('complexName'), gv('privateDetailAddress')].filter(Boolean).join(' ') || [(mapAddress || publicAddress || '').slice(0, 14), cat2].filter(Boolean).join(' ') || '상가 매물',
+      title: title || [complexName, gv('privateDetailAddress')].filter(Boolean).join(' ') || [(mapAddress || publicAddress || '').slice(0, 14), cat2].filter(Boolean).join(' ') || '상가 매물',
       address:            mapAddress || publicAddress,
       ...apartmentAddresses,
       publicAddress,
