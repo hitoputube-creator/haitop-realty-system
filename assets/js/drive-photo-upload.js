@@ -33,8 +33,9 @@
     const links = Array.isArray(saved.drive_links) ? saved.drive_links.slice() : [];
     if(!links.some(link => link && String(link.url || '').replace(/\/$/,'') === url.replace(/\/$/,''))) {
       links.push({name:'매물사진 (구글드라이브)',url});
-      const {error} = await hitopAuthClient.from('listings').update({data:Object.assign({},saved,{drive_links:links})}).eq('id',item.id);
+      const {data:changed,error} = await hitopAuthClient.from('listings').update({data:Object.assign({},saved,{drive_links:links})}).eq('id',item.id).eq('data',JSON.stringify(saved)).select('id');
       if(error) throw new Error('폴더는 만들었지만 매물 연결 저장에 실패했어요: '+error.message);
+      if(!changed || !changed.length) throw new Error('다른 수정이 동시에 저장됐어요. 다시 시도하면 최신 내용에 연결합니다.');
     }
     if(typeof _currentItem !== 'undefined' && _currentItem && _currentItem.id === item.id) {
       _currentItem.drive_links = links;
