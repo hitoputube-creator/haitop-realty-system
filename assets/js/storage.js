@@ -2330,6 +2330,22 @@ async function getCustomerDiaryAttachments(diaryIds) {
 }
 async function getCustomerAttachmentUrl(row) {
   if (!row.storage_path) throw new Error('첨부파일 경로가 없습니다.');
+  if (row.storage_bucket === 'google-drive') {
+    await window.hitopAuthReady;
+    const {data:sessionData,error:sessionError}=await hitopAuthClient.auth.getSession();
+    if(sessionError || !sessionData?.session) throw new Error('다시 로그인해 주세요.');
+    const response=await fetch('https://script.google.com/macros/s/AKfycbxy3XX-t5dIo0XMPidHHPadQIE7AdPYDZJ_wRr7hGKsENERCZ2FpqPcBYC3Blg7zh-qRQ/exec', {
+      method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({scope:'work-diary',office:OfficeConfig.id,action:'read',attachmentId:row.id,token:sessionData.session.access_token})
+    });
+    if(!response.ok) throw new Error('고객자료를 열 수 없습니다.');
+    const result=await response.json();
+    if(!result.ok) throw new Error(result.error || '고객자료를 열 수 없습니다.');
+    const bytes=Uint8Array.from(atob(result.data),c=>c.charCodeAt(0));
+    const url=URL.createObjectURL(new Blob([bytes],{type:result.mimeType || row.mime_type}));
+    setTimeout(()=>URL.revokeObjectURL(url),600000);
+    return url;
+  }
   const { data, error } = await hitopAuthClient.storage
     .from(row.storage_bucket || 'crm-attachments').createSignedUrl(row.storage_path, 120);
   if (error || !data?.signedUrl) throw new Error('첨부파일을 열 수 없습니다. 로그인과 파일 권한을 확인해 주세요.');
