@@ -177,3 +177,14 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
 @media(max-width:1100px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자']){grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:has(.owner-phone-row){grid-column:1/-1!important}}
 @media(max-width:560px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자']){grid-template-columns:minmax(0,1fr)!important}}
 `;document.head.appendChild(style);})();
+
+/* Show the entered number and a separate Korean amount below it, including during editing. */
+(function(){const s=document.createElement('style');s.id='pricePreviewBelowInput';s.textContent=`
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid.price-grid-5>.umfield{display:grid!important;grid-template-columns:102px minmax(0,1fr)!important;grid-template-rows:42px 22px!important;align-items:stretch!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid.price-grid-5>.umfield:has(>[id$='apt_보증금']){grid-template-columns:132px minmax(0,1fr)!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid.price-grid-5>.umfield>label{grid-column:1!important;grid-row:1!important;box-sizing:border-box;display:flex;align-items:center}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid.price-grid-5>.umfield>:is(input,select){grid-column:2!important;grid-row:1!important;align-self:center!important;color:var(--em-ink,var(--text))!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid.price-grid-5>.umfield.apt-price-has-value>input:not(:focus){color:var(--em-ink,var(--text))!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid.price-grid-5>.umfield>.amt-hint{grid-column:2!important;grid-row:2!important;position:static!important;inset:auto!important;transform:none!important;max-width:none!important;width:auto!important;visibility:visible!important;text-align:right!important;margin:0 12px 4px 0!important;line-height:18px!important;font-size:12px!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid.price-grid-5>.umfield:focus-within>.amt-hint{visibility:visible!important}
+`;document.head.appendChild(s);})();
