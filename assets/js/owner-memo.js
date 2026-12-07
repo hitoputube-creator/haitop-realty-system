@@ -119,3 +119,54 @@
   function init() { build(''); build('edit_'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* 2026-12-07: basic info in one desktop row; retain reception date beside first consultation memo. */
+(function () {
+  const style = document.createElement('style');
+  style.id = 'basicInfoConsultationLayout';
+  style.textContent = `
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid {grid-template-columns:repeat(30,minmax(0,1fr))!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field:has(>:is(#edit_category1,#edit_category2,#edit_dealType,#edit_apt_거래구분,#edit_listingKind,#edit_progressStatus)){grid-column:span 6!important;display:flex;flex-wrap:nowrap!important;min-width:0}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field:has(>:is(#edit_category1,#edit_category2,#edit_dealType,#edit_apt_거래구분,#edit_listingKind,#edit_progressStatus))>label{flex:0 0 70px!important;padding:8px 4px 8px 8px!important;white-space:nowrap!important;flex-direction:row!important;gap:2px;font-size:12px!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field:has(>:is(#edit_category1,#edit_category2,#edit_dealType,#edit_apt_거래구분,#edit_listingKind,#edit_progressStatus))>select{flex:1 1 0!important;min-width:0;width:auto!important;margin:5px 4px!important;padding:0 2px 0 5px!important;font-size:12.5px!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field:has(>#edit_apt_거래구분)>label>span{display:inline!important;margin:0!important;font-size:inherit!important}
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field:not(:has(>:is(#edit_category1,#edit_category2,#edit_dealType,#edit_apt_거래구분,#edit_listingKind,#edit_progressStatus))){grid-column:span 15!important}
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(>.field>#category1Select){grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important}
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(>.field>#category1Select)>.field:has(>:is(#category1Select,#category2Select,#dealType,#apt_거래구분,#listingKind,#status)){grid-column:span 1!important;min-width:0}
+.om-reception{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.om-reception>label{font-size:12px!important;white-space:nowrap}
+.om-reception>input{width:150px!important;flex:0 0 150px!important;height:32px!important;min-width:0}
+.om-reception[hidden]{display:none!important}
+@media(max-width:1000px){
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field:has(>:is(#edit_category1,#edit_category2,#edit_dealType,#edit_apt_거래구분,#edit_listingKind,#edit_progressStatus)){grid-column:span 10!important}
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(>.field>#category1Select){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:720px){
+html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field,html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid>.field:has(>:is(#edit_category1,#edit_category2,#edit_dealType,#edit_apt_거래구분,#edit_listingKind,#edit_progressStatus)){grid-column:span 15!important}
+html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(>.field>#category1Select){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+`;
+  document.head.appendChild(style);
+  function relocate() {
+    ['', 'edit_'].forEach(prefix => {
+      const date = document.getElementById(prefix + 'apt_접수일자');
+      const memo = document.getElementById(prefix + 'owner_memo');
+      if (!date || !memo) return;
+      const block = date.parentElement;
+      const host = memo.parentElement;
+      if (block.parentElement !== host) {
+        block.className = 'om-reception';
+        block.querySelector('label').textContent = '첫 상담 접수일자';
+        block.querySelector('label').htmlFor = date.id;
+        date.setAttribute('aria-label', '첫 상담 접수일자');
+        host.insertBefore(block, memo);
+      }
+      const category = document.getElementById(prefix ? 'edit_category2' : 'category2Select');
+      const hide = category && category.value !== '아파트';
+      if (block.hidden !== !!hide) block.hidden = !!hide;
+    });
+  }
+  let queued = false;
+  function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; relocate(); }); }
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('change',schedule);
+  relocate();
+})();
