@@ -17,7 +17,7 @@
   var geoCache = loadCache();
   var overlays = [];
   var selectedKey = '';
-  var activeCat = ['shop', 'land', 'home', 'factory', 'other'].indexOf(params.get('category')) >= 0 ? params.get('category') : 'all';
+  var activeCat = ['shop', 'land', 'home', 'factory', 'industrial', 'other'].indexOf(params.get('category')) >= 0 ? params.get('category') : 'all';
   var activeDeal = 'all', searchText = '';
 
   function setStatus(text) { statusEl.textContent = text; }

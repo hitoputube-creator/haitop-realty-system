@@ -24,7 +24,7 @@ function listingKind(l){
  const typeLabels={apartment:'아파트',officetel:'오피스텔',hilsstate:'주거',shop:'상가',office:'사무실',land_single:'토지',land:'토지',factory:'공장',warehouse:'창고',bizcenter:'지식산업센터'};
  const label=text(l.category2)||typeLabels[l.type]||'기타';
  const major=text(l.category1);
- const group=/토지|택지/.test(major+label)||/^land/.test(l.type||'')?'토지':/주거|아파트|오피스텔|주택/.test(major+label)||['apartment','officetel','hilsstate'].includes(l.type)?'주거':/공장|창고/.test(major+label)?'공장·창고':/상가|사무실|지식산업/.test(major+label)?'상가·사무실':'기타';
+ const group=(major==='지식산업센터'||l.type==='bizcenter')?'지식산업센터':/토지|택지/.test(major+label)||/^land/.test(l.type||'')?'토지':/주거|아파트|오피스텔|주택/.test(major+label)||['apartment','officetel','hilsstate'].includes(l.type)?'주거':/공장|창고/.test(major+label)?'공장·창고':/상가|사무실|지식산업/.test(major+label)?'상가·사무실':'기타';
  return {label,group};
 }
 function merge(a,b){a.contacts=uniqueContacts([...a.contacts,...b.contacts]);a.links.push(...b.links);a.customerIds=[...new Set([...(a.customerIds||[]),...(b.customerIds||[])])];a.source='매물·'+b.source;if(!a.address)a.address=b.address;if(!a.name)a.name=b.name;}

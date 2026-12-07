@@ -12,7 +12,8 @@
     { key: 'other',   label: '기타·건물',   color: '#6b7686' }
   ];
   var CAT1_ALIAS = { '공장/창고': '공장창고', '상가/사무실': '상가사무실' };
-  var DISPLAY_TO_KEY = { '상가사무실': 'shop', '토지': 'land', '주거용': 'home', '공장창고': 'factory', '건물빌딩': 'other' };
+  CATEGORIES.splice(CATEGORIES.findIndex(c => c.key === 'factory') + 1, 0, {key:'industrial',label:'지식산업센터',color:CATEGORIES.find(c => c.key === 'factory').color});
+  var DISPLAY_TO_KEY = { '상가사무실': 'shop', '토지': 'land', '주거용': 'home', '공장창고': 'factory', '지식산업센터':'industrial', '건물빌딩': 'other' };
   var ADDRESS_HINT = /[가-힣0-9]+(?:동|리|로|길|읍|면)\s*(?:산\s*)?\d+/;
 
   function has(value) { return value !== null && value !== undefined && String(value).trim() !== ''; }

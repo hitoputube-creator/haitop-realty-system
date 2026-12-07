@@ -4,6 +4,7 @@
   const common = [['deal','구분'],['price','가격'],['owner','소유주'],['phone','연락처']];
   const schemas = {
     '': [['type','매물유형'],['name','매물명'],...common],
+    '지식산업센터': [['type','세부구분'],['building','건물명'],['address','소재지'],['exclusive','전용면적'],...common],
     '상가사무실': [['building','건물명'],['address','소재지'],['exclusive','전용면적'],...common],
     '토지': [['address','소재지'],['parcel','블럭/필지'],['landArea','토지면적'],['unitPrice','평당가'],...common],
     '주거용': [['village','마을'],['apartment','단지명'],['dong','동·호수'],['supply','분양평형/타입'],...common],

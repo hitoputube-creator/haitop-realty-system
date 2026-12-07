@@ -994,13 +994,63 @@ function setupListingDescriptionEmojiToolbar(textareaId) {
 // "\uc8fc\uac70\uc6a9" \uc544\ub798\uc5d0\uc11c \uace0\ub978 \uc0c1\uac00\uc8fc\ud0dd\u00b7\ub2e4\uac00\uad6c\uc8fc\ud0dd\u00b7\ub2e8\ub3c5\uc8fc\ud0dd\u00b7\uc804\uc6d0\uc8fc\ud0dd\uc740 \uc800\uc7a5 \uc2dc\uc810\uc5d0
 // resolveStorageCategory1()\uc774 \uae30\uc874 \ub370\uc774\ud130\u00b7\ud648\ud398\uc774\uc9c0 \ud544\ud130\uc640 \ub3d9\uc77c\ud55c category1(\uac74\ubb3c\ube4c\ub529/\ub2e8\ub3c5\uc804\uc6d0\uc8fc\ud0dd)\ub85c \ubcc0\ud658\ud55c\ub2e4.
 const PROPERTY_CATEGORY_STANDARD = {
-  "\uacf5\uc7a5\ucc3d\uace0":   { label: "\uacf5\uc7a5\u00b7\ucc3d\uace0",  children: ["\uacf5\uc7a5", "\ucc3d\uace0"] },
-  "\uc0c1\uac00\uc0ac\ubb34\uc2e4": { label: "\uc0c1\uac00\u00b7\uc0ac\ubb34\uc2e4", children: ["\uc0c1\uac00", "\uc0ac\ubb34\uc2e4"] },
-  "\ud1a0\uc9c0":       { label: "\ud1a0\uc9c0",       children: ["\ud1a0\uc9c0", "\ub18d\uc9c0", "\ud0dd\uc9c0"] },
-  "\uc8fc\uac70\uc6a9":     { label: "\uc8fc\uac70\uc6a9",     children: ["\uc544\ud30c\ud2b8", "\uc624\ud53c\uc2a4\ud154", "\ub2e8\ub3c5\uc8fc\ud0dd", "\uc804\uc6d0\uc8fc\ud0dd", "\uc0c1\uac00\uc8fc\ud0dd", "\ub2e4\uac00\uad6c\uc8fc\ud0dd"] },
-  "\uac74\ubb3c\ube4c\ub529":   { label: "\uac74\ubb3c\u00b7\ube4c\ub529",  children: ["\uac74\ubb3c", "\ube4c\ub529"] }
+  "공장창고": {
+    "label": "공장·창고",
+    "children": [
+      "공장",
+      "창고"
+    ]
+  },
+  "지식산업센터": {
+    "label": "지식산업센터",
+    "children": [
+      "공장형",
+      "사무실형",
+      "지원시설(상가)"
+    ]
+  },
+  "상가사무실": {
+    "label": "상가·사무실",
+    "children": [
+      "상가",
+      "사무실"
+    ]
+  },
+  "토지": {
+    "label": "토지",
+    "children": [
+      "토지",
+      "농지",
+      "택지"
+    ]
+  },
+  "주거용": {
+    "label": "주거용",
+    "children": [
+      "아파트",
+      "오피스텔",
+      "단독주택",
+      "전원주택",
+      "상가주택",
+      "다가구주택"
+    ]
+  },
+  "건물빌딩": {
+    "label": "건물·빌딩",
+    "children": [
+      "건물",
+      "빌딩"
+    ]
+  }
 };
-const PROPERTY_CATEGORY_ORDER = ["\uacf5\uc7a5\ucc3d\uace0", "\uc0c1\uac00\uc0ac\ubb34\uc2e4", "\ud1a0\uc9c0", "\uc8fc\uac70\uc6a9", "\uac74\ubb3c\ube4c\ub529"];
+const PROPERTY_CATEGORY_ORDER = [
+  "공장창고",
+  "지식산업센터",
+  "상가사무실",
+  "토지",
+  "주거용",
+  "건물빌딩"
+];
 
 // \ud654\uba74(\ub4f1\ub85d\u00b7\uc218\uc815 \ud3fc)\uc758 2\ucc28\uad6c\ubd84 \ub4dc\ub86d\ub2e4\uc6b4\uc6a9 \u2014 PROPERTY_CATEGORY_STANDARD\uacfc \ub3d9\uc77c \uc18c\uc2a4\uc5d0\uc11c \ud30c\uc0dd.
 const CATEGORY_OPTIONS = {};
@@ -1025,13 +1075,24 @@ function resolveDisplayCategory1(category1, category2) {
 const LEGACY_TYPE_CATEGORY = {"shop": ["\uc0c1\uac00\uc0ac\ubb34\uc2e4", "\uc0c1\uac00"], "office": ["\uc0c1\uac00\uc0ac\ubb34\uc2e4", "\uc0ac\ubb34\uc2e4"], "officetel": ["\uc8fc\uac70\uc6a9", "\uc624\ud53c\uc2a4\ud154"], "hilsstate": ["\uc8fc\uac70\uc6a9", "\ud790\uc2a4\ud14c\uc774\ud2b8\ub354\uc6b4\uc815"], "factory": ["\uacf5\uc7a5\ucc3d\uace0", "\uacf5\uc7a5\ucc3d\uace0"], "bizcenter": ["\uc0c1\uac00\uc0ac\ubb34\uc2e4", "\uc9c0\uc2dd\uc0b0\uc5c5\uc13c\ud130"], "land_single": ["\ud1a0\uc9c0", "\ud1a0\uc9c0"], "land_dev": ["\ud1a0\uc9c0", "\ud1a0\uc9c0"], "land_other": ["\ud1a0\uc9c0", "\ud1a0\uc9c0"], "etc": ["\uac74\ubb3c\ube4c\ub529", "\uac74\ubb3c"]};
 // \uc2e0\uaddc \uc800\uc7a5 \uc2dc category1/category2 \u2192 'type' \ub2e8\ucd95\ud0a4 \ud30c\uc0dd\uc6a9(\ud45c\uc900 5\ub300\ubd84\ub958 \uc870\ud569\ub9cc \ucee4\ubc84).
 const CATEGORY_TO_TYPE = {
-  "\uacf5\uc7a5\ucc3d\uace0|\uacf5\uc7a5": "factory", "\uacf5\uc7a5\ucc3d\uace0|\ucc3d\uace0": "warehouse",
-  "\uc0c1\uac00\uc0ac\ubb34\uc2e4|\uc0c1\uac00": "shop", "\uc0c1\uac00\uc0ac\ubb34\uc2e4|\uc0ac\ubb34\uc2e4": "office",
-  "\ud1a0\uc9c0|\ud1a0\uc9c0": "land_single", "\ud1a0\uc9c0|\ub18d\uc9c0": "land_other", "\ud1a0\uc9c0|\ud0dd\uc9c0": "land_dev",
-  "\uc8fc\uac70\uc6a9|\uc544\ud30c\ud2b8": "apartment", "\uc8fc\uac70\uc6a9|\uc624\ud53c\uc2a4\ud154": "officetel",
-  "\ub2e8\ub3c5\uc804\uc6d0\uc8fc\ud0dd|\ub2e8\ub3c5\uc8fc\ud0dd": "house", "\ub2e8\ub3c5\uc804\uc6d0\uc8fc\ud0dd|\uc804\uc6d0\uc8fc\ud0dd": "house",
-  "\uac74\ubb3c\ube4c\ub529|\uac74\ubb3c": "building", "\uac74\ubb3c\ube4c\ub529|\ube4c\ub529": "building",
-  "\uac74\ubb3c\ube4c\ub529|\uc0c1\uac00\uc8fc\ud0dd": "shophouse", "\uac74\ubb3c\ube4c\ub529|\ub2e4\uac00\uad6c\uc8fc\ud0dd": "multifamily"
+  "공장창고|공장": "factory",
+  "공장창고|창고": "warehouse",
+  "상가사무실|상가": "shop",
+  "상가사무실|사무실": "office",
+  "토지|토지": "land_single",
+  "토지|농지": "land_other",
+  "토지|택지": "land_dev",
+  "주거용|아파트": "apartment",
+  "주거용|오피스텔": "officetel",
+  "단독전원주택|단독주택": "house",
+  "단독전원주택|전원주택": "house",
+  "건물빌딩|건물": "building",
+  "건물빌딩|빌딩": "building",
+  "건물빌딩|상가주택": "shophouse",
+  "건물빌딩|다가구주택": "multifamily",
+  "지식산업센터|공장형": "bizcenter",
+  "지식산업센터|사무실형": "bizcenter",
+  "지식산업센터|지원시설(상가)": "bizcenter"
 };
 
 function getCategoryFromListing(item = {}) {
