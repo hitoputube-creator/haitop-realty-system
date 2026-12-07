@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="assets/css/style.css?v=20261108-ktop-match1" />
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-  <script src="assets/js/storage.js?v=20261116-rental1"></script>
+  <script src="assets/js/storage.js?v=20261207-industrial1"></script>
 <script src="assets/js/office-brand.js?v=20261201-logo1"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -492,19 +492,19 @@ html[data-office-theme="ktop"] body.properties-page .listing-row-card select.lc-
   <div id="globalPropertySearch" class="no-print"></div>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      const keys = ['all', 'shop', 'land', 'home', 'factory', 'other'];
+      const keys = ['all', 'shop', 'land', 'home', 'factory', 'industrial', 'other'];
       let category = new URLSearchParams(location.search).get('mainCategory');
       if (!keys.includes(category)) {
         try {
           const state = JSON.parse(OfficeStorage.session.getItem('hitop_properties_filter_state') || '{}') || {};
-          const majorToCategory = {'':'all', '상가사무실':'shop', '토지':'land', '주거용':'home', '공장창고':'factory', '건물빌딩':'other'};
+          const majorToCategory = {'':'all', '상가사무실':'shop', '토지':'land', '주거용':'home', '공장창고':'factory', '지식산업센터':'industrial', '건물빌딩':'other'};
           category = majorToCategory[state.currentMajor];
         } catch (_) {}
       }
       if (!keys.includes(category)) category = 'all';
       document.getElementById('propertyMainReturn').href = 'property-main.html?category=' + category;
       const mapLink = document.getElementById('propertyKakaoMap');
-      const majorToMapCategory = {'':'all', '상가사무실':'shop', '토지':'land', '주거용':'home', '공장창고':'factory', '건물빌딩':'other'};
+      const majorToMapCategory = {'':'all', '상가사무실':'shop', '토지':'land', '주거용':'home', '공장창고':'factory', '지식산업센터':'industrial', '건물빌딩':'other'};
       function updateMapLink(key) {
         mapLink.href = OfficeConfig.urlFor('listings-kakao.html?category=' + key);
       }
@@ -578,6 +578,7 @@ html[data-office-theme="ktop"] body.properties-page .listing-row-card select.lc-
         <div class="filter-row" id="filterRow">
           <button class="filter-btn active" data-major="">전체</button>
           <button class="filter-btn" data-major="공장창고">공장·창고</button>
+          <button class="filter-btn" data-major="지식산업센터">지식산업센터</button>
           <button class="filter-btn" data-major="상가사무실">상가·사무실</button>
           <button class="filter-btn" data-major="토지">토지</button>
           <button class="filter-btn" data-major="주거용">주거용</button>
@@ -1112,10 +1113,10 @@ html[data-office-theme="ktop"] body.properties-page .listing-row-card select.lc-
   });
 })();
 </script>
-<script src="assets/js/property-type-columns.js?v=20261119-mobilecard1"></script>
+<script src="assets/js/property-type-columns.js?v=20261207-industrial1"></script>
 <script src="assets/js/unit-row-highlights.js?v=20261116-highlight3"></script>
 <script src="assets/js/listing-row-highlights.js?v=20261116-listing-highlight1"></script>
-<script src="assets/js/global-property-search-core.js?v=20261009-closed"></script>
+<script src="assets/js/global-property-search-core.js?v=20261207-industrial1"></script>
 <script src="assets/js/global-property-search.js?v=20261201-one1"></script>
 <script src="assets/js/promo-board.js?v=20261108-reg3"></script>
 <script src="assets/js/diary-property-link.js?v=20261204-scope1"></script>

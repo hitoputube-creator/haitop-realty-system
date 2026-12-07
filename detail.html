@@ -5,7 +5,7 @@
   <title>매물 상세 - 하이탑부동산</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="assets/css/style.css?v=20261110-tone4" />
-<script src="assets/js/storage.js?v=20261119-imgz"></script>
+<script src="assets/js/storage.js?v=20261207-industrial1"></script>
 <script src="assets/js/commercial-address-three-columns.js?v=20261203-auto2"></script>
 <script src="assets/js/office-brand.js?v=20261201-logo1"></script>
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
@@ -876,6 +876,7 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
         <label>1차구분</label>
         <select id="edit_category1">
           <option value="공장창고">공장·창고</option>
+          <option value="지식산업센터">지식산업센터</option>
           <option value="상가사무실">상가·사무실</option>
           <option value="토지">토지</option>
           <option value="주거용">주거용</option>
@@ -1205,19 +1206,20 @@ function closeHomepageTab(tab) {
   try { if (tab) tab.close(); } catch (_) {}
 }
 
-  // \uce74\ud14c\uace0\ub9ac \ud45c\uc900\u00b7\uc815\uaddc\ud654 \ud568\uc218\ub294 assets/js/storage.js?v=20261007-presale \uc804\uc5ed \uc815\uc758(CATEGORY_OPTIONS, getCategoryFromListing,
+  // \uce74\ud14c\uace0\ub9ac \ud45c\uc900\u00b7\uc815\uaddc\ud654 \ud568\uc218\ub294 assets/js/storage.js?v=20261207-industrial1 \uc804\uc5ed \uc815\uc758(CATEGORY_OPTIONS, getCategoryFromListing,
   // getTypeFromCategory, resolveStorageCategory1/resolveDisplayCategory1, normalizeListingCategory)\ub97c \uadf8\ub300\ub85c \uc0ac\uc6a9\ud55c\ub2e4.
   // \uc774 \ud30c\uc77c\uc5d0\uc11c \ubcc4\ub3c4\ub85c \ubcf5\uc81c \uc120\uc5b8\ud558\uc9c0 \uc54a\ub294\ub2e4(\uc911\ubcf5 \uae30\uc900 \ubc29\uc9c0 \u2014 1\ub2e8\uacc4 \uce74\ud14c\uace0\ub9ac \ud1b5\uc77c \uc791\uc5c5).
 
   const EDIT_AREA_MAP = {
     '공장창고':    'building',
+    '지식산업센터': 'exclusive',
     '상가사무실':  'exclusive',
     '토지':        'land',
     '주거용':      'exclusive',
     '단독전원주택':'building',
     '건물빌딩':    'building',
   };
-  const EDIT_COMMERCIAL_CATS = ['공장창고', '상가사무실', '건물빌딩'];
+  const EDIT_COMMERCIAL_CATS = ['공장창고', '지식산업센터', '상가사무실', '건물빌딩'];
 
   function renderEditCategory2Options(selectedValue = "") {
     const cat1El = document.getElementById("edit_category1");
