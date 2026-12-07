@@ -776,6 +776,14 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
 html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield.full{grid-column:1/-1!important}
 @media(max-width:650px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"]){grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style id="presaleOptionRestored">
+/* Restore the existing, saved apartment option textarea in the presale right-hand space. */
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form [data-presale-fields]>.umgrid>[data-opt-slot]:has(>.umfield>:is(#apt_옵션,#edit_apt_옵션)){display:flex!important;grid-column:2!important;grid-row:4!important;align-self:stretch!important;padding:0!important;margin:0!important;min-width:0!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form [data-presale-fields] [data-opt-slot]>.umfield:has(>:is(#apt_옵션,#edit_apt_옵션)){display:flex!important;flex:1 1 auto!important;flex-direction:row!important;align-items:stretch!important;min-width:0!important;margin:0!important;padding:0!important;width:100%!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form [data-presale-fields] [data-opt-slot]>.umfield>label{display:flex!important;align-items:center!important;flex:0 0 128px!important;box-sizing:border-box!important;white-space:normal!important;padding:8px 12px!important;font-size:12px!important;line-height:1.4!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form [data-presale-fields] [data-opt-slot]>.umfield>:is(#apt_옵션,#edit_apt_옵션){display:block!important;flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:64px!important;height:64px!important;margin:5px 8px!important;padding:6px 8px!important;box-sizing:border-box!important;resize:vertical!important}
+@media(max-width:650px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form [data-presale-fields]>.umgrid>[data-opt-slot]:has(>.umfield>:is(#apt_옵션,#edit_apt_옵션)){grid-column:1/-1!important;grid-row:auto!important}}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 
