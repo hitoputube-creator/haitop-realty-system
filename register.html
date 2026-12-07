@@ -543,6 +543,22 @@ html body.property-form-page .field.price-building-name{display:none!important}
 html body.property-form-page #registerPage:has(#category1Select > option[value="건물빌딩"]:checked) [data-price-presale]{display:none!important}
 html body.property-form-page #registerPage:has(#category1Select > option[value="건물빌딩"]:checked) .field.price-building-name{display:flex!important}
 </style>
+
+<style id="apartmentOwnerDedup">
+html[data-office-theme] body.property-form-page #editModal:has(#edit_category2>option[value="아파트"]:checked) .field:has(>:is(#edit_owner_name,#edit_owner_phone1,#edit_ownerCarrier)),
+html[data-office-theme] body.property-form-page #editModal:has(#edit_category2>option[value="아파트"]:checked) :is(#edit_additionalContactsWrap,#editAddOwnerPhone2Btn),
+html[data-office-theme] body.property-form-page #registerPage:has(#category2Select>option[value="아파트"]:checked) .field:has(>:is(#owner_name,#owner_phone1,#ownerCarrier)),
+html[data-office-theme] body.property-form-page #registerPage:has(#category2Select>option[value="아파트"]:checked) :is(#additionalContactsWrap,#addOwnerPhone2Btn){display:none!important}
+</style>
+
+<style id="tenantOneRowLayout">
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield:has(>[id$="apt_세입자현황"],>[id$="apt_세입자이름"],>[id$="apt_세입자연락처"]){grid-column:span 1!important;min-width:0;display:flex!important;align-items:center!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield>label{flex:0 0 100px!important;font-size:12px!important;white-space:nowrap}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield>:is(input,select){flex:1 1 0!important;width:auto!important;min-width:0!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield.full{grid-column:1/-1!important}
+@media(max-width:650px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"]){grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 <div class="page" id="registerPage">
@@ -2064,7 +2080,7 @@ html body.property-form-page #registerPage:has(#category1Select > option[value="
 
 </script>
 <script>window.registerCommercialPhase=CommercialPresaleUI.setup({host:document.getElementById("salePrice").closest(".field").parentElement,item:{presaleStatus:"분양중",shopKind:"기존상가"}});</script>
-<script src="assets/js/owner-memo.js?v=20261207-price-owner2"></script>
+<script src="assets/js/owner-memo.js?v=20261207-price-below3"></script>
 <script src="assets/js/presale-price.js?v=20261112-pp2"></script>
 <script src="assets/js/land-area-lookup.js?v=20261117-land2"></script>
 <script src="assets/js/reg-land-layout.js?v=20261117-lay1"></script>

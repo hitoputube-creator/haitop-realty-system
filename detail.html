@@ -760,6 +760,22 @@ html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGri
 @media(forced-colors:active){html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent:has(> .price-preview.has-value) > input:not(:focus){color:CanvasText!important}html[data-office-theme] body.property-form-page #editModal #edit_basicInfoGrid .caf-address-line > .address-monthly-rent > .price-preview{display:none!important}}
 </style>
 <style id="owner-contact-equal-height">html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid #edit_additionalContactsWrap > .contact-row > input,html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid #edit_additionalContactsWrap > .contact-row > button{height:32px!important;box-sizing:border-box!important}html[data-office-theme] body.property-form-page #editModal #edit_internalInfoGrid > .field:first-child > div > #editAddOwnerPhone2Btn{height:32px!important}</style>
+
+<style id="apartmentOwnerDedup">
+html[data-office-theme] body.property-form-page #editModal:has(#edit_category2>option[value="아파트"]:checked) .field:has(>:is(#edit_owner_name,#edit_owner_phone1,#edit_ownerCarrier)),
+html[data-office-theme] body.property-form-page #editModal:has(#edit_category2>option[value="아파트"]:checked) :is(#edit_additionalContactsWrap,#editAddOwnerPhone2Btn),
+html[data-office-theme] body.property-form-page #registerPage:has(#category2Select>option[value="아파트"]:checked) .field:has(>:is(#owner_name,#owner_phone1,#ownerCarrier)),
+html[data-office-theme] body.property-form-page #registerPage:has(#category2Select>option[value="아파트"]:checked) :is(#additionalContactsWrap,#addOwnerPhone2Btn){display:none!important}
+</style>
+
+<style id="tenantOneRowLayout">
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield:has(>[id$="apt_세입자현황"],>[id$="apt_세입자이름"],>[id$="apt_세입자연락처"]){grid-column:span 1!important;min-width:0;display:flex!important;align-items:center!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield>label{flex:0 0 100px!important;font-size:12px!important;white-space:nowrap}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield>:is(input,select){flex:1 1 0!important;width:auto!important;min-width:0!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"])>.umfield.full{grid-column:1/-1!important}
+@media(max-width:650px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$="apt_세입자현황"]){grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </head>
 <body class="property-form-page" data-nav-active="properties">
 
@@ -3300,7 +3316,7 @@ function placeEditBuildingName() {
 <script src="assets/js/listing-overview.js?v=20261202-vwfb1"></script>
 <script src="assets/js/land-area-lookup.js?v=20261117-land2"></script>
 <script src="assets/js/edit-land-layout.js?v=20261117-lay1"></script>
-<script src="assets/js/owner-memo.js?v=20261207-price-owner2"></script>
+<script src="assets/js/owner-memo.js?v=20261207-price-below3"></script>
 <script src="assets/js/presale-price.js?v=20261112-pp2"></script>
 <script>
 /* 자료실 호실 수정창의 [매물] 탭에서 이 화면을 안에 끼워 넣어 쓸 때(?embed=1): 매물 수정창만 꽉 차게 보여 준다 */
