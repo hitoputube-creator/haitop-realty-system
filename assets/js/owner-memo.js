@@ -161,3 +161,19 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
   document.addEventListener('input',ev=>{if(ev.target.id&&/^(edit_)?apt_(매매가|보증금|월세)$/.test(ev.target.id))update();});
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});update();
 })();
+
+/* Keep owner identity, document checks and phone on the same desktop row; memo remains full width. */
+(function(){const style=document.createElement('style');style.id='ownerOneRowLayout';style.textContent=`
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자']){grid-template-columns:.8fr 1.3fr 1.8fr!important;gap:0!important;padding:0!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:not(:has(.om-wrap)){grid-column:span 1!important;display:flex!important;align-items:center!important;min-width:0!important;flex-wrap:nowrap!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:not(:has(.om-wrap))>label{flex:0 0 80px!important;white-space:nowrap!important;padding:8px 5px 8px 8px!important;font-size:12px!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:has(>[id$='apt_소유자'])>input{flex:1 1 0!important;min-width:0!important;width:auto!important;margin:5px 6px!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:not(:has(.om-wrap))>div{flex:1 1 0!important;min-width:0!important;flex-wrap:nowrap!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:not(:has(.om-wrap)) button{padding:4px 6px!important;font-size:11.5px!important;white-space:nowrap}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .owner-phone-row{display:flex!important;gap:5px!important;flex-wrap:nowrap!important;align-items:center!important;padding-right:6px}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .owner-phone-row>select{flex:0 0 96px!important;width:96px!important;min-width:0!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .owner-phone-row>input{flex:1 1 0!important;min-width:0!important;width:auto!important}
+html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:has(.om-wrap){grid-column:1/-1!important}
+@media(max-width:1100px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자']){grid-template-columns:repeat(2,minmax(0,1fr))!important}html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자'])>.umfield:has(.owner-phone-row){grid-column:1/-1!important}}
+@media(max-width:560px){html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .apartment-listing-form .umgrid:has(>.umfield>[id$='apt_소유자']){grid-template-columns:minmax(0,1fr)!important}}
+`;document.head.appendChild(style);})();
