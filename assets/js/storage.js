@@ -764,6 +764,28 @@ function setupApartmentListingForm(prefix, category2Id) {
     const ADD_CONTACT_BTN_ID = { "": "addOwnerPhone2Btn", "edit_": "editAddOwnerPhone2Btn" };
     const pageAddContactBtn = document.getElementById(ADD_CONTACT_BTN_ID[prefix] || (prefix + "addOwnerPhone2Btn"));
     if (pageAddContactBtn) pageAddContactBtn.hidden = apt;
+    // 아파트에서는 추가 연락처를 소유자 정보 안에 표시하고, 다른 유형에서는 원래 위치로 되돌린다.
+    {
+      const contacts = document.getElementById(prefix + "additionalContactsWrap");
+      const ownerGrid = document.getElementById(prefix + "apt_소유자").closest(".umgrid");
+      if (contacts && ownerGrid) {
+        if (apt) {
+          if (!host._contactsHome) host._contactsHome = { parent: contacts.parentNode, next: contacts.nextSibling };
+          if (!host._contactsField) {
+            host._contactsField = document.createElement("div");
+            host._contactsField.className = "umfield";
+            host._contactsField.style.cssText = "grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px";
+          }
+          if (contacts.parentNode !== host._contactsField) {
+            document.getElementById(prefix + "apt_연락처").closest(".umfield").after(host._contactsField);
+            host._contactsField.appendChild(contacts);
+          }
+        } else if (host._contactsHome && contacts.parentNode !== host._contactsHome.parent) {
+          host._contactsHome.parent.insertBefore(contacts, host._contactsHome.next);
+          host._contactsField.remove();
+        }
+      }
+    }
     const memo = document.getElementById(prefix + "description");
     if (memo) memo.closest(".field").hidden = apt;
     const genericMemoSection = document.getElementById(prefix + "genericMemoSection");
