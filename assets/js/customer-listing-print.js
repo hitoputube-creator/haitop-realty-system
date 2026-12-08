@@ -32,8 +32,8 @@
     };
     return {
       name: safe(u.아파트명 || item.complexName || item.buildingName || item.publicAddress || item.roadAddress || item.address || ''),
-      unit: [safe(unit), safe(areaType)].filter(Boolean).join('\n'),
-      areaType: '',
+      unit: safe(unit),
+      areaType: safe(areaType),
       deal: safe(typeof getTransactionType === 'function' ? getTransactionType(item) : item.dealType || ''),
       price: safe(splitPrice(typeof formatPrice === 'function' ? formatPrice(item) : '', typeof getTransactionType === 'function' ? getTransactionType(item) : item.dealType || '')),
       options: '',
@@ -74,9 +74,9 @@ html[data-office-theme="ktop"]{--rp-accent:#1767d2;--rp-soft:#edf3fc}
 .cp-no{text-align:center!important;color:var(--rp-accent);font-size:10pt;font-weight:700;padding:0!important;background:var(--rp-soft)}
 .cp-edit{outline:none;min-height:19mm;max-height:20mm;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;font-size:10.5pt;line-height:1.45}
 .cp-name{font-weight:700;font-size:11pt;letter-spacing:-.03em;min-height:12mm;max-height:20mm;display:block}
-.cp-unit{font-weight:700;font-size:10.5pt;text-align:center;line-height:1.35;white-space:pre-line}
-.cp-area{font-size:10pt;color:var(--cp-sub);text-align:center;min-height:4mm;max-height:7mm;margin-top:1.5mm}.cp-area:empty{display:none}.cp-table td>.cp-edit{margin:0}
-.cp-price{font-size:12pt;font-weight:800;text-align:center;line-height:1.4;letter-spacing:-.025em;min-height:8mm;max-height:20mm;display:block;white-space:pre-line}
+.cp-unit{font-weight:700;font-size:13pt;text-align:center;line-height:1.3;white-space:pre-line}
+.cp-area{font-size:8.5pt;color:var(--cp-sub);text-align:center;margin-top:.8mm}.cp-area:empty{display:none}.cp-table td>.cp-edit{margin:0}
+.cp-price{font-size:13pt;font-weight:800;text-align:center;line-height:1.4;letter-spacing:-.025em;display:block}.cp-deal{position:absolute;top:2.5mm;left:2.5mm;font-size:9pt;font-weight:700;color:var(--cp-sub);text-align:left}.cp-price-td,.cp-center-td{position:relative}.cp-stack{height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center}.cp-stack>.cp-edit{flex:0 0 auto;height:auto!important;min-height:0!important;max-height:none!important}
 .cp-options{font-size:10pt;line-height:1.45}.cp-note{font-size:10pt;line-height:1.5}
 .cp-footer{min-height:6mm;flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;color:var(--cp-sub);font-size:8pt;line-height:1.4}.cp-page-number{white-space:nowrap;font-size:8.5pt;color:var(--rp-accent);font-weight:700}
 @media screen{body{padding:1px 0}.cp-sheet{zoom:var(--cp-zoom);box-shadow:0 2px 12px #172b3918}.cp-edit:focus,.cp-brief:focus{background:var(--rp-soft);box-shadow:inset 0 0 0 1px var(--rp-accent)}.cp-edit:hover,.cp-brief:hover{background:var(--rp-soft)}.cp-overflow{outline:2px solid #b42318!important}}
@@ -88,7 +88,7 @@ html[data-office-theme="ktop"]{--rp-accent:#1767d2;--rp-soft:#edf3fc}
     const sheets = pages.map((items, pageIndex) => '<article class="cp-sheet" aria-label="고객용 브리핑 ' + (pageIndex + 1) + '페이지">' +
       '<header class="cp-header"><div><div class="cp-eyebrow">고객 상담 자료</div><h1 class="cp-title">매물 비교 브리핑</h1></div><div class="cp-brand"><div class="cp-office">' + esc(settings.officeName) + '</div><div class="cp-contact">' + esc(settings.contact) + '</div></div></header>' +
       '<table class="cp-table"><colgroup><col style="width:4%"><col style="width:21%"><col style="width:12%"><col style="width:16%"><col style="width:15%"><col style="width:32%"></colgroup><thead><tr><th>No.</th><th>매물명</th><th>동·호수 / 타입</th><th>가격</th><th>옵션</th><th>비고</th></tr></thead><tbody>' +
-      items.map((item, i) => { const r = item || {}, no = pageIndex * 6 + i + 1; return '<tr data-briefing-row="' + (item ? 'listing' : 'blank') + '"><td class="cp-no">' + no + '</td><td>' + editable(r.name || '', '매물명', no, 'cp-name') + '</td><td>' + editable(r.unit || '', '동·호수', no, 'cp-unit') + editable(r.areaType || '', '타입·면적', no, 'cp-area') + '</td><td>' + editable(r.price || '', '가격', no, 'cp-price') + '</td><td>' + editable(r.options || '', '옵션', no, 'cp-options') + '</td><td>' + editable(r.note || '', '비고', no, 'cp-note') + '</td></tr>'; }).join('') +
+      items.map((item, i) => { const r = item || {}, no = pageIndex * 6 + i + 1; return '<tr data-briefing-row="' + (item ? 'listing' : 'blank') + '"><td class="cp-no">' + no + '</td><td>' + editable(r.name || '', '매물명', no, 'cp-name') + '</td><td class="cp-center-td"><div class="cp-stack">' + editable(r.unit || '', '동·호수', no, 'cp-unit') + editable(r.areaType || '', '타입·면적', no, 'cp-area') + '</div></td><td class="cp-price-td">' + (function(p){var i=p.indexOf('\n');return i<0?editable('', '거래', no, 'cp-deal')+'<div class="cp-stack">'+editable(p, '가격', no, 'cp-price')+'</div>':editable(p.slice(0,i), '거래', no, 'cp-deal')+'<div class="cp-stack">'+editable(p.slice(i+1), '가격', no, 'cp-price')+'</div>';})(r.price || '') + '</td><td>' + editable(r.options || '', '옵션', no, 'cp-options') + '</td><td>' + editable(r.note || '', '비고', no, 'cp-note') + '</td></tr>'; }).join('') +
       '</tbody></table><footer class="cp-footer"><span>작성일 ' + esc(settings.date) + ' · 가격·거래 조건 및 매물 상태는 계약 전 다시 확인해 주세요.</span><span class="cp-page-number">' + (pageIndex + 1) + ' / ' + pages.length + '</span></footer></article>').join('');
     const base = options && options.baseUrl ? options.baseUrl : 'https://hitoputube-creator.github.io/haitop-realty-system/';
     return '<!doctype html><html lang="ko" data-office-theme="' + (settings.office === 'ktop' ? 'ktop' : 'hitop') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(settings.officeName) + ' 고객용 매물 브리핑</title><link rel="stylesheet" href="' + esc(base) + 'assets/css/style.css?v=20261108-ktop-match1"><style>' + css + '</style></head><body>' + sheets + '<script>(function(){function fit(){document.documentElement.style.setProperty("--cp-zoom",Math.min(1,Math.max(.15,(innerWidth-24)/1122.52)));}addEventListener("resize",fit);fit();document.addEventListener("paste",function(e){var t=e.target.closest("[contenteditable]");if(!t)return;e.preventDefault();var text=e.clipboardData.getData("text/plain");document.execCommand("insertText",false,text);});document.addEventListener("input",function(e){var t=e.target.closest("[contenteditable]");if(t)t.classList.toggle("cp-overflow",t.scrollHeight>t.clientHeight+2);});})();<\/script></body></html>';
