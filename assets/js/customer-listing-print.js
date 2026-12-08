@@ -75,7 +75,7 @@ html[data-office-theme="ktop"]{--rp-accent:#1767d2;--rp-soft:#edf3fc}
 .cp-edit{outline:none;min-height:19mm;max-height:20mm;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;font-size:10.5pt;line-height:1.45}
 .cp-name{font-weight:700;font-size:11pt;letter-spacing:-.03em;min-height:12mm;max-height:20mm;display:block}
 .cp-unit{font-weight:700;font-size:10.5pt;text-align:center;line-height:1.35;white-space:pre-line}
-.cp-area{font-size:10pt;color:var(--cp-sub);text-align:center;min-height:4mm;max-height:7mm;margin-top:1.5mm}
+.cp-area{font-size:10pt;color:var(--cp-sub);text-align:center;min-height:4mm;max-height:7mm;margin-top:1.5mm}.cp-area:empty{display:none}.cp-table td>.cp-edit{margin:0}
 .cp-price{font-size:12pt;font-weight:800;text-align:center;line-height:1.4;letter-spacing:-.025em;min-height:8mm;max-height:20mm;display:block;white-space:pre-line}
 .cp-options{font-size:10pt;line-height:1.45}.cp-note{font-size:10pt;line-height:1.5}
 .cp-footer{min-height:6mm;flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;color:var(--cp-sub);font-size:8pt;line-height:1.4}.cp-page-number{white-space:nowrap;font-size:8.5pt;color:var(--rp-accent);font-weight:700}
