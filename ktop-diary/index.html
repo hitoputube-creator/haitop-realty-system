@@ -11,6 +11,20 @@
     <link rel="stylesheet" href="./white-theme-ac.css?v=20261126-nc1" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" />
     <style>.wd-date-number { font-family: 'Poiret One', var(--font-sans); font-weight: 400; }</style>
+  <style>
+@media (max-width: 600px) {
+  .qs-box--compact { min-width: 0; }
+  .qs-box--compact > .qs-line { min-width: 0; }
+  .qs-box--compact > .qs-line:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 70px); gap: 6px; }
+  .qs-box--compact .qs-title { grid-column: 1; grid-row: 1; white-space: nowrap; }
+  .qs-box--compact .qs-date { grid-column: 2; grid-row: 1; width: 100%; min-width: 0; box-sizing: border-box; }
+  .qs-box--compact .qs-writer { grid-column: 3; grid-row: 1; width: 100%; min-width: 0; box-sizing: border-box; }
+  .qs-box--compact .qs-seg { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .qs-box--compact .qs-seg .qs-type { flex: 1; }
+  .qs-box--compact .qs-text { width: 0; min-width: 0; }
+  .qs-box--compact .qs-people-btn, .qs-box--compact .qs-save { flex-shrink: 0; white-space: nowrap; }
+}
+</style>
   </head>
   <body>
     <div id="root"></div>
