@@ -1,0 +1,39 @@
+{
+  "id": "./customers.html",
+  "name": "하이탑 고객관리",
+  "short_name": "고객관리",
+  "description": "고객 정보와 상담 기록",
+  "lang": "ko",
+  "start_url": "./customers.html?office=hitop",
+  "scope": "./customers.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6FA",
+  "theme_color": "#993C1D",
+  "icons": [
+    {
+      "src": "./assets/app-icons/customers-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icons/customers-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icons/customers-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/app-icons/customers-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

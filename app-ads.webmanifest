@@ -1,0 +1,39 @@
+{
+  "id": "./ad-manager.html",
+  "name": "하이탑 광고관리",
+  "short_name": "광고관리",
+  "description": "부동산포스·홈페이지·SNS 광고 관리",
+  "lang": "ko",
+  "start_url": "./ad-manager.html?office=hitop",
+  "scope": "./ad-manager.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6FA",
+  "theme_color": "#A32D2D",
+  "icons": [
+    {
+      "src": "./assets/app-icons/ads-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icons/ads-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icons/ads-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/app-icons/ads-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
