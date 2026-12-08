@@ -3,6 +3,7 @@
   'use strict';
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clean = value => String(value == null ? '' : value).replace(/(?:\+82[-.\s]?)?0(?:1[016789]|[2-6]\d)[-.\s]?\d{3,4}[-.\s]?\d{4}/g, '[연락처 제외]').trim();
+  const cleanKeep = v => String(v || '').split('\n').map(clean).filter(Boolean).join('\n');
   const chunks = rows => {
     const pages = [];
     for (let i = 0; i < Math.max(rows.length, 1); i += 6) {
@@ -16,32 +17,32 @@
     const u = typeof apartmentSource === 'function' ? apartmentSource(item) : (item.apartmentUnitData || item.import_unit_snapshot || {});
     const dong = clean(u.동 || item.apartmentDong || item.dong || '').replace(/동$/, '');
     const room = clean(u.호 || u.호수 || item.apartmentHo || item.ho || item.roomNumber || item.unitNumber || '').replace(/호$/, '');
-    const unit = [dong ? dong + '동' : '', room ? room + '호' : ''].filter(Boolean).join(' ');
+    const unit = [dong ? dong + '동' : '', room ? room + '호' : ''].filter(Boolean).join('\n');
     let areaType = '';
     if (typeof getSelectedAreaTypeText === 'function') areaType = getSelectedAreaTypeText(item);
     else areaType = u.타입 || item.apartmentType || u.평형 || '';
     const sensitive = [item.owner_name, item.quick_owner, u.소유주, item.owner_phone1, item.owner_phone2, item.owner_contact, item.quick_contact, u.연락처, u.세입자이름, u.세입자연락처].map(v => String(v || '').trim()).filter(v => v.length >= 2);
     const privateNotes = [item.quick_memo, item.description, u.비고, u.세입자비고].map(v => String(v || '').trim()).filter(v => v.length >= 4);
     const safe = value => {
-      let text = clean(value);
+      let text = cleanKeep(value);
       sensitive.forEach(v => { text = text.split(v).join('[개인정보 제외]'); });
       privateNotes.forEach(v => { text = text.split(v).join('[내부정보 제외]'); });
       return text;
     };
     return {
       name: safe(u.아파트명 || item.complexName || item.buildingName || item.publicAddress || item.roadAddress || item.address || ''),
-      unit: safe(unit),
-      areaType: safe(areaType),
+      unit: [safe(unit), safe(areaType)].filter(Boolean).join('\n'),
+      areaType: '',
       deal: safe(typeof getTransactionType === 'function' ? getTransactionType(item) : item.dealType || ''),
-      price: safe(typeof formatPrice === 'function' ? formatPrice(item) : ''),
+      price: [safe(typeof getTransactionType === 'function' ? getTransactionType(item) : item.dealType || ''), safe(typeof formatPrice === 'function' ? formatPrice(item) : '')].filter(Boolean).join('\n'),
       options: '',
       note: ''
     };
   }
   function normalize(rows) {
     return (Array.isArray(rows) ? rows : []).map(row => ({
-      name: clean(row.name), unit: clean(row.unit), areaType: clean(row.areaType),
-      deal: clean(row.deal), price: clean(row.price), options: clean(row.options), note: clean(row.note)
+      name: clean(row.name), unit: cleanKeep(row.unit), areaType: clean(row.areaType),
+      deal: clean(row.deal), price: cleanKeep(row.price), options: clean(row.options), note: clean(row.note)
     }));
   }
   function settingsFor(office) {
@@ -72,9 +73,9 @@ html[data-office-theme="ktop"]{--rp-accent:#1767d2;--rp-soft:#edf3fc}
 .cp-no{text-align:center!important;color:var(--rp-accent);font-size:10pt;font-weight:700;padding:0!important;background:var(--rp-soft)}
 .cp-edit{outline:none;min-height:19mm;max-height:20mm;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all;font-size:10.5pt;line-height:1.45}
 .cp-name{font-weight:700;font-size:11pt;letter-spacing:-.03em;min-height:12mm;max-height:20mm;display:block}
-.cp-unit{font-weight:700;font-size:11.5pt;text-align:center;min-height:5mm;max-height:8mm;line-height:1.3;white-space:pre-wrap}
+.cp-unit{font-weight:700;font-size:10.5pt;text-align:center;line-height:1.35;white-space:pre-line}
 .cp-area{font-size:10pt;color:var(--cp-sub);text-align:center;min-height:4mm;max-height:7mm;margin-top:1.5mm}
-.cp-price{font-size:13pt;font-weight:800;text-align:center;line-height:1.4;letter-spacing:-.025em;min-height:8mm;max-height:20mm;display:block}
+.cp-price{font-size:12pt;font-weight:800;text-align:center;line-height:1.4;letter-spacing:-.025em;min-height:8mm;max-height:20mm;display:block;white-space:pre-line}
 .cp-options{font-size:10pt;line-height:1.45}.cp-note{font-size:10pt;line-height:1.5}
 .cp-footer{min-height:6mm;flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;color:var(--cp-sub);font-size:8pt;line-height:1.4}.cp-page-number{white-space:nowrap;font-size:8.5pt;color:var(--rp-accent);font-weight:700}
 @media screen{body{padding:1px 0}.cp-sheet{zoom:var(--cp-zoom);box-shadow:0 2px 12px #172b3918}.cp-edit:focus,.cp-brief:focus{background:var(--rp-soft);box-shadow:inset 0 0 0 1px var(--rp-accent)}.cp-edit:hover,.cp-brief:hover{background:var(--rp-soft)}.cp-overflow{outline:2px solid #b42318!important}}
