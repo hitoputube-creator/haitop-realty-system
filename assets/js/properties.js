@@ -408,6 +408,7 @@ function doPrint() {
 }
 
 window.addEventListener("afterprint", () => {
+  if (window.CustomerListingPrint && window.CustomerListingPrint.isActive()) return;
   selectedIds.clear();
   updatePrintBtn();
   goBackToList();
