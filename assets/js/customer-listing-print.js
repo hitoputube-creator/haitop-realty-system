@@ -49,7 +49,7 @@
   function settingsFor(office) {
     const id = office === 'ktop' ? 'ktop' : 'hitop';
     return {office: id, officeName: (id === 'ktop' ? '케이탑부동산' : '하이탑부동산') + ' 공인중개사사무소',
-      date: new Date().toLocaleDateString('ko-KR'), contact: id === 'ktop' ? '031-943-8000' : '031-949-8969'};
+      date: new Date().toLocaleDateString('ko-KR'), contact: id === 'ktop' ? '대표 031-943-8000 · 010-6201-7429' : '031-949-8969'};
   }
   function editable(text, field, row, cls) {
     return '<div class="cp-edit ' + (cls || '') + '" contenteditable="true" spellcheck="false" role="textbox" aria-label="' + row + '번 ' + esc(field) + '" data-field="' + esc(field) + '">' + esc(text) + '</div>';
