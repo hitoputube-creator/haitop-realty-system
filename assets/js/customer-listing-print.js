@@ -4,6 +4,7 @@
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clean = value => String(value == null ? '' : value).replace(/(?:\+82[-.\s]?)?0(?:1[016789]|[2-6]\d)[-.\s]?\d{3,4}[-.\s]?\d{4}/g, '[연락처 제외]').trim();
   const cleanKeep = v => String(v || '').split('\n').map(clean).filter(Boolean).join('\n');
+  const splitPrice = (price, deal) => { const p = String(price || '').trim(), d = String(deal || '').trim(); return d && p.indexOf(d + ' ') === 0 ? d + '\n' + p.slice(d.length + 1) : p; };
   const chunks = rows => {
     const pages = [];
     for (let i = 0; i < Math.max(rows.length, 1); i += 6) {
@@ -34,7 +35,7 @@
       unit: [safe(unit), safe(areaType)].filter(Boolean).join('\n'),
       areaType: '',
       deal: safe(typeof getTransactionType === 'function' ? getTransactionType(item) : item.dealType || ''),
-      price: [safe(typeof getTransactionType === 'function' ? getTransactionType(item) : item.dealType || ''), safe(typeof formatPrice === 'function' ? formatPrice(item) : '')].filter(Boolean).join('\n'),
+      price: safe(splitPrice(typeof formatPrice === 'function' ? formatPrice(item) : '', typeof getTransactionType === 'function' ? getTransactionType(item) : item.dealType || '')),
       options: '',
       note: ''
     };
