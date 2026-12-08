@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/haitop-realty-system/ktop-diary/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>케이탑 업무일지</title>
+    <script type="module" crossorigin src="/haitop-realty-system/ktop-diary/assets/index-q3rOlwXE-ac26.js?v=20261203-followup-delete"></script>
+    <link rel="stylesheet" crossorigin href="/haitop-realty-system/ktop-diary/assets/index-LuE94APl.css">
+    <link rel="stylesheet" href="./white-theme.css?v=20261117-hdr2" />
+    <link rel="stylesheet" href="./white-theme-ac.css?v=20261126-nc1" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" />
+    <style>.wd-date-number { font-family: 'Poiret One', var(--font-sans); font-weight: 400; }</style>
+  <style>
+@media (max-width: 600px) {
+  .qs-box--compact { min-width: 0; }
+  .qs-box--compact > .qs-line { min-width: 0; }
+  .qs-box--compact > .qs-line:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 90px); gap: 6px; }
+  .qs-box--compact .qs-title { grid-column: 1; grid-row: 1; white-space: nowrap; }
+  .qs-box--compact .qs-date { grid-column: 2; grid-row: 1; width: 100%; min-width: 0; box-sizing: border-box; }
+  .qs-box--compact .qs-writer { grid-column: 3; grid-row: 1; width: 100%; min-width: 0; box-sizing: border-box; }
+  .qs-box--compact .qs-seg { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .qs-box--compact .qs-seg .qs-type { flex: 1; }
+  .qs-box--compact .qs-text { width: 0; min-width: 0; }
+  .qs-box--compact .qs-people-btn, .qs-box--compact .qs-save { flex-shrink: 0; white-space: nowrap; }
+}
+</style>
+  </head>
+  <body>
+    <div id="root"></div>
+      <script>
+      (function () {
+        var HOME = 'https://hitoputube-creator.github.io/hitop-ai-workcenter/login.html?redirect=';
+        function addHomeLink() {
+          var box = document.querySelector('.auth-overlay .auth-brand');
+          if (!box || !box.querySelector('a.auth-logout-btn') || box.querySelector('.auth-home-link')) return;
+          var a = document.createElement('a');
+          a.className = 'auth-home-link';
+          a.href = HOME;
+          a.textContent = '공통 홈 로그인 페이지 (하이탑 · 케이탑 선택)';
+          box.appendChild(a);
+        }
+        new MutationObserver(addHomeLink).observe(document.documentElement, { childList: true, subtree: true });
+        addHomeLink();
+      })();
+    </script>
+  </body>
+</html>
