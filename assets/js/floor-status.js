@@ -20,6 +20,10 @@
   let suppressClickUntil = 0;
   const squareMetersPerPyeong = 3.30579;
   const changes = new Map();
+  let masks = [];
+  let masksDirty = false;
+  let masking = false;
+  let maskDraft = null;
 
   function message(text) { $('statusMessage').textContent = text; }
   function roomId(unit) { return String(unit.호수 || '').trim(); }
@@ -187,7 +191,7 @@
   }
 
   function rentalFields(unit) { return CommercialPriceCore.status(unit,true)==='분양중' ? {deposit:'보증금',rent:'월차임',label:'분양'} : {deposit:'현_보증금',rent:'현_월세',label:'현재'}; }
-  const editableFields = ['현업종', '공실여부', '소유주', '연락처', '분양상태', '보증금', '월차임', '현_보증금', '현_월세', '전용_평', '분양_평'];
+  const editableFields = ['현업종', '공실여부', '소유주', '연락처', '분양상태', '보증금', '월차임', '현_보증금', '현_월세', '현_매매가격', '현_매매_VAT', '전용_평', '분양_평'];
   function editableSnapshot(unit) {
     return editableFields.map(key => unit[key] ?? null);
   }
@@ -203,7 +207,7 @@
         option.textContent = item;
         input.appendChild(option);
       });
-    } else if (['보증금','월차임','현_보증금','현_월세'].includes(name)) {
+    } else if (['보증금','월차임','현_보증금','현_월세','현_매매가격'].includes(name)) {
       input.type = 'number';
       input.min = '0';
       input.step = '1';
@@ -249,6 +253,8 @@
     const rentalKeys = rentalFields(unit);
     editField(form, rentalKeys.label+' 보증금 (만원)', rentalKeys.deposit, unit[rentalKeys.deposit]);
     editField(form, rentalKeys.label+' 월세 (만원)', rentalKeys.rent, unit[rentalKeys.rent]);
+    editField(form, '매매가 (만원) · 비우면 분양가 기준', '현_매매가격', unit.현_매매가격);
+    editField(form, '매매가 부가세', '현_매매_VAT', unit.현_매매_VAT || '', ['', '별도', '포함']);
     editArea(form, '전용면적', '전용_평', unit.전용_평);
     editArea(form, '분양면적', '분양_평', unit.분양_평);
     const actions = document.createElement('div');
@@ -319,6 +325,8 @@
         연락처: data.연락처.trim() || null,
         [rentalFields(original).deposit]: amount(rentalFields(original).deposit),
         [rentalFields(original).rent]: amount(rentalFields(original).rent),
+        현_매매가격: amount('현_매매가격'),
+        현_매매_VAT: data.현_매매_VAT || null,
         전용_평: area('전용_평'),
         분양_평: area('분양_평')
       };
@@ -388,6 +396,8 @@
     appendDetail('연락처', unit.연락처 || '—');
     appendDetail('전용면적', displayArea(unit.전용_평));
     appendDetail('분양면적', displayArea(unit.분양_평));
+    const sale = CommercialPriceCore.price(unit, true);
+    if (sale.amount !== null) appendDetail(sale.label + '가', displayPrice(sale.amount, null) + (unit.현_매매_VAT === '별도' && sale.label === '매매' ? ' (부가세 별도)' : ''));
     appendDetail('보증금', displayPrice(CommercialPriceCore.rental(unit,true).deposit, null));
     appendDetail('월세', displayPrice(CommercialPriceCore.rental(unit,true).rent, null));
     const actions = document.createElement('div');
@@ -406,7 +416,29 @@
     box.appendChild(actions);
   }
 
-  function render() { renderPins(); renderRooms(); renderDetail(); renderStatusTable(); }
+  function renderMasks() {
+    const layer = $('planMasks');
+    layer.replaceChildren();
+    masks.forEach((m, index) => {
+      const box = document.createElement('i');
+      box.className = 'status-mask';
+      Object.assign(box.style, { left:m.x + '%', top:m.y + '%', width:m.w + '%', height:m.h + '%', background:m.color || '#ffffff' });
+      box.title = '눌러서 이 가리기 삭제';
+      box.addEventListener('click', event => {
+        if (!masking) return;
+        event.stopPropagation();
+        masks.splice(index, 1); masksDirty = true; renderMasks();
+        message('가리기 1개를 지웠습니다. 가리기 저장을 누르면 반영됩니다.');
+      });
+      layer.appendChild(box);
+    });
+    $('undoMask').disabled = !masks.length;
+  }
+
+  function render() {
+    renderPins(); renderRooms(); renderDetail(); renderStatusTable(); renderMasks();
+    $('printBriefing').disabled = !building || !floor;
+  }
   function selectRoom(room) {
     if (room === selectedRoom && detailEditing) return;
     if (room !== selectedRoom && detailEditing && !confirm('저장하지 않은 호실 현황 수정을 취소할까요?')) return;
@@ -547,6 +579,7 @@
       const [resources, floors] = await Promise.all([getDriveResources(), getAllBuildingFloors()]);
       building = resources.find(item => item.id === buildingId);
       floor = floors.find(item => item.id === floorId);
+      masks = floor && Array.isArray(floor.print_masks) ? floor.print_masks.slice() : [];
       if (!building || !floor) throw new Error('건물 또는 평면도 자료를 찾을 수 없습니다.');
       if (/\.pdf(?:\?|$)/i.test(floor.cloudinary_url || floor.file_name || ''))
         throw new Error('PDF 평면도는 이미지로 등록한 후 현황보기를 사용할 수 있습니다.');
@@ -637,9 +670,146 @@
   $('zoomOut').addEventListener('click', () => changeZoom(-.25));
   $('zoomIn').addEventListener('click', () => changeZoom(.25));
   window.addEventListener('beforeunload', event => {
-    if (!changes.size) return;
+    if (!changes.size && !masksDirty) return;
     event.preventDefault();
     event.returnValue = '';
+  });
+
+  // ===== 도면 가리기: 드래그한 영역을 주변 바탕색으로 덮어 워터마크를 지운다 (원본 이미지는 그대로) =====
+  let sampleCanvas = null;
+  function loadSampleCanvas() {
+    if (sampleCanvas !== null) return Promise.resolve(sampleCanvas);
+    return new Promise(resolve => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          const g = c.getContext('2d', { willReadFrequently:true });
+          g.drawImage(img, 0, 0);
+          g.getImageData(0, 0, 1, 1);
+          sampleCanvas = c;
+        } catch (e) { sampleCanvas = false; }
+        resolve(sampleCanvas);
+      };
+      img.onerror = () => { sampleCanvas = false; resolve(false); };
+      img.src = $('planImage').src;
+    });
+  }
+  // 사각형 테두리 바로 바깥의 픽셀 중 가장 많이 나온 색 = 바탕색
+  async function sampleColor(rect) {
+    const c = await loadSampleCanvas();
+    if (!c) return '#ffffff';
+    const g = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const x0 = Math.max(0, Math.floor(rect.x / 100 * W) - 3), y0 = Math.max(0, Math.floor(rect.y / 100 * H) - 3);
+    const x1 = Math.min(W - 1, Math.ceil((rect.x + rect.w) / 100 * W) + 3), y1 = Math.min(H - 1, Math.ceil((rect.y + rect.h) / 100 * H) + 3);
+    const counts = new Map();
+    const add = (x, y) => {
+      const d = g.getImageData(x, y, 1, 1).data;
+      const key = [d[0], d[1], d[2]].map(v => Math.round(v / 6) * 6).join(',');
+      counts.set(key, (counts.get(key) || 0) + 1);
+    };
+    const stepX = Math.max(1, Math.floor((x1 - x0) / 60)), stepY = Math.max(1, Math.floor((y1 - y0) / 60));
+    for (let x = x0; x <= x1; x += stepX) { add(x, y0); add(x, y1); }
+    for (let y = y0; y <= y1; y += stepY) { add(x0, y); add(x1, y); }
+    let best = '255,255,255', max = 0;
+    counts.forEach((n, key) => { if (n > max) { max = n; best = key; } });
+    return '#' + best.split(',').map(v => Math.min(255, Number(v)).toString(16).padStart(2, '0')).join('');
+  }
+  function stagePercent(event) {
+    const b = $('planStage').getBoundingClientRect();
+    return { x: Math.max(0, Math.min(100, (event.clientX - b.left) / b.width * 100)),
+             y: Math.max(0, Math.min(100, (event.clientY - b.top) / b.height * 100)) };
+  }
+  function setMasking(on) {
+    masking = on;
+    $('editMasks').textContent = on ? '가리기 끝내기' : '도면 가리기';
+    $('saveMasks').hidden = !on;
+    $('undoMask').hidden = !on;
+    $('editPositions').disabled = on;
+    $('planStage').classList.toggle('masking', on);
+    $('positionHelp').textContent = on
+      ? '도면에서 워터마크·다른 부동산 글씨를 마우스로 드래그해 덮으세요. 주변 바탕색이 자동으로 칠해집니다. 덮은 영역을 누르면 지워집니다. 마지막에 가리기 저장을 누르세요.'
+      : '호실을 선택하면 업종과 상태를 볼 수 있습니다.';
+    if (on) { loadSampleCanvas(); message('가리기 모드: 덮을 부분을 드래그하세요.'); }
+  }
+  $('editMasks').addEventListener('click', async () => {
+    if (editing || detailEditing) { message('위치 설정이나 호실 수정을 먼저 끝내 주세요.'); return; }
+    if (masking && masksDirty) {
+      if (!confirm('저장하지 않은 가리기를 버릴까요?')) return;
+      masks = Array.isArray(floor.print_masks) ? floor.print_masks.slice() : [];
+      masksDirty = false; renderMasks();
+    }
+    setMasking(!masking);
+  });
+  $('undoMask').addEventListener('click', () => {
+    if (!masks.length) return;
+    masks.pop(); masksDirty = true; renderMasks();
+    message('마지막 가리기를 취소했습니다.');
+  });
+  $('saveMasks').addEventListener('click', async () => {
+    const btn = $('saveMasks');
+    btn.disabled = true;
+    message('가리기를 저장하는 중...');
+    try {
+      const saved = await updateBuildingFloor(floor.id, { print_masks: masks });
+      floor.print_masks = Array.isArray(saved.print_masks) ? saved.print_masks : masks.slice();
+      masks = floor.print_masks.slice();
+      masksDirty = false;
+      setMasking(false);
+      renderMasks();
+      message('가리기를 저장했습니다. 화면과 인쇄물 모두 깨끗한 도면으로 나옵니다. (원본 이미지는 그대로 보관)');
+    } catch (error) { message('저장 실패: ' + error.message); }
+    finally { btn.disabled = false; }
+  });
+  $('planStage').addEventListener('pointerdown', event => {
+    if (!masking || event.button !== 0 || event.target.closest('.status-mask')) return;
+    event.preventDefault();
+    const start = stagePercent(event);
+    const draft = document.createElement('div');
+    draft.className = 'status-mask-draft';
+    $('planStage').appendChild(draft);
+    maskDraft = { start, draft, rect:null };
+    $('planStage').setPointerCapture(event.pointerId);
+  });
+  $('planStage').addEventListener('pointermove', event => {
+    if (!maskDraft) return;
+    const p = stagePercent(event), s = maskDraft.start;
+    const rect = { x:Math.min(s.x, p.x), y:Math.min(s.y, p.y), w:Math.abs(p.x - s.x), h:Math.abs(p.y - s.y) };
+    maskDraft.rect = rect;
+    Object.assign(maskDraft.draft.style, { left:rect.x + '%', top:rect.y + '%', width:rect.w + '%', height:rect.h + '%' });
+  });
+  async function finishMaskDraft() {
+    if (!maskDraft) return;
+    const { draft, rect } = maskDraft;
+    maskDraft = null;
+    draft.remove();
+    if (!rect || rect.w < 0.8 || rect.h < 0.8) return;
+    const round = v => Math.round(v * 100) / 100;
+    const box = { x:round(rect.x), y:round(rect.y), w:round(rect.w), h:round(rect.h) };
+    box.color = await sampleColor(box);
+    masks.push(box); masksDirty = true; renderMasks();
+    message(sampleCanvas ? '덮었습니다. 색이 어색하면 영역을 눌러 지우고 다시 드래그하세요.' : '덮었습니다. (이 도면은 바탕색을 읽을 수 없어 흰색으로 덮었습니다)');
+  }
+  $('planStage').addEventListener('pointerup', finishMaskDraft);
+  $('planStage').addEventListener('pointercancel', () => { if (maskDraft) { maskDraft.draft.remove(); maskDraft = null; } });
+
+  // ===== 호실 브리핑 인쇄 (고객용) =====
+  $('printBriefing').addEventListener('click', () => {
+    if (detailEditing || changes.size || masksDirty) { message('수정 중인 내용을 저장하거나 취소한 뒤 인쇄해 주세요.'); return; }
+    if (!selectedRoom) { message('브리핑할 호실을 오른쪽 목록이나 도면에서 먼저 선택해 주세요.'); return; }
+    const image = $('planImage');
+    if (!image.complete || !image.naturalWidth) { message('도면을 아직 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.'); return; }
+    const target = sameFloorUnits().find(u => roomId(u) === selectedRoom);
+    if (!validPosition(positionOf(target))) message(`${selectedRoom}호 도면 위치가 없어 강조 표시 없이 인쇄합니다. '위치 설정'으로 지정하면 도면에 강조됩니다.`);
+    UnitBriefingPrint.print({
+      buildingName, address, floorLabel: floorKey + '층', selectedRoom,
+      units: sameFloorUnits(), imageUrl: image.currentSrc || image.src, masks,
+      positionOf: unit => { const p = positionOf(unit); return validPosition(p) ? p : null; },
+      onError: text => message(text)
+    });
   });
 
   function renderStatusTable() {
