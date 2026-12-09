@@ -406,7 +406,7 @@
     box.appendChild(actions);
   }
 
-  function render() { renderPins(); renderRooms(); renderDetail(); }
+  function render() { renderPins(); renderRooms(); renderDetail(); renderStatusTable(); }
   function selectRoom(room) {
     if (room === selectedRoom && detailEditing) return;
     if (room !== selectedRoom && detailEditing && !confirm('저장하지 않은 호실 현황 수정을 취소할까요?')) return;
@@ -641,5 +641,54 @@
     event.preventDefault();
     event.returnValue = '';
   });
+
+  function renderStatusTable() {
+    const body = $('statusTableBody');
+    if (!body) return;
+    body.replaceChildren();
+    const rows = sameFloorUnits().slice().sort((a,b) => roomId(a).localeCompare(roomId(b), 'ko', {numeric:true}));
+    $('statusTableTitle').textContent = buildingName ? buildingName + ' · ' + floorKey + '층 호실 현황표' : '호실 현황표';
+    $('statusTableMeta').textContent = '총 ' + rows.length + '개 호실 · 출력 기준: ' + new Date().toLocaleDateString('ko-KR');
+    rows.forEach(unit => {
+      const row = document.createElement('tr');
+      const rental = CommercialPriceCore.rental(unit,true);
+      const values = [roomId(unit) + (roomId(unit).endsWith('호') ? '' : '호'), unit.현업종 || '미입력', unit.공실여부 || '미확인', unit.분양상태 || '미확인', displayArea(unit.전용_평), displayArea(unit.분양_평), displayPrice(rental.deposit, null), displayPrice(rental.rent, null), unit.소유주 || '—', unit.연락처 || '—'];
+      values.forEach((value,index) => {
+        const cell = document.createElement(index===0 ? 'th' : 'td');
+        if (index===0) cell.scope = 'row';
+        if (index>=8) cell.className = 'status-private';
+        const area = index===4 || index===5 ? String(value).match(/^(.*?) \((.*?)\)$/) : null;
+        if (area) {
+          const meters = document.createElement('span'); meters.className='area-value'; meters.textContent=area[1];
+          const py = document.createElement('span'); py.className='area-sub'; py.textContent='('+area[2]+')';
+          cell.append(meters,py);
+        } else cell.textContent = value;
+        row.appendChild(cell);
+      });
+      body.appendChild(row);
+    });
+    if (!rows.length) {
+      const row = document.createElement('tr'); const cell = document.createElement('td');
+      cell.colSpan = $('printIncludeContacts').checked ? 10 : 8;
+      cell.textContent='이 층에 등록된 호실이 없습니다.'; row.appendChild(cell); body.appendChild(row);
+    }
+    document.querySelector('.status-page').classList.toggle('print-contacts', $('printIncludeContacts').checked);
+    document.querySelector('.status-page').classList.toggle('print-no-plan', !$('printIncludePlan').checked);
+    $('printStatus').disabled = !building || !floor;
+  }
+  if ($('printStatus')) {
+  $('printIncludePlan').addEventListener('change', renderStatusTable);
+  $('printIncludeContacts').addEventListener('change', renderStatusTable);
+  $('printStatus').addEventListener('click', () => {
+    if (detailEditing || changes.size) { message('수정 중인 호실 정보나 위치를 저장하거나 취소한 뒤 인쇄해 주세요.'); return; }
+    if (!building || !floor) { message('현황을 불러온 뒤 인쇄해 주세요.'); return; }
+    const image = $('planImage');
+    if ($('printIncludePlan').checked && (!image.complete || !image.naturalWidth)) { message('도면을 불러오지 못했습니다. 도면 포함을 해제하면 현황표만 인쇄할 수 있습니다.'); return; }
+    renderStatusTable();
+    window.print();
+  });
+  window.addEventListener('beforeprint', renderStatusTable);
+  }
+
   init();
 })();
