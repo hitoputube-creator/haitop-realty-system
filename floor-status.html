@@ -70,6 +70,51 @@
     @media(max-width:900px) { .status-page { padding:12px; } .status-shell { grid-template-columns:1fr; }
       .status-scroll { max-height:60vh; min-height:0; touch-action:pan-x pan-y; }
     }
+
+    .status-page { --rp-accent:#25675f; --rp-soft:#f2f7f6; --rp-ink:#234c49; --rp-sub:#506b67; --rp-mute:#71837f; --rp-line:#d6e2df; }
+    [data-office-theme="ktop"] .status-page { --rp-accent:#1767d2; --rp-soft:#f1f6fd; --rp-ink:#17385b; --rp-sub:#526a83; --rp-line:#d5e0ed; }
+    .status-print-options { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; color:var(--rp-sub); font-size:.85rem; }
+    .status-print-options label { display:flex; align-items:center; gap:5px; cursor:pointer; }
+    .status-print-options input { accent-color:var(--rp-accent); }
+    .status-table-card.quick-card { margin-top:16px; padding:16px; border:1px solid var(--rp-line); border-radius:12px; background:#fff; box-shadow:0 2px 8px rgb(0 0 0 / 3%); }
+    .status-table-heading { display:flex; gap:12px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
+    .status-table-heading h2 { margin:0; padding-left:9px; border-left:3px solid var(--rp-accent); color:var(--rp-ink); font-size:1rem; }
+    .status-table-heading p { margin:0; color:var(--rp-sub); font-size:.78rem; }
+    .status-table-scroll { overflow-x:auto; }
+    .status-table { width:100%; border-collapse:collapse; font-size:.82rem; color:var(--rp-ink); }
+    .status-table th, .status-table td { padding:9px 7px; border:1px solid var(--rp-line); text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+    .status-table th { background:var(--rp-soft); font-weight:700; white-space:nowrap; }
+    .status-table .area-value { display:block; white-space:nowrap; }
+    .status-table .area-sub { display:block; font-size:.9em; color:var(--rp-sub); white-space:nowrap; }
+    .status-table-note { margin:9px 0 0; font-size:.75rem; color:var(--rp-sub); }
+    .status-page:not(.print-contacts) .status-private { display:none; }
+    @page { size:A4 landscape; margin:10mm; }
+    @media print {
+      html, body { margin:0!important; padding:0!important; background:#fff!important; }
+      body > :not(main.status-page) { display:none!important; }
+      .status-page { max-width:none; margin:0; padding:0; color:#000; }
+      .status-header { margin-bottom:4mm; }
+      .status-header h1 { font-size:16pt; color:#000; }
+      .status-header p { color:#333; font-size:9pt; }
+      .status-header-links, .status-toolbar, .status-meta, .status-side, .status-caption, .status-print-options { display:none!important; }
+      .status-shell { display:block; }
+      .status-plan { border:0; border-radius:0; break-inside:avoid; }
+      .status-scroll { overflow:visible!important; max-height:none!important; min-height:0!important; }
+      #planStage { width:fit-content!important; max-width:100%; min-width:0!important; margin:0 auto; }
+      #planImage { width:auto; height:auto; max-width:100%; max-height:105mm; }
+      .unit-pin { box-shadow:none; outline:0!important; }
+      .status-page.print-no-plan .status-shell { display:none!important; }
+      .status-table-card.quick-card { margin-top:4mm; padding:0; border:0; border-radius:0; box-shadow:none; }
+      .status-table-heading { margin-bottom:2mm; }
+      .status-table-heading h2 { font-size:11pt; color:#000; }
+      .status-table-heading p, .status-table-note { color:#333; font-size:8pt; }
+      .status-table-scroll { overflow:visible; }
+      .status-table { font-size:9pt; color:#000; }
+      .status-table th, .status-table td { border-color:#999; padding:2mm 1.5mm; }
+      .status-table thead { display:table-header-group; }
+      .status-table tr { break-inside:avoid; }
+      .status-table .area-sub { color:#333; }
+    }
   </style>
 <link rel="stylesheet" href="assets/css/white-navy-workspace.css?v=20261108-btn-match1">
 <script>(function(){var office=typeof OfficeConfig!=='undefined'?OfficeConfig.id:(new URLSearchParams(location.search).get('office')||sessionStorage.getItem('realty_selected_office')||'hitop');document.documentElement.dataset.officeTheme=office;if(office!=='ktop'){var link=document.querySelector('link[href*="white-navy-workspace.css"]');if(link)link.disabled=false;}})();</script>
@@ -78,7 +123,7 @@
   <main class="status-page">
     <header class="status-header">
       <div><h1 id="statusTitle">층별 현황보기</h1><p id="statusAddress"></p></div>
-      <div class="status-header-links"><a class="status-button" id="otherBuildings" href="floor-status-overview.html">다른 건물 같은 층 현황</a><a class="status-button" id="backLink" href="building-detail.html">← 건물 상세로</a></div>
+      <div class="status-header-links"><button type="button" class="status-button primary" id="printStatus" disabled>인쇄</button><a class="status-button" id="otherBuildings" href="floor-status-overview.html">다른 건물 같은 층 현황</a><a class="status-button" id="backLink" href="building-detail.html">← 건물 상세로</a></div>
     </header>
     <div class="status-toolbar">
       <label for="buildingChoice">건물</label><select id="buildingChoice" aria-label="건물 선택"></select>
@@ -107,6 +152,22 @@
         <div class="status-detail" id="roomDetail">호실을 선택해 주세요.</div>
       </aside>
     </div>
+
+    <div class="status-print-options">
+      <label><input type="checkbox" id="printIncludePlan" checked> 도면 포함</label>
+      <label><input type="checkbox" id="printIncludeContacts"> 소유주·연락처 포함</label>
+      <span>선택한 층의 현황표를 A4 가로로 인쇄합니다.</span>
+    </div>
+    <section class="status-table-card quick-card" aria-labelledby="statusTableTitle">
+      <div class="status-table-heading"><h2 id="statusTableTitle">호실 현황표</h2><p id="statusTableMeta"></p></div>
+      <div class="status-table-scroll">
+        <table class="status-table" aria-label="선택한 층 호실 현황표">
+          <thead><tr><th scope="col">호실</th><th scope="col">업종</th><th scope="col">상태</th><th scope="col">분양상태</th><th scope="col">전용면적</th><th scope="col">분양면적</th><th scope="col">보증금</th><th scope="col">월세</th><th scope="col" class="status-private">소유주</th><th scope="col" class="status-private">연락처</th></tr></thead>
+          <tbody id="statusTableBody"><tr><td colspan="10">불러오는 중...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="status-table-note">금액: 만원 · 면적: ㎡ (평) · 미입력 정보는 ‘미확인’ 또는 ‘—’로 표시합니다.</p>
+    </section>
   </main>
   <script src="assets/js/commercial-price-core.js?v=20261116-rental1"></script>
   <script src="assets/js/storage.js?v=20261116-rental1"></script>
@@ -115,6 +176,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="assets/js/auth.js?v=20261128-sso"></script>
   <script src="assets/js/building-register-view.js?v=20261108-teal-gradient2"></script>
-  <script src="assets/js/floor-status.js?v=20261116-rental1"></script>
+  <script src="assets/js/floor-status.js?v=20261209-print1"></script>
 </body>
 </html>
