@@ -79,7 +79,7 @@ document.addEventListener('click', function (event) {
   if (/(login|reset-password|print-listing|property-print)\.html$/i.test(location.pathname)) return;
   var s = document.createElement('script');
   s.id = 'hitop-assistant-loader';
-  s.src = 'https://hitoputube-creator.github.io/hitop-ai-workcenter/hitop-assistant-widget.js?v=20261210-ai5';
+  s.src = 'https://hitoputube-creator.github.io/hitop-ai-workcenter/hitop-assistant-widget.js?v=20261210-ai6';
   s.defer = true;
   (document.head || document.documentElement).appendChild(s);
 })();
