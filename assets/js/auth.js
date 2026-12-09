@@ -71,3 +71,15 @@ document.addEventListener('click', function (event) {
   if (w) { try { w.opener = null; } catch (_) {} }
   hitopSsoUrl(link.href).then(function (u) { if (w) w.location.href = u; else location.href = u; });
 });
+
+// ===== 하이탑 대표님 전용 AI 비서 공통 위젯 자동 로드 (케이탑 제외) =====
+(function () {
+  if (typeof OfficeConfig === 'undefined' || OfficeConfig.id !== 'hitop') return;
+  if (typeof document === 'undefined' || document.getElementById('hitop-assistant-loader')) return;
+  if (/(login|reset-password|print-listing|property-print)\.html$/i.test(location.pathname)) return;
+  var s = document.createElement('script');
+  s.id = 'hitop-assistant-loader';
+  s.src = 'https://hitoputube-creator.github.io/hitop-ai-workcenter/hitop-assistant-widget.js?v=20261209-ai1';
+  s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
