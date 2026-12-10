@@ -1148,6 +1148,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/js/auth.js?v=20261128-sso"></script>
+<script src="assets/js/floor-image.js?v=20261210-fi1"></script>
 <script src="assets/js/unit-row-highlights.js?v=20261116-highlight4"></script>
 <script src="assets/js/resource-rooms.js?v=20260930-category-drag"></script>
 <script src="assets/js/naver-links.js?v=20261006-apartment-base-1"></script>
@@ -1233,7 +1234,11 @@ async function getCloudinarySignature(folder) {
   return data;
 }
 
-async function cloudinaryUpload(file, folder = 'haitop') {
+async function cloudinaryUpload(file, folder = 'haitop', meta = null) {
+  // 새 상가 도면 이미지는 Supabase·Cloudinary가 아니라 Drive 도면 전용 통로(하이탑_상가도면/원본도면)에 저장한다. 긴 변 2500px로 줄여서 올린다.
+  if (folder === 'haitop/floors' && meta && meta.drive && FloorImage.isRaster(file)) {
+    return FloorImage.uploadImage(file, { resourceId: buildingId, floorKey: meta.floorKey });
+  }
   const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
   if (OfficeConfig.id !== 'ktop' && pdf) {
     if (file.size > 30*1024*1024) throw new Error('PDF는 30MB 이하로 올려주세요.');
@@ -1360,7 +1365,11 @@ function openLightbox(url, caption, material = null) {
   document.getElementById('lightbox').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
-function openPlanPreview(url, caption, kind, id) {
+async function openPlanPreview(url, caption, kind, id) {
+  if (FloorImage.isDrive(url)) {
+    try { url = await FloorImage.resolve({id, cloudinary_url: url}); }
+    catch (error) { showToast('❌ 도면을 불러오지 못했습니다 · ' + error.message + ' (다시 눌러 주세요)'); return; }
+  }
   openLightbox(url, caption, kind && id ? {kind, id, url} : null);
 }
 function closeLightbox() {
@@ -1402,7 +1411,8 @@ async function lbSaveRotation() {
       canvas.toBlob(value => value ? resolve(value) : reject(new Error('회전 이미지 생성에 실패했습니다.')), 'image/png');
     });
     const file = new File([blob], `plan-${material.id}-rotated.png`, {type:'image/png'});
-    const url = await cloudinaryUpload(file, material.kind === 'floor' ? 'haitop/floors' : 'haitop/files');
+    const rotatedCard = material.kind === 'floor' ? document.querySelector(`.floor-card[data-floor-id="${material.id}"] .floor-badge`) : null;
+    const url = await cloudinaryUpload(file, material.kind === 'floor' ? 'haitop/floors' : 'haitop/files', material.kind === 'floor' ? { drive: !apartmentBuildingMode, floorKey: (rotatedCard && rotatedCard.textContent.trim()) || '도면' } : null);
     if (material.kind === 'floor') {
       await updateBuildingFloor(material.id, {cloudinary_url:url});
     } else {
@@ -1414,8 +1424,10 @@ async function lbSaveRotation() {
       const rows = await response.json();
       if (rows.length !== 1) throw new Error('저장할 자료를 찾지 못했습니다.');
     }
-    lbMaterial = {...material, url};
-    lbImg().src = url;
+    let shownUrl = url;
+    if (FloorImage.isDrive(url)) shownUrl = await FloorImage.resolve({id: material.id, cloudinary_url: url});
+    lbMaterial = {...material, url: shownUrl};
+    lbImg().src = shownUrl;
     lbRotation = 0; lbX = 0; lbY = 0; lbScale = 1;
     lbApplyTransform();
     if (material.kind === 'floor') await loadFloors(); else await loadFiles();
@@ -1643,6 +1655,29 @@ async function savePlanAreas(id, button) {
   finally { button.disabled = false; }
 }
 
+// Drive 도면 미리보기: 도면 전용 통로로 받아 오고, 실패하면 빈 칸 대신 다시 시도 안내를 보여 준다.
+function loadDriveThumb(img, floor) {
+  if (!floor) return;
+  const stale = img.parentElement && img.parentElement.querySelector('.floor-load-error');
+  if (stale) stale.remove();
+  FloorImage.resolve(floor).then(url => { img.src = url; img.hidden = false; }).catch(error => {
+    img.hidden = true;
+    const note = document.createElement('div');
+    note.className = 'floor-load-error';
+    note.setAttribute('role', 'alert');
+    note.style.cssText = 'padding:16px 12px;font-size:13px;font-weight:600;color:#9a3412;background:#fff4f1;border-radius:8px';
+    note.textContent = '도면을 불러오지 못했습니다 · ' + (error && error.message ? error.message : '');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'floor-edit-btn';
+    retry.textContent = '다시 시도';
+    retry.style.marginLeft = '8px';
+    retry.addEventListener('click', () => loadDriveThumb(img, floor));
+    note.appendChild(retry);
+    img.after(note);
+  });
+}
+
 function renderFloors(floors) {
   const el = document.getElementById('floorGrid');
   if (!floors.length) {
@@ -1654,10 +1689,11 @@ function renderFloors(floors) {
     const url  = f.cloudinary_url;
     const name = esc(f.file_name);
     const badge = esc(f.floor_number);
-    const image = isImage(url, f.file_name);
+    const driveImage = FloorImage.isDrive(url);
+    const image = driveImage || isImage(url, f.file_name);
 
     const previewHtml = image
-      ? `<img class="floor-thumb" src="${esc(url)}" alt="${badge}"
+      ? `<img class="floor-thumb" ${driveImage ? `data-drive-floor="${esc(f.id)}"` : `src="${esc(url)}"`} alt="${badge}"
            loading="lazy" draggable="false"
            onclick="openPlanPreview('${esc(url)}','${badge} — ${name}','floor','${esc(f.id)}')">`
       : `<div class="floor-pdf" onclick="window.open('${esc(url)}','_blank')">
@@ -1680,6 +1716,7 @@ function renderFloors(floors) {
     </div>`;
   }).join('');
 
+  el.querySelectorAll('img[data-drive-floor]').forEach(img => loadDriveThumb(img, floors.find(item => item.id === img.dataset.driveFloor)));
   el.querySelectorAll('.floor-edit-btn').forEach(button => {
     button.addEventListener('click', () => button.nextElementSibling.click());
   });
@@ -1775,7 +1812,8 @@ async function replaceFloorFile(input) {
   button.textContent = '교체 중…';
   prog.classList.add('active');
   try {
-    const url = await cloudinaryUpload(file, 'haitop/floors');
+    const replaceBadge = input.closest('.floor-card') && input.closest('.floor-card').querySelector('.floor-badge');
+    const url = await cloudinaryUpload(file, 'haitop/floors', { drive: !apartmentBuildingMode, floorKey: (replaceBadge && replaceBadge.textContent.trim()) || '도면' });
     await updateBuildingFloor(input.dataset.floorId, {
       file_name: file.name,
       cloudinary_url: url,
@@ -1809,7 +1847,7 @@ async function uploadFloor() {
   const prog = document.getElementById('floorProgress');
   prog.classList.add('active');
   try {
-    const url = await cloudinaryUpload(file, 'haitop/floors');
+    const url = await cloudinaryUpload(file, 'haitop/floors', { drive: !apartmentBuildingMode, floorKey: floorNum });
     await addBuildingFloor({ building_id: buildingId, floor_number: floorNum, file_name: file.name, cloudinary_url: url, ...areaFields });
     document.getElementById('floorNum').value = '';
     document.getElementById('supplyArea').value = '';
@@ -3710,7 +3748,7 @@ async function deleteBFile(id) {
 <script src="assets/js/price-room-import.js?v=20261108-teal-gradient2"></script>
 <script src="assets/js/building-records.js?v=20261107-zoom3"></script>
 <script src="assets/js/building-sales-contact.js?v=20261116-admin-contact4"></script>
-<script src="assets/js/unit-guide-print.js?v=20261116-highlight-left1"></script>
+<script src="assets/js/unit-guide-print.js?v=20261210-fi1"></script>
 <style id="units-shadow-fix">.units-tbl th:last-child,.units-tbl td:last-child{box-shadow:none!important}.units-wrap.has-scroll .units-tbl td:last-child,.units-wrap.has-scroll .units-tbl th:last-child{box-shadow:-6px 0 8px -6px rgba(35,76,73,0.08)!important}</style>
 <script>(function(){var w=document.querySelector('.units-wrap');if(!w)return;var t=w.querySelector('.units-tbl')||w;function u(){w.classList.toggle('has-scroll',w.scrollWidth>w.clientWidth+1)}addEventListener('resize',u);if(window.ResizeObserver){var ro=new ResizeObserver(u);ro.observe(w);ro.observe(t)}u()})();</script>
 <script src="assets/js/unit-promo-check.js?v=20261105-up3"></script>
