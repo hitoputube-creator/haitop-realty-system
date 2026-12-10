@@ -20,9 +20,22 @@ const response=await handler(request());assert.equal(response.status,200);const 
 const storage=fs.readFileSync(path.join(root,'assets/js/storage.js'),'utf8');let signerCalls=0;
 Object.assign(c,{OfficeConfig:{id:'ktop'},SUPABASE_URL:'https://test.supabase.co',hitopAuthClient:{storage:{from:bucket=>{assert.equal(bucket,'building-materials');return {createSignedUrls:async paths=>{signerCalls++;return {data:paths.map(path=>({path,signedUrl:'https://test/view?token='+signerCalls}))};}};}}}});
 vm.runInContext(storage.slice(storage.indexOf('async function resolveBuildingMaterialUrls'),storage.indexOf('async function getBuildingFloors')),c);
-c.rows=[{id:'doc',cloudinary_url:data.url},{id:'old',cloudinary_url:'https://cloudinary.example/old.jpg'}];
-const view1=await vm.runInContext('resolveBuildingMaterialUrls(rows)',c),view2=await vm.runInContext('resolveBuildingMaterialUrls(rows)',c);assert.notEqual(view1[0].cloudinary_url,view2[0].cloudinary_url);assert.equal(c.rows[0].cloudinary_url,data.url);assert.equal(view1[1].cloudinary_url,'https://cloudinary.example/old.jpg');
-c.OfficeConfig.id='hitop';await vm.runInContext('resolveBuildingMaterialUrls(rows)',c);assert.equal(signerCalls,2);
+// Both offices resolve private references; reading must never replace the stored URLs.
+for(const office of ['ktop','hitop']){
+ c.OfficeConfig.id=office;signerCalls=0;
+ c.rows=[{id:'doc',cloudinary_url:data.url},{id:'old',cloudinary_url:'https://cloudinary.example/old.jpg'}];
+ const originalRows=JSON.stringify(c.rows);
+ const view1=await vm.runInContext('resolveBuildingMaterialUrls(rows)',c),view2=await vm.runInContext('resolveBuildingMaterialUrls(rows)',c);
+ assert.equal(signerCalls,2,office+' must issue a temporary URL on each read');
+ assert.notEqual(view1[0].cloudinary_url,data.url);
+ assert.notEqual(view1[0].cloudinary_url,view2[0].cloudinary_url,office+' must refresh temporary URLs');
+ for(const view of [view1,view2]){
+  assert.equal(view[0].material_storage_url,data.url,office+' must retain the private reference');
+  assert.equal(view[1].cloudinary_url,'https://cloudinary.example/old.jpg',office+' must retain Cloudinary URLs');
+ }
+ assert.equal(JSON.stringify(c.rows),originalRows,office+' must not mutate stored rows');
+ console.log(office+': private signed URLs, refresh, stored references, and Cloudinary preservation passed');
+}
 if(process.env.MATERIAL_LIVE==='1'){
  const url='https://enefadyhmhfphtochlku.supabase.co/functions/v1/upload-building-material';
  const preflight=await fetch(url,{method:'OPTIONS',headers:{Origin:'https://hitoputube-creator.github.io','Access-Control-Request-Method':'POST'},signal:AbortSignal.timeout(15000)});
@@ -32,3 +45,4 @@ if(process.env.MATERIAL_LIVE==='1'){
 }
 console.log('Upload authorization, private storage references, type/size checks, and signed-view reopening passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
