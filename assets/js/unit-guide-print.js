@@ -10,6 +10,7 @@ const BRAND = ktop
   ? { name: 'KTOP부동산', foot: 'KTOP부동산' }
   : { name: '하이탑부동산', foot: '하이탑부동산공인중개사사무소     |     T. 031-949-8969' };
 const masksApi = () => { if (!window.FloorPlanMasks) throw new Error('도면 가리기 공통 모듈을 불러오지 못했습니다. 새로고침해 주세요.'); return window.FloorPlanMasks; };
+const highlightApi = () => { if (!window.FloorPlanHighlight) throw new Error('호실 강조 공통 모듈을 불러오지 못했습니다. 새로고침해 주세요.'); return window.FloorPlanHighlight; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- 금액 글자 (단위는 만원) ----------
@@ -79,7 +80,7 @@ function ensureStyle() {
   .ug-plan-cap{font-size:12.5px;font-weight:800;color:#17473f;margin-bottom:5px}
   .ug-plan-cap span{font-weight:500;color:#666;margin-left:8px;font-size:11.5px}
   .ug-plan-box{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border:1px solid #bbb;border-radius:4px;background:#fff}
-  .ug-plan-inner{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:100%}
+  .ug-plan-inner{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ug-plan-inner img{display:block;max-width:100%;max-height:150mm;width:auto;height:auto}
   .ug-pin{position:absolute;width:11mm;height:11mm;margin:-5.5mm 0 0 -5.5mm;border:3.2px solid #d62828;border-radius:50%;box-sizing:border-box}
   .ug-pin::after{content:"";position:absolute;left:50%;top:50%;width:2.2mm;height:2.2mm;margin:-1.1mm 0 0 -1.1mm;border-radius:50%;border:2px solid #d62828;box-sizing:border-box}
@@ -122,11 +123,10 @@ function guideHtml(d) {
   let cap = (d.fk ? floorText(d.fk) + ' ' : '') + '평면도';
   if (d.planUrl) {
     const pos = d.pos;
-    const pin = pos && isFinite(Number(pos.x)) && isFinite(Number(pos.y))
-      ? '<span class="ug-pin" style="left:' + Number(pos.x) + '%;top:' + Number(pos.y) + '%"></span>'
-        + '<span class="ug-pinlabel" style="left:' + Number(pos.x) + '%;top:' + Number(pos.y) + '%;' + (Number(pos.y) > 68 ? 'transform:translate(-50%,-100%);margin-top:-6.8mm' : 'transform:translateX(-50%);margin-top:6.8mm') + '">' + esc(hoLabel) + '</span>' : '';
+    // 견적서와 같은 공통 모듈로 강조 (다각형·사각형·예전 점 모두). 호실 번호 배지는 층별 설정이 켜져 있을 때만 표시
+    const pin = pos ? highlightApi().markup(pos, hoLabel, d.highlight, { fontSize: '3mm' }) : '';
     planHtml = '<div class="ug-plan-inner"><img src="' + esc(d.planUrl) + '" alt="' + esc(cap) + '">' + masksApi().svgMarkup(d.masks) + pin + '</div>';
-    if (pin) cap += '<span>빨간 원이 ' + esc(hoLabel) + ' 위치입니다</span>';
+    if (pin) cap += '<span>빨간 테두리가 ' + esc(hoLabel) + ' 위치입니다</span>';
   }
   const unprepared = !!d.planUrl && !d.customerOf && masksApi().normalize(d.masks).length === 0;
   return '<section class="ug-page" data-ug-unprepared="' + unprepared + '"><div class="ug-top"><span class="ug-brand">' + esc(BRAND.name) + '</span><span class="ug-doc">호실 안내서</span></div>'
@@ -162,12 +162,12 @@ function pickPlan(floors, fk, unit) {
   const customer = rows.find(f => api.customerOf(f) && originals.some(o => String(o.id) === api.customerOf(f)))
     || rows.find(f => api.customerOf(f) && planHasFloor(f.floor_number, fk, unit && unit.호수));
   const plan = customer || originals[0];
-  if (!plan || !plan.cloudinary_url) return { planUrl: '', pos: null, masks: [], customerOf: '' };
+  if (!plan || !plan.cloudinary_url) return { planUrl: '', pos: null, masks: [], customerOf: '', highlight: highlightApi().normalizeStyle(null) };
   const sourceId = api.customerOf(plan);
   const positions = unit && unit.plan_positions;
   const pp = positions && (positions[plan.id] || positions[sourceId]);
   const pos = pp && (pp[fk] || Object.values(pp)[0]);
-  return { planUrl: plan.cloudinary_url, pos: pos || null, masks: plan.print_masks, customerOf: sourceId, planId: plan.id };
+  return { planUrl: plan.cloudinary_url, pos: pos || null, masks: plan.print_masks, customerOf: sourceId, planId: plan.id, highlight: highlightApi().styleOf(plan, rows) };
 }
 
 // 건물 상세 화면의 호실(u) 하나를 d 로 바꾼다

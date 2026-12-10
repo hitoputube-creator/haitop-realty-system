@@ -625,6 +625,7 @@
       building = resources.find(item => item.id === buildingId);
       floor = floors.find(item => item.id === floorId);
       masks = floor && Array.isArray(floor.print_masks) ? floor.print_masks.slice() : [];
+      renderHighlightTool();
       if (!building || !floor) throw new Error('건물 또는 평면도 자료를 찾을 수 없습니다.');
       if (/\.pdf(?:\?|$)/i.test(floor.cloudinary_url || floor.file_name || ''))
         throw new Error('PDF 평면도는 이미지로 등록한 후 현황보기를 사용할 수 있습니다.');
@@ -839,6 +840,40 @@
   }
   $('planStage').addEventListener('pointerup', finishMaskDraft);
   $('planStage').addEventListener('pointercancel', () => { if (maskDraft) { maskDraft.draft.remove(); maskDraft = null; } });
+
+  // ===== 호실 강조 표시 설정 (층별 저장: 견적서 · 손님용 안내서 인쇄와 같은 설정) =====
+  let highlightSaving = false;
+  function renderHighlightTool() {
+    const api = window.FloorPlanHighlight;
+    const tool = $('highlightTool');
+    if (!tool || !api || !floor) return;
+    const style = api.normalizeStyle(floor.highlight_style);
+    const available = Object.prototype.hasOwnProperty.call(floor, 'highlight_style');
+    $('hlLabel').checked = style.label;
+    tool.querySelectorAll('[data-hl]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.hl === style.strength)));
+    [$('hlLabel'), ...tool.querySelectorAll('[data-hl]')].forEach(node => { node.disabled = !available || highlightSaving; });
+    $('hlNote').textContent = available ? '이 층의 설정은 견적서와 손님용 안내서 인쇄에 같이 적용됩니다.' : '이 사무소 DB에는 강조 설정 칸이 아직 없어 저장할 수 없습니다.';
+  }
+  async function saveHighlightStyle(next) {
+    if (highlightSaving || !floor) return;
+    highlightSaving = true; renderHighlightTool();
+    try {
+      const saved = await updateBuildingFloor(floor.id, { highlight_style: next });
+      floor.highlight_style = saved.highlight_style || next;
+      message('호실 강조 설정을 저장했습니다.');
+    } catch (error) { message('강조 설정 저장 실패: ' + error.message); }
+    highlightSaving = false; renderHighlightTool();
+  }
+  if ($('highlightTool')) {
+    $('hlLabel').addEventListener('change', () => {
+      const cur = window.FloorPlanHighlight.normalizeStyle(floor && floor.highlight_style);
+      saveHighlightStyle({ label: $('hlLabel').checked, strength: cur.strength });
+    });
+    $('highlightTool').querySelectorAll('[data-hl]').forEach(button => button.addEventListener('click', () => {
+      const cur = window.FloorPlanHighlight.normalizeStyle(floor && floor.highlight_style);
+      saveHighlightStyle({ label: cur.label, strength: button.dataset.hl });
+    }));
+  }
 
   // ===== 호실 브리핑 인쇄 (고객용) =====
   $('printBriefing').addEventListener('click', () => {

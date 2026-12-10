@@ -1996,7 +1996,10 @@ async function deleteRecommendedFilesByRecId(recommendedId) {
 
 // ===== 건물 층별 평면도 =====
 async function getAllBuildingFloors() {
-  const res = await fetchWithTimeout(SUPABASE_URL + "/rest/v1/building_floors?select=id,building_id,floor_number,cloudinary_url,file_name,print_masks&order=created_at.asc", { headers });
+  const base = SUPABASE_URL + "/rest/v1/building_floors?select=id,building_id,floor_number,cloudinary_url,file_name,print_masks";
+  // highlight_style(호실 강조 설정) 칸이 아직 없는 DB에서도 목록이 열리도록, 실패하면 이 칸 없이 다시 읽는다.
+  let res = await fetchWithTimeout(base + ",highlight_style&order=created_at.asc", { headers });
+  if (!res.ok) res = await fetchWithTimeout(base + "&order=created_at.asc", { headers });
   if (!res.ok) throw new Error("평면도 목록 조회 실패");
   return await res.json();
 }
