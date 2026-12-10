@@ -21,8 +21,9 @@
   function setupOfficeSwitch(logout, authenticated) {
     if (typeof OfficeConfig === 'undefined' || authenticated !== true) return;
     var current = OfficeConfig.id;
-    // 하이탑 화면이면 항상(관리자), 케이탑 화면이면 하이탑 관리자 세션이 있을 때만 보인다.
-    if (current === 'ktop' && !hasOfficeSession('hitop')) return;
+    // 하이탑 화면에서는 '케이탑 보기'를 띄우지 않는다(2026-12-10 소장님 요청 — 케이탑은 업무센터에서 들어감).
+    // 케이탑 화면에서 하이탑 관리자 세션이 있을 때만 '하이탑 보기'로 돌아가는 버튼을 보인다.
+    if (current !== 'ktop' || !hasOfficeSession('hitop')) return;
     if (document.querySelector('[data-office-switch]')) return;
     var other = current === 'ktop' ? 'hitop' : 'ktop';
     var btn = document.createElement('a');
