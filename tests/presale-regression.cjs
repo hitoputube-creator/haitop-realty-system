@@ -2,9 +2,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'assets/js/storage.js'),'utf8');
 (async()=>{
 for(const office of ['hitop','ktop']){
- const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{_value:'',get value(){return this._value;},set value(v){this._value=String(v);},querySelectorAll:()=>[],options:[],querySelector:()=>({replaceChildren(){},appendChild(){}})});return nodes.get(id);};
+ const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{},_value:'',get value(){return this._value;},set value(v){this._value=String(v);},querySelectorAll:()=>[],options:[],querySelector:()=>({replaceChildren(){},appendChild(){}})});return nodes.get(id);};
  const store={getItem:()=>null,setItem(){},removeItem(){}};
- const c=vm.createContext({URL,URLSearchParams,location:{search:'?office='+office,href:'https://example.com/register.html?office='+office},history:{replaceState(){}},sessionStorage:store,localStorage:store,document:{getElementById:get,addEventListener(){},createElement:()=>({}),head:{appendChild(){}}},console,crypto:require('node:crypto').webcrypto});
+ const c=vm.createContext({window:{},URL,URLSearchParams,location:{search:'?office='+office,href:'https://example.com/register.html?office='+office},history:{replaceState(){}},sessionStorage:store,localStorage:store,document:{getElementById:get,addEventListener(){},createElement:()=>({}),head:{appendChild(){}}},console,crypto:require('node:crypto').webcrypto});
  vm.runInContext(source,c);
  const input={'아파트명':'운정아이파크포레스트','동':'101동','호수':'1302호','권리구분':'분양권','입주예정월':'2028-12','분양가':'60000','프리미엄':'-1500','납부금':'12000','잔금':'48000','분양_m2':'112.3','전용_m2':'84.95','매매가':'58500','거래구분':'매매'};
  for(const [k,v] of Object.entries(input))get('apt_'+k).value=v;
@@ -13,7 +13,8 @@ for(const office of ['hitop','ktop']){
  c.payload=vm.runInContext('buildListingPayload(item)',c);
  const saved=vm.runInContext('normalizeListingRow({...payload,id:"test"})',c);c.saved=saved;
  assert.equal(saved.mapCoordinates.lat,37.71);assert.equal(saved.apartmentUnitData.입주예정월,'2028-12');
- get('apartmentListingForm')._renderPresale=()=>{};
+ // 운영 화면(register 폼 초기화)이 붙여 주는 함수들을 흉내 낸다. 이 검사는 저장·불러오기 값만 확인한다.
+ for(const name of ['_renderPresale','_calcPresale','_syncCat2','_fillPaidOptions','_syncSaleType','_toggleSaleType'])get('apartmentListingForm')[name]=()=>{};
  vm.runInContext('fillApartmentListingForm("",saved)',c);
  assert.equal(get('apt_권리구분').value,'분양권');assert.equal(get('apt_프리미엄').value,'-1500');assert.equal(get('apt_잔금').value,'48000');
  await assert.rejects(vm.runInContext('lookupApartmentAutofill(saved)',c),/분양자료/);
