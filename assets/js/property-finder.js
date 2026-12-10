@@ -426,7 +426,7 @@ function guideData(e, floors) {
     deposit: e.dep, rent: e.rent,
     cells: [['층', fl === '확인 필요' ? '' : fl], ['전용면적', e.ex != null ? G.pyText(e.ex) : ''], ['분양면적', e.sup != null ? G.pyText(e.sup) : ''],
       ['현재 업종', e.tenant && e.tenant !== '공실' ? e.tenant : ''], ['임대 현황', e.occ], ['분양 상태', e.unitStatus || (u && u.분양상태) || '']],
-    planUrl: plan.planUrl, pos: plan.pos
+    ...plan
   };
 }
 async function guidePrint(list, btn) {

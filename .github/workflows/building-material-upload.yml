@@ -3,6 +3,11 @@ on:
   push:
     paths:
       - 'assets/js/storage.js'
+      - 'assets/js/floor-plan-masks.js'
+      - 'assets/js/unit-guide-print.js'
+      - 'assets/js/property-finder.js'
+      - 'property-finder.html'
+      - 'tests/unit-guide-print.cjs'
       - 'building-detail.html'
       - 'supabase/functions/upload-building-material/**'
       - 'tests/building-material-upload.cjs'
@@ -16,6 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node tests/unit-guide-print.cjs
       - run: node tests/building-material-upload.cjs
         env:
           MATERIAL_LIVE: '1'

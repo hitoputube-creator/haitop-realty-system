@@ -9,6 +9,7 @@ const ktop = typeof OfficeConfig !== 'undefined' && OfficeConfig.id === 'ktop';
 const BRAND = ktop
   ? { name: 'KTOP부동산', foot: 'KTOP부동산' }
   : { name: '하이탑부동산', foot: '하이탑부동산공인중개사사무소     |     T. 031-949-8969' };
+const masksApi = () => { if (!window.FloorPlanMasks) throw new Error('도면 가리기 공통 모듈을 불러오지 못했습니다. 새로고침해 주세요.'); return window.FloorPlanMasks; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- 금액 글자 (단위는 만원) ----------
@@ -124,10 +125,11 @@ function guideHtml(d) {
     const pin = pos && isFinite(Number(pos.x)) && isFinite(Number(pos.y))
       ? '<span class="ug-pin" style="left:' + Number(pos.x) + '%;top:' + Number(pos.y) + '%"></span>'
         + '<span class="ug-pinlabel" style="left:' + Number(pos.x) + '%;top:' + Number(pos.y) + '%;' + (Number(pos.y) > 68 ? 'transform:translate(-50%,-100%);margin-top:-6.8mm' : 'transform:translateX(-50%);margin-top:6.8mm') + '">' + esc(hoLabel) + '</span>' : '';
-    planHtml = '<div class="ug-plan-inner"><img src="' + esc(d.planUrl) + '" alt="' + esc(cap) + '">' + pin + '</div>';
+    planHtml = '<div class="ug-plan-inner"><img src="' + esc(d.planUrl) + '" alt="' + esc(cap) + '">' + masksApi().svgMarkup(d.masks) + pin + '</div>';
     if (pin) cap += '<span>빨간 원이 ' + esc(hoLabel) + ' 위치입니다</span>';
   }
-  return '<section class="ug-page"><div class="ug-top"><span class="ug-brand">' + esc(BRAND.name) + '</span><span class="ug-doc">호실 안내서</span></div>'
+  const unprepared = !!d.planUrl && !d.customerOf && masksApi().normalize(d.masks).length === 0;
+  return '<section class="ug-page" data-ug-unprepared="' + unprepared + '"><div class="ug-top"><span class="ug-brand">' + esc(BRAND.name) + '</span><span class="ug-doc">호실 안내서</span></div>'
     + '<h1 class="ug-title">' + esc(d.name) + (hoLabel ? '<small>' + esc(hoLabel) + '</small>' : '') + '</h1><div class="ug-addr">' + esc(d.addr || '') + '</div>'
     + statusHtml
     + (rows.length ? '<div class="ug-price">' + rows.join('') + '</div>' : '')
@@ -155,11 +157,17 @@ function planHasFloor(label, fk, ho) {
   return nums.includes(fk);
 }
 function pickPlan(floors, fk, unit) {
-  const plan = (floors || []).find(f => planHasFloor(f.floor_number, fk, unit && unit.호수));
-  if (!plan || !plan.cloudinary_url) return { planUrl: '', pos: null };
-  const pp = unit && unit.plan_positions && unit.plan_positions[plan.id];
+  const api = masksApi(), rows = floors || [];
+  const originals = rows.filter(f => !api.customerOf(f) && planHasFloor(f.floor_number, fk, unit && unit.호수));
+  const customer = rows.find(f => api.customerOf(f) && originals.some(o => String(o.id) === api.customerOf(f)))
+    || rows.find(f => api.customerOf(f) && planHasFloor(f.floor_number, fk, unit && unit.호수));
+  const plan = customer || originals[0];
+  if (!plan || !plan.cloudinary_url) return { planUrl: '', pos: null, masks: [], customerOf: '' };
+  const sourceId = api.customerOf(plan);
+  const positions = unit && unit.plan_positions;
+  const pp = positions && (positions[plan.id] || positions[sourceId]);
   const pos = pp && (pp[fk] || Object.values(pp)[0]);
-  return { planUrl: plan.cloudinary_url, pos: pos || null };
+  return { planUrl: plan.cloudinary_url, pos: pos || null, masks: plan.print_masks, customerOf: sourceId, planId: plan.id };
 }
 
 // 건물 상세 화면의 호실(u) 하나를 d 로 바꾼다
@@ -176,7 +184,7 @@ function guideDataFromUnit(u, name, addr, floors) {
       ['현재 업종', u.현업종 && u.현업종 !== '공실' ? u.현업종 : ''], ['임대 현황', u.공실여부], ['분양 상태', u.분양상태],
       ['관리비', u.관리비 ? korAmt(u.관리비) : ''], ['용도지역', u.용도지역], ['옵션', u.옵션내역]
     ],
-    planUrl: plan.planUrl, pos: plan.pos
+    ...plan
   };
 }
 
@@ -197,7 +205,11 @@ function listHtml(rows, name, addr) {
 }
 
 // ---------- 인쇄창 열기 (그림이 다 불러와진 뒤) ----------
-async function printHtml(html) {
+async function printHtml(html, options = {}) {
+  // The previewOnly path renders the exact same sheet for page.pdf(), without a native print dialog.
+  const check = document.createElement('div');
+  check.innerHTML = html;
+  if (check.querySelector('[data-ug-unprepared="true"]') && !window.confirm('정리 전 도면입니다. 손님 전달 전 확인하세요')) return null;
   ensureStyle();
   document.getElementById('unitGuideSheet')?.remove();
   document.getElementById('unitGuideBoxes')?.remove();
@@ -210,8 +222,15 @@ async function printHtml(html) {
   pb.id = 'unitGuideBoxes';
   pb.textContent = '@page{@bottom-center{content:' + q(BRAND.foot) + ';font:800 14px Pretendard,"Malgun Gothic",sans-serif;letter-spacing:.02em;color:#17473f;background:linear-gradient(90deg,#e6f2f0,#f6fbfa);border:1px solid #9fc4be;border-left:5px solid #25675f;border-radius:4px;margin:3mm 0 5mm;padding:0 10mm;text-align:center;vertical-align:middle;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
   document.head.appendChild(pb);
-  await Promise.all([...sheet.querySelectorAll('img')].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
+  try {
+    await Promise.all([...sheet.querySelectorAll('img')].map(img => new Promise((resolve, reject) => {
+      const ready = () => img.naturalWidth > 0 ? resolve() : reject(new Error('도면 이미지를 불러오지 못했습니다. 인쇄를 중단합니다.'));
+      if (img.complete) ready(); else { img.onload = ready; img.onerror = () => reject(new Error('도면 이미지를 불러오지 못했습니다. 인쇄를 중단합니다.')); }
+    })));
+    if (document.fonts) await document.fonts.ready;
+  } catch (error) { sheet.remove(); pb.remove(); throw error; }
   const cleanup = () => { sheet.remove(); pb.remove(); };
+  if (options.previewOnly) return { sheet, cleanup };
   window.addEventListener('afterprint', cleanup, { once: true });
   window.print();
 }
@@ -377,7 +396,7 @@ async function run(hos, mode, btn) {
       if (btn && picked.length === 1) {
         const u = picked[0], d = datas[0];
         if (d.planUrl && !d.pos) {
-          const plan = (floors || []).find(f => planHasFloor(f.floor_number, d.fk, u.호수));
+          const plan = (floors || []).find(f => String(f.id) === String(d.planId));
           const r = await pickPosition({ planUrl: d.planUrl, ho: String(u.호수).replace(/호$/, '') + '호', title: floorText(d.fk) + ' 평면도', canSave: !!plan && typeof getBuildingRecord === 'function' && typeof saveBuildingUnits === 'function' });
           if (!r) return;
           if (r.pos) {
