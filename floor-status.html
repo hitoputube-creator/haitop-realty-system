@@ -18,7 +18,10 @@
     .status-button { border:1px solid rgba(37,103,95,0.5); border-radius:8px; padding:9px 13px;
       background:#ffffff; color:#234c49; font:inherit; font-size:.85rem; cursor:pointer; text-decoration:none; }
     .status-button:hover, .status-button:focus-visible { border-color:#5f8780; background:#ffffff; }
-    .status-button.primary { background:#25675f;color:#ffffff; font-weight:700; }
+        #highlightTool .hl-check { display:inline-flex; align-items:center; gap:6px; margin:0; font-size:.9rem; white-space:nowrap; }
+    #highlightTool .hl-check input { width:auto; margin:0; }
+    .status-button[aria-pressed="true"] { background:#25675f;color:#ffffff;font-weight:700; }
+.status-button.primary { background:#25675f;color:#ffffff; font-weight:700; }
     .status-button:disabled { opacity:.55; cursor:wait; }
     .status-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
     .status-toolbar select { width:130px; max-width:100%; padding:8px; border-radius:7px; background:#ffffff; color:#234c49; border:1px solid #779a94; }
@@ -141,6 +144,14 @@
       <button type="button" class="status-button" id="undoMask" hidden>마지막 가리기 취소</button>
       <button type="button" class="status-button primary" id="saveMasks" hidden>가리기 저장</button>
     </div>
+    <div class="status-toolbar" id="highlightTool" role="group" aria-label="호실 강조 표시 설정">
+      <span>호실 강조</span>
+      <label class="hl-check"><input type="checkbox" id="hlLabel" /><span>호실 번호 표시</span></label>
+      <button type="button" class="status-button" data-hl="border" aria-pressed="false">테두리만</button>
+      <button type="button" class="status-button" data-hl="light" aria-pressed="false">옅게</button>
+      <button type="button" class="status-button" data-hl="medium" aria-pressed="false">보통</button>
+      <span class="status-help" id="hlNote"></span>
+    </div>
     <div class="status-meta"><div class="status-legend"><span><b>●</b> 임차중</span><span><b class="vacant">●</b> 공실</span><span><b class="sale">●</b> 매매가능</span></div>
       <p class="status-message" id="statusMessage" role="status">불러오는 중...</p></div>
     <div class="status-shell">
@@ -175,14 +186,15 @@
     </section>
   </main>
   <script src="assets/js/commercial-price-core.js?v=20261116-rental1"></script>
-  <script src="assets/js/storage.js?v=20261209-brief1"></script>
+  <script src="assets/js/storage.js?v=20261211-hl1"></script>
 <script src="assets/js/office-brand.js?v=20261201-logo1"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="assets/js/auth.js?v=20261128-sso"></script>
   <script src="assets/js/building-register-view.js?v=20261108-teal-gradient2"></script>
+  <script src="assets/js/floor-plan-highlight.js?v=20261211-hl1"></script>
   <script src="assets/js/unit-briefing-print.js?v=20261209-brief1"></script>
   <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-<script src="assets/js/floor-status.js?v=20261210-fi1"></script>
+<script src="assets/js/floor-status.js?v=20261211-hl1"></script>
 </body>
 </html>
