@@ -2285,7 +2285,21 @@ async function getLatestDiaryActivityForCustomers(customerIds) {
 }
 
 // ===== 건물 호실 현황 (Supabase buildings 테이블) =====
+
+// A newly registered quote stores the resource UUID as local_id. Prefer that exact
+// binding on detail pages, including two distinct buildings with the same name.
+async function quoteLinkedBuildingRecord() {
+  if (!/(?:building-detail|building-overview|floor-status)\.html$/.test(location.pathname)) return null;
+  const resourceId = new URLSearchParams(location.search).get('id');
+  if (!/^[0-9a-f-]{36}$/i.test(resourceId || '')) return null;
+  const response = await fetchWithTimeout(SUPABASE_URL + '/rest/v1/buildings?local_id=eq.' + encodeURIComponent(resourceId) + '&select=*', { headers });
+  if (!response.ok) throw new Error('연결된 건물 조회 실패');
+  const rows = await response.json();
+  return Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
+}
 async function getBuildingRecord(localId) {
+  const linked = await quoteLinkedBuildingRecord();
+  if (linked) return linked;
   // 1순위: local_id 정확 매칭
   const r1 = await fetchWithTimeout(
     SUPABASE_URL + "/rest/v1/buildings?local_id=eq." + encodeURIComponent(localId) + "&select=*",
@@ -2316,6 +2330,8 @@ async function getBuildingRecord(localId) {
 }
 
 async function saveBuildingUnits(localId, name, units) {
+  const linked = await quoteLinkedBuildingRecord();
+  if (linked) localId = linked.local_id;
   const body = JSON.stringify({
     local_id: localId,
     name: name || '',
