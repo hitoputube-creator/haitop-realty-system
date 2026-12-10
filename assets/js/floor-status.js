@@ -569,6 +569,51 @@
     finally { btn.disabled = false; }
   }
 
+  // ===== 도면 이미지 불러오기: 저장 위치별(일반 주소 · Supabase 비공개 · Drive)로 알맞게 불러온다 =====
+  function hidePlanError() { const box = $('planError'); if (box) box.hidden = true; }
+  function showPlanError(reason) {
+    let box = $('planError');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'planError';
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;background:#fff4f1;color:#9a3412;font-size:14px;font-weight:600;border-bottom:1px solid #f1c4b8';
+      const text = document.createElement('span');
+      text.id = 'planErrorText';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'status-button';
+      retry.textContent = '다시 시도';
+      retry.addEventListener('click', () => loadPlanImage());
+      box.append(text, retry);
+      const plan = $('planStage').closest('.status-plan') || $('planStage').parentElement;
+      plan.prepend(box);
+    }
+    $('planImage').style.display = 'none';
+    $('planErrorText').textContent = '도면을 불러오지 못했습니다' + (reason ? ' · ' + reason : '');
+    box.hidden = false;
+    message('도면을 불러오지 못했습니다 · 다시 시도를 눌러 주세요.');
+  }
+  let planLoadToken = 0;
+  async function loadPlanImage() {
+    const token = ++planLoadToken;
+    const image = $('planImage');
+    hidePlanError();
+    $('planImage').style.display = '';
+    try {
+      const url = await FloorImage.resolve(floor);
+      if (token !== planLoadToken) return;
+      await new Promise((ok, fail) => {
+        image.onload = ok;
+        image.onerror = () => fail(new Error('이미지를 열지 못했습니다'));
+        image.src = url;
+      });
+      if (token === planLoadToken) hidePlanError();
+    } catch (error) {
+      if (token === planLoadToken) showPlanError(error && error.message);
+    }
+  }
+
   async function init() {
     $('backLink').href = 'building-detail.html?id=' + encodeURIComponent(buildingId || '');
     if (!buildingId || !floorId) { message('건물 또는 평면도 주소가 없습니다.'); return; }
@@ -604,8 +649,7 @@
       if (!keys.length) throw new Error('평면도에 층 번호가 없습니다. 층 이름을 확인해 주세요.');
       const image = $('planImage');
       image.alt = `${buildingName} ${floor.floor_number} 평면도`;
-      image.onerror = () => message('평면도 이미지를 열지 못했습니다. 이미지 링크를 확인해 주세요.');
-      image.src = floor.cloudinary_url;
+      loadPlanImage();
       setZoom(window.matchMedia('(max-width:900px)').matches ? 1 : .75);
       const requestedKey = params.get('floor');
       setFloor(requestedKey && keys.includes(requestedKey) ? requestedKey : keys[0]);

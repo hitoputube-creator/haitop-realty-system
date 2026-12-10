@@ -639,7 +639,7 @@
     plan.hidden = !u.도면링크;
     if (u.도면링크) plan.href = u.도면링크;
     const floorLink = $('unitFloorLink');
-    const fl = r.b.floors.find(x => /\.(png|jpe?g|webp|gif)(\?|$)/i.test(x.cloudinary_url || x.file_name || '') && String(x.floor_number || '').includes(r.floor));
+    const fl = r.b.floors.find(x => (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(x.cloudinary_url || x.file_name || '') || /^https:\/\/drive\.google\.com\/file\/d\//i.test(x.cloudinary_url || '')) && String(x.floor_number || '').includes(r.floor));
     floorLink.hidden = !fl;
     if (fl) floorLink.href = 'floor-status.html?' + new URLSearchParams({ id:r.b.id, floorId:fl.id, floor:r.floor });
     $('unitDialog').showModal();

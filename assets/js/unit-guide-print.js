@@ -372,7 +372,7 @@ async function run(hos, mode, btn) {
       });
       await printHtml(listHtml(list, name, addr));
     } else {
-      let floors = []; try { floors = await getBuildingFloors(buildingId); } catch (_) { /* 평면도 없이 인쇄 */ }
+      let floors = []; try { floors = await getBuildingFloors(buildingId); if (window.FloorImage) floors = await FloorImage.resolveFloors(floors); } catch (_) { /* 평면도 없이 인쇄 */ }
       const datas = picked.map(u => guideDataFromUnit(u, name, addr, floors));
       if (btn && picked.length === 1) {
         const u = picked[0], d = datas[0];

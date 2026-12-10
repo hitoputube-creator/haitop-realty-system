@@ -25,6 +25,27 @@
   function isImage(floor) {
     return Boolean(floor.cloudinary_url) && !/\.pdf(?:\?|$)/i.test(floor.cloudinary_url || floor.file_name || '');
   }
+  // 도면 미리보기: 일반 주소는 바로, Supabase 비공개·Drive 도면은 알맞은 방법으로 불러온다. 실패하면 다시 시도 버튼을 보여 준다.
+  function loadThumb(image, floor) {
+    const wrap = image.parentElement;
+    const direct = !FloorImage.isDrive(floor.cloudinary_url) && !FloorImage.isPrivate(floor.cloudinary_url);
+    if (direct) { image.src = floor.cloudinary_url; return; }
+    image.style.minHeight = '120px';
+    FloorImage.resolve(floor).then(url => { image.src = url; }).catch(error => {
+      image.removeAttribute('src');
+      const note = document.createElement('div');
+      note.setAttribute('role', 'alert');
+      note.style.cssText = 'padding:18px 12px;font-size:13px;font-weight:600;color:#9a3412;background:#fff4f1';
+      note.textContent = '도면을 불러오지 못했습니다 · ' + (error && error.message ? error.message : '');
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '다시 시도';
+      retry.style.cssText = 'margin-left:8px';
+      retry.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); note.remove(); loadThumb(image, floor); });
+      note.appendChild(retry);
+      image.after(note);
+    });
+  }
   async function init() {
     try {
       const { data, error } = await hitopAuthClient.auth.getSession();
@@ -87,9 +108,9 @@
           link.href = 'floor-status.html?' + query.toString();
           link.setAttribute('aria-label', `${building.name} ${floorKey}층 현황보기`);
           const image = document.createElement('img');
-          image.src = floor.cloudinary_url;
           image.alt = `${building.name} ${floorKey}층 평면도 미리보기`;
           image.loading = 'lazy';
+          loadThumb(image, floor);
           const body = document.createElement('div');
           body.className = 'body';
           const name = document.createElement('h2');
