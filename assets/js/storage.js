@@ -2480,14 +2480,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }).observe(document.body, { childList: true, subtree: true });
 });
-// 별도 업무앱은 아직 케이탑 연결이 없으므로 하이탑 고객화면을 열지 않는다.
+// 별도 업무앱은 아직 케이탑 연결이 없으므로 하이탑 고객화면을 열지 않는다. (견적서는 2026-12-12 소장님 요청으로 케이탑도 사용)
 document.addEventListener('click', event => {
   if (OfficeConfig.id !== 'ktop') return;
   const link = event.target.closest('a[href]');
   if (!link) return;
   const target = new URL(link.href);
   if (target.hostname === 'haitop-realestate-diary.vercel.app' ||
-      (target.hostname === 'hitoputube-creator.github.io' && /^\/(hitop-ai-workcenter|hitop-property-platform|Commercial-Property-Quote)\//.test(target.pathname))) {
+      (target.hostname === 'hitoputube-creator.github.io' && /^\/(hitop-ai-workcenter|hitop-property-platform)\//.test(target.pathname))) {
     event.preventDefault();
     event.stopImmediatePropagation();
     alert('이 업무앱의 케이탑 연결은 아직 준비 중입니다.');
