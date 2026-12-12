@@ -720,6 +720,7 @@ html body.resources-page #unitModal #unitRegistryApplied{padding:0 20px 10px;fon
 html body.resources-page #unitModal .ut input.uf-ro:not([type=checkbox]):not([type=radio]),html body.resources-page #unitModal .ut input[readonly]:not([type=checkbox]):not([type=radio]){background:#f1f5f9!important;color:var(--bd-sub)!important}
 html body.resources-page #unitModal #unitAdditionalNotes .um-section-title,html body.resources-page #unitModal .um-section.current .um-section-title,html body.resources-page #unitModal .um-section.sale .um-section-title{background:#f1f5f9!important;color:var(--bd-ink)!important}
 
+html body .unit-price-faded{color:#a0a8b4!important;font-weight:400!important;white-space:nowrap}
 /* 분양상태(분양중/분양완료) 선택 표시: 표 레이아웃으로 바뀐 뒤 선택 색이 빠져 있던 것을 복구 */
 html body.resources-page #unitModal #unitPresaleSwitch button[data-unit-phase]{background:#fff!important;border:1px solid #cbd5e1!important;color:#475569!important;font-weight:700!important;height:28px!important;padding:0 12px!important;font-size:12px!important;cursor:pointer}
 html body.resources-page #unitModal #unitPresaleSwitch button[data-unit-phase]:hover{border-color:var(--bd-accent)!important;color:var(--bd-accent)!important}
@@ -2731,6 +2732,14 @@ async function deleteBFile(id) {
     const p=CommercialPriceCore.price(u,true);
     return p.amount!==null ? toPlainWon(p.amount) : '-';
   }
+  // 호실 표 가격 칸: 분양완료인데 현재 매매가가 없으면 '-' 대신 원 분양가를 흐린 글씨로 보여 준다.
+  function commercialPriceCell(u) {
+    const p = CommercialPriceCore.price(u, true);
+    if (p.amount === null && p.status === '분양완료' && p.original !== null) {
+      return '<span class="unit-price-faded" title="분양완료 · 원 분양가(참고용)">' + toPlainWon(p.original) + '</span>';
+    }
+    return commercialPriceText(u) + originalPriceLine(u);
+  }
   function originalPriceLine(u) {
     if (!window.__unitShowOrig || CommercialPriceCore.status(u, true) !== '분양완료') return '';
     const original = Number(u.분양금액);
@@ -3102,7 +3111,7 @@ async function deleteBFile(id) {
         <td>${u.소유주 || "-"}</td>
         <td>${u.연락처 || "-"}</td>
         <td><span class="unit-phase-label ${CommercialPriceCore.status(u,true)==='분양중' ? 'ongoing' : 'completed'}">${esc(CommercialPriceCore.status(u,true))}</span></td>
-        <td style="text-align:right">${commercialPriceText(u)}${originalPriceLine(u)}</td>
+        <td style="text-align:right">${commercialPriceCell(u)}</td>
         <td style="text-align:right">${commercialRentPrice(u, 'deposit')}</td>
         <td style="text-align:right">${commercialRentPrice(u, 'rent')}</td>
         <td><span class="sbadge ${bc}">${status}</span></td>
