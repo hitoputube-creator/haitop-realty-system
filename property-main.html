@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.dataset.office=new URLSearchParams(location.search).get("office")==="ktop"?"ktop":"hitop";</script>
   <title>하이탑부동산 매물관리</title>
   <link rel="stylesheet" href="assets/css/tokens.css?v=20261108-ktop-match1">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
@@ -50,6 +51,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
 
 
 <link rel="stylesheet" href="assets/css/finder-bar.css?v=20261108-ktop-match1">
+<link rel="stylesheet" href="assets/css/common-header.css?v=20261212-trial2">
 <link rel="manifest" href="app-property.webmanifest?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/app-icons/property-apple-180.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app-icons/property-192.png?v=2">
@@ -58,11 +60,11 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
 <script src="hitop-install.js?v=20261208d" data-app="property" data-name="매물관리" data-manifest="app-property.webmanifest?v=2" data-icon="assets/app-icons/property-192.png?v=2" data-apple-icon="assets/app-icons/property-apple-180.png?v=2" data-color="#185FA5" data-sw="hitop-app-sw.js" data-skip-ktop="1" defer></script>
 </head>
 <body class="property-main-page">
-  <div class="page">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">H</span><div><div class="brand-name ico-home">하이탑부동산 매물관리</div><div class="brand-sub">매물·자료 관리</div></div><span class="install-slot" data-hitop-install-slot></span></div>
-      <nav class="top-actions" aria-label="주요 페이지"><a class="customer-link" href="customers.html" title="전체 고객관리" aria-label="전체 고객관리">고객관리</a><a id="hitopWorkDiaryDirectLink" href="https://haitop-realestate-diary.vercel.app/" hidden title="하이탑 업무일지" aria-label="하이탑 업무일지">업무일지</a><a id="officeWorkDiaryLink" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/index.html">업무센터</a><a href="contracts.html" title="계약관리" aria-label="계약관리">계약관리</a><a href="lh-land-sales.html" title="LH 용지 분양 기록 (파주운정)" aria-label="LH 분양기록">LH 분양기록</a><a href="ad-manager.html" title="광고관리 (부동산포스·홈페이지·SNS 광고)" aria-label="광고관리">광고관리</a><a href="index.html" title="기존 통합관리" aria-label="기존 통합관리">통합관리</a><button class="auth-logout" data-auth-logout type="button" hidden>로그아웃</button></nav>
+    <header class="topbar" id="commonHeader">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">H</span><div><div class="brand-name ico-home">하이탑부동산 매물관리</div><div class="brand-sub">매물·자료 관리</div></div></div>
+      <nav class="top-actions" aria-label="주요 페이지"><a class="customer-link" href="customers.html" title="전체 고객관리" aria-label="전체 고객관리">고객관리</a><span class="install-slot" data-hitop-install-slot></span><a id="hitopWorkDiaryDirectLink" href="https://haitop-realestate-diary.vercel.app/" hidden title="하이탑 업무일지" aria-label="하이탑 업무일지">업무일지</a><a id="officeWorkDiaryLink" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/index.html">업무센터</a><a href="contracts.html" title="계약관리" aria-label="계약관리">계약관리</a><a href="lh-land-sales.html" title="LH 용지 분양 기록 (파주운정)" aria-label="LH 분양기록">LH 분양기록</a><a href="ad-manager.html" title="광고관리 (부동산포스·홈페이지·SNS 광고)" aria-label="광고관리">광고관리</a><a href="index.html" title="기존 통합관리" aria-label="기존 통합관리">통합관리</a><button class="auth-logout" data-auth-logout type="button" hidden>로그아웃</button></nav>
     </header>
+  <div class="page">
     <script id="initialOfficeBrand">
       // 첫 화면 상호는 공통 스크립트의 후속 처리와 관계없이 즉시 표시한다.
       (function () {
@@ -123,7 +125,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
         tabs.forEach(tab => { const active = tab.dataset.category === key; tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1; if (active && focus) tab.focus(); });
         get('categoryPanel').setAttribute('aria-labelledby', 'tab-' + key);
         get('categoryTitle').textContent = category.label;
-        get('listingLink').href = 'properties.html?mainCategory=' + encodeURIComponent(key);
+        get('listingLink').href = OfficeConfig.urlFor('properties.html?mainCategory=' + encodeURIComponent(key));
         get('listingMapLink').href = OfficeConfig.urlFor('listings-kakao.html' + (key === 'all' ? '' : '?category=' + encodeURIComponent(key)));
         get('listingTitle').textContent = category.title;
         get('listingDescription').textContent = category.description;
@@ -150,18 +152,13 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
           if (next !== undefined) { event.preventDefault(); selectCategory(tabs[next].dataset.category, true); }
         });
       });
-      get('listingLink').addEventListener('click', event => {
+      get('listingLink').addEventListener('click', () => {
         // Existing list restores this session key; no changes to the list or its records.
         const state = {searchKeyword:'', currentMajor:categories[selected].major, currentSub:'', currentTag:'', currentDealFilter:'', includeCompleted:false, currentSort:'newest', viewMode:'card', scrollY:0};
-        try {
-          OfficeStorage.session.setItem('hitop_properties_filter_state', JSON.stringify(state));
-          // A new tab has a separate session, so use this tab to preserve the selection.
-          event.preventDefault();
-          location.assign(get('listingLink').href);
-        } catch (error) {
-          event.preventDefault();
-          get('navigationStatus').textContent = '종류 선택을 전달할 수 없습니다. 아래 기존 매물관리 링크를 열어 유형별 필터를 선택해 주세요.';
-        }
+        // The URL always carries mainCategory. Session state is only an optional enhancement.
+        // Let the link navigate normally even when sessionStorage is unavailable.
+        try { OfficeStorage.session.setItem('hitop_properties_filter_state', JSON.stringify(state)); }
+        catch (_) { /* URL remains the source of truth for the selected category. */ }
       });
       selectCategory(new URLSearchParams(location.search).get('category') || 'all', false);
       (function () { var l = get('naverAdListLink'); if (!l) return; if (OfficeConfig.id === 'ktop') { l.hidden = true; return; } l.href = OfficeConfig.urlFor('properties.html') + '&naverAd=1'; })();
