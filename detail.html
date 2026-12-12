@@ -2732,6 +2732,7 @@ function placeEditBuildingName() {
     html += `<button class="btn btn-danger" id="deleteBtn">🗑 삭제</button>`;
     if (OfficeConfig.id !== "ktop") html += `<button class="btn btn-primary" id="sendHomeBtn">${item.is_public === true ? "공개 취소" : "🌐 홈페이지 등록"}</button>`;
     if (OfficeConfig.id !== "ktop") html += `<button class="btn btn-ghost" id="viewHomeBtn">홈페이지 보기</button>`;
+    if (OfficeConfig.id !== "ktop" && item.is_public === true) html += `<button class="btn btn-ghost" id="copyIntroLinkBtn" title="손님에게 보낼 매물 소개 페이지 주소를 복사해요">🔗 소개 링크 복사</button>`;
     html += '<div class="detail-print-tools">';
     html += '<select id="detailProgressStatus" class="btn" aria-label="매물 거래상태">'+['진행중','보류','거래완료'].map(status=>'<option value="'+status+'"'+(listingProgressStatus(item)===status?' selected':'')+'>'+status+'</option>').join('')+'</select>';
     html += `<button type="button" class="btn btn-ghost" id="studioBtn" title="이 매물로 컨텐츠 만들기 (컨텐츠 제작실)" style="background:#e8f1ff !important;border-color:#1767d2 !important;color:#1956a3 !important;font-weight:700 !important;white-space:nowrap;" onclick="window.open('https://hitoputube-creator.github.io/hitop-content-studio/?office=${OfficeConfig.id==='ktop'?'ktop':'hitop'}&id=${encodeURIComponent(item.id)}','_blank','noopener')">🎬 컨텐츠 만들기</button>`;
@@ -3107,6 +3108,32 @@ function placeEditBuildingName() {
         openHomepageListings(null, _currentItem.id);
       });
     }
+    const copyIntroLinkBtn = document.getElementById("copyIntroLinkBtn");
+    if (copyIntroLinkBtn) {
+      copyIntroLinkBtn.addEventListener("click", async () => {
+        const link = "https://hitoprealty.com/listing/" + encodeURIComponent(_currentItem.id) + "/";
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(link);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied) {
+          const box = document.createElement("textarea");
+          box.value = link;
+          box.setAttribute("readonly", "");
+          box.style.position = "fixed";
+          box.style.opacity = "0";
+          document.body.appendChild(box);
+          box.select();
+          try { copied = document.execCommand("copy"); } catch (_) { copied = false; }
+          box.remove();
+        }
+        if (copied) showToast("소개 링크를 복사했어요. 방금 공개했다면 30분쯤 뒤부터 열려요.", 3500);
+        else window.prompt("이 주소를 복사해서 보내세요.", link);
+      });
+    }
     const sendHomeBtn = document.getElementById("sendHomeBtn");
     if (sendHomeBtn) {
       sendHomeBtn.addEventListener("click", async () => {
@@ -3126,7 +3153,6 @@ function placeEditBuildingName() {
           document.getElementById("detailArea").innerHTML = renderDetail(_currentItem);
           rebindButtons();
         } catch(e) {
-          closeHomepageTab(homepageTab);
           showToast("Public status update failed: " + e.message);
           sendHomeBtn.disabled = false;
         }
