@@ -260,21 +260,21 @@ if (new URLSearchParams(location.search).get('embed') === 'customer' && window.p
 <link rel="apple-touch-icon" sizes="180x180" href="assets/app-icons/customers-apple-180.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app-icons/customers-192.png?v=2">
 <meta name="apple-mobile-web-app-title" content="고객관리">
-<meta name="theme-color" content="#993C1D">
+<meta name="theme-color" content="#123F3C">
 <script src="hitop-install.js?v=20261208d" data-app="customers" data-name="고객관리" data-manifest="app-customers.webmanifest?v=2" data-icon="assets/app-icons/customers-192.png?v=2" data-apple-icon="assets/app-icons/customers-apple-180.png?v=2" data-color="#993C1D" data-sw="hitop-app-sw.js" data-skip-ktop="1" defer></script>
+<link rel="stylesheet" href="assets/css/hitop-bar.css?v=20261212-hh1">
 </head>
 <body class="customer-management-page property-form-page">
+<header class="hh-bar" id="commonHeader">
+  <div class="hh-brand"><span class="hh-mark" aria-hidden="true"></span><span class="hh-text"><span class="hh-name" data-office-brand>하이탑부동산 고객관리</span><span class="hh-sub">고객 정보 · 상담 기록</span></span></div>
+  <nav class="hh-actions" aria-label="고객관리 이동">
+    <span class="hh-slot" data-hitop-install-slot></span>
+    <a class="hh-btn ico-home" href="property-main.html">매물관리 메인으로</a>
+    <a class="hh-btn" href="properties.html">매물고객 리스트</a>
+    <button class="hh-btn" type="button" onclick="hitopAdminLogout()">로그아웃</button>
+  </nav>
+</header>
 <div class="page">
-  <header class="header">
-    <div class="logo-icon" aria-hidden="true"></div>
-    <div class="logo-text"><div class="logo-main">하이탑부동산 고객관리</div><div class="logo-sub">고객 정보 · 상담 기록</div></div>
-    <nav class="customer-navigation" aria-label="고객관리 이동">
-      <a class="btn return-main ico-home" href="property-main.html">매물관리 메인으로</a>
-      <a class="btn btn-ghost" href="properties.html">매물고객 리스트</a>
-      <button class="btn btn-ghost" type="button" onclick="hitopAdminLogout()">로그아웃</button>
-    </nav>
-  </header>
-  <div class="header-line"></div>
   <main>
     <div class="customer-page-heading"><p>고객 정보와 업무일지 상담 기록을 확인하세요.</p></div>
   <!-- ===== 고객관리 탭 ===== -->
