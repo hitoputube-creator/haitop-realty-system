@@ -1,0 +1,61 @@
+/* Shared 56px edge-to-edge header. Only property-main opts in during this trial. Buttons have no leading color dots. */
+html[data-office="hitop"] { --common-header-bg:#123F3C; --common-header-accent:#C9A84C; }
+html[data-office="ktop"] { --common-header-bg:#152960; --common-header-accent:#a9c5f2; }
+html[data-office] body.property-main-page > header.topbar#commonHeader {
+  position:sticky!important; top:0; z-index:1000; display:flex!important; align-items:center!important;
+  box-sizing:border-box; width:100%; height:56px!important; min-height:56px!important;
+  margin:0!important; padding:0 clamp(12px,2vw,24px)!important; gap:16px;
+  border:0!important; border-radius:0!important; background:var(--common-header-bg)!important;
+  background-image:none!important; color:#fff!important; box-shadow:0 2px 10px rgba(0,0,0,.12)!important;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .brand {
+  display:flex; align-items:center; flex:0 0 auto; width:auto; min-width:0; padding:0 0 0 12px;
+  border-left:3px solid var(--common-header-accent); gap:9px;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .brand-mark {
+  width:32px!important; height:32px!important; min-width:32px!important; flex:0 0 32px!important;
+  border-radius:8px!important; font-size:18px!important;
+}
+/* Restore the original gold HT image without changing the KTOP K mark. */
+html[data-office="hitop"] body.property-main-page > header.topbar#commonHeader .brand-mark {
+  background:url("../images/hitop-logo.png?v=20261201") center/contain no-repeat!important;
+  border:0!important; color:transparent!important; font-size:0!important;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .brand-name {
+  color:#fff!important; font-size:15px; font-weight:700; line-height:1.2; white-space:nowrap;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .brand-sub {
+  color:rgba(255,255,255,.72)!important; font-size:10px; line-height:1.2; margin-top:2px;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions .install-slot { display:inline-flex; align-items:center; flex:0 0 auto!important; width:auto!important; height:32px; margin:0!important; padding:0!important; }
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions .install-slot:empty { display:none; }
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions .hti-pill svg { display:none!important; }
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions {
+  display:flex!important; align-items:center; justify-content:flex-end; flex:1 1 auto; flex-wrap:nowrap!important;
+  min-width:0; width:auto; gap:5px; overflow-x:auto; scrollbar-width:none;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions::-webkit-scrollbar { display:none; }
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions :is(a,button) {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  height:32px!important; min-height:32px!important; padding:0 9px!important; gap:5px;
+  border:1px solid rgba(255,255,255,.28)!important; border-radius:6px!important;
+  background:rgba(255,255,255,.10)!important; background-image:none!important;
+  color:#fff!important; font-size:12px; font-weight:600; line-height:1; box-shadow:none!important;
+  white-space:nowrap;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions :is(a,button):hover {
+  background:rgba(255,255,255,.20)!important; border-color:rgba(255,255,255,.55)!important;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions a.customer-link {
+  background:rgba(255,255,255,.10)!important; background-color:rgba(255,255,255,.10)!important; color:#fff!important;
+}
+html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions [hidden] {display:none!important;}
+@media (max-width:760px) {
+  html[data-office] body.property-main-page > header.topbar#commonHeader {flex-direction:row!important; align-items:center!important; padding:0 12px!important; gap:9px;}
+  html[data-office] body.property-main-page > header.topbar#commonHeader .brand {width:auto; padding:0 0 0 8px; gap:6px;}
+  html[data-office] body.property-main-page > header.topbar#commonHeader .brand-name {font-size:12px;}
+  html[data-office] body.property-main-page > header.topbar#commonHeader .brand-sub {display:none!important;}
+  html[data-office] body.property-main-page > header.topbar#commonHeader .brand-mark {width:28px!important;height:28px!important;min-width:28px!important;flex-basis:28px!important;}
+  html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions {display:flex!important;width:auto;overflow-x:auto;justify-content:flex-start;}
+  html[data-office] body.property-main-page > header.topbar#commonHeader .top-actions :is(a,button) {position:static!important; min-height:32px!important; padding:0 7px!important;}
+}
