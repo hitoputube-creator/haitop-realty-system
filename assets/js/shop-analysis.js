@@ -181,7 +181,7 @@
     overlays.forEach(o => o.setMap(null)); overlays = [];
     data.forEach(b => {
       if (!b.lat) return;
-      const n = pick ? b.byCat[pick] || 0 : b.total, size = Math.round(24 + Math.sqrt(n) * (pick ? 6 : 4));
+      const n = pick ? b.byCat[pick] || 0 : b.total, size = Math.round(22 + Math.sqrt(n) * (pick ? 4 : 2.2));
       const p = el('button', 'an-pin' + (n ? '' : ' zero') + (b.name === current ? ' on' : '')); p.type = 'button'; p.title = b.name;
       const i = el('i', '', n); i.style.width = i.style.height = size + 'px'; p.append(i, el('span', '', b.name)); p.onclick = () => open(b.name);
       overlays.push(new kakao.maps.CustomOverlay({ map, position: new kakao.maps.LatLng(b.lat, b.lng), content: p, clickable: true, yAnchor: .5, zIndex: b.name === current ? 9 : 2 }));
@@ -194,10 +194,10 @@
     const s = document.createElement('script'); s.onerror = fail;
     s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + encodeURIComponent(key) + '&libraries=services&autoload=false';
     s.onload = () => kakao.maps.load(() => {
-      map = new kakao.maps.Map($('anMap'), { center: new kakao.maps.LatLng(37.72695, 126.7625), level: 4 });
+      map = new kakao.maps.Map($('anMap'), { center: new kakao.maps.LatLng(37.72692, 126.76245), level: 3 });
       map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
-      const box = new kakao.maps.LatLngBounds(); data.forEach(b => { if (b.lat) box.extend(new kakao.maps.LatLng(b.lat, b.lng)); }); map.setBounds(box);
-      renderPins();
+      const names = () => $('anMap').classList.toggle('names', map.getLevel() <= 2);   // 크게 볼 때만 건물 이름을 모두 표시
+      kakao.maps.event.addListener(map, 'zoom_changed', names); names(); renderPins();
       const geo = new kakao.maps.services.Geocoder();
       data.filter(b => !b.lat).forEach(b => geo.addressSearch('경기 파주시 와동동 ' + b.lot, (r, st) => { if (st === kakao.maps.services.Status.OK && r[0]) { b.lat = Number(r[0].y); b.lng = Number(r[0].x); renderPins(); } }));
     });
