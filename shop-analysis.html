@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>하이탑부동산 | 상권분석</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="assets/css/shop-location.css?v=20261121-blist2">
+  <link rel="stylesheet" href="assets/css/shop-analysis.css?v=20261222-1">
+  <script src="assets/js/storage.js?v=20261006-ktop-diary1"></script>
+<script src="assets/js/office-brand.js?v=20261201-logo1"></script>
+  <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="assets/js/auth.js?v=20261128-sso"></script>
+<link rel="stylesheet" href="assets/css/white-navy-workspace.css?v=20261108-btn-match1">
+<script>(function(){var office=typeof OfficeConfig!=='undefined'?OfficeConfig.id:(new URLSearchParams(location.search).get('office')||sessionStorage.getItem('realty_selected_office')||'hitop');document.documentElement.dataset.officeTheme=office;if(office!=='ktop'){var link=document.querySelector('link[href*="white-navy-workspace.css"]');if(link)link.disabled=false;}})();</script>
+</head>
+<body>
+<main class="shop-page analysis-page">
+  <header class="shop-header">
+    <div>
+      <h1>운정역 상권분석</h1>
+      <p>와동동 운정역 중심상업지 · 상가자료를 고치면 이 화면도 바로 바뀝니다</p>
+    </div>
+    <nav class="shop-nav" aria-label="페이지 이동">
+      <a class="shop-btn" href="shop-kakao.html">상가 카카오맵</a>
+      <a class="shop-btn" href="shop-location.html">상가 위치도</a>
+      <a class="shop-btn" href="resources.html">상가 자료관리</a>
+      <a class="shop-btn" href="property-main.html?category=shop">매물관리 메인</a>
+      <button type="button" class="shop-btn" onclick="hitopAdminLogout()">로그아웃</button>
+    </nav>
+  </header>
+
+  <p id="anMessage" class="shop-message" role="status">불러오는 중...</p>
+
+  <div id="anBody" hidden>
+    <div class="an-mode">
+      <div class="an-seg" role="group" aria-label="보기 방식">
+        <button type="button" id="modeAll" aria-pressed="true">상호 보기</button>
+        <button type="button" id="modeGuest" aria-pressed="false">손님용(업종만)</button>
+      </div>
+      <span id="modeHelp"></span>
+      <a class="shop-btn" id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>호수배치도 시트</a>
+    </div>
+
+    <section class="an-kpis" id="anKpis" aria-label="상권 요약"></section>
+
+    <div class="an-chips" id="anChips" role="group" aria-label="업종 고르기"></div>
+
+    <div class="an-two">
+      <section class="shop-card" aria-labelledby="anMapTitle">
+        <div class="shop-card-head"><h2 id="anMapTitle">건물별 업체 수</h2></div>
+        <div id="anMap" class="an-map"></div>
+        <p id="anMapNote" class="shop-help">원 안 숫자는 업체 수입니다. 원을 누르면 그 건물의 층별 배치가 아래에 열립니다.</p>
+      </section>
+      <section class="shop-card" aria-labelledby="anBarTitle">
+        <div class="shop-card-head"><h2 id="anBarTitle">업종별 업체 수</h2></div>
+        <div id="anBars" class="an-bars"></div>
+      </section>
+    </div>
+
+    <section class="shop-card" id="anDetail" aria-labelledby="anDetailTitle">
+      <div class="shop-card-head">
+        <h2 id="anDetailTitle">층별 배치</h2>
+        <div class="shop-tools"><label class="an-pick">건물 <select id="anBuilding"></select></label></div>
+      </div>
+      <p id="anDetailInfo" class="shop-help"></p>
+      <div id="anFloors"></div>
+    </section>
+
+    <section class="shop-card staff-only" aria-labelledby="anSearchTitle">
+      <div class="shop-card-head"><h2 id="anSearchTitle">상호 찾기</h2></div>
+      <input type="search" id="anSearch" class="an-search" placeholder="상호를 입력하세요" autocomplete="off" aria-label="상호 찾기">
+      <div id="anFound" class="an-found"></div>
+    </section>
+
+    <section class="shop-card" aria-labelledby="anFloorTitle">
+      <div class="shop-card-head"><h2 id="anFloorTitle">층별로 많은 업종</h2></div>
+      <div class="an-scroll"><table class="an-table" id="anFloorTable"></table></div>
+      <p class="shop-help">한 업체가 여러 층을 쓰면 층마다 한 번씩 셉니다.</p>
+    </section>
+
+    <section class="shop-card" aria-labelledby="anListTitle">
+      <div class="shop-card-head"><h2 id="anListTitle">건물 비교</h2></div>
+      <div class="an-scroll"><table class="an-table" id="anList"></table></div>
+      <p class="shop-help staff-only">확인 중은 안내판에 업체가 있는데 호수를 모르는 층의 빈칸과 아직 현장을 못 본 건물입니다. 공실로 세지 않았습니다.</p>
+    </section>
+  </div>
+</main>
+
+<dialog id="anDialog" class="an-dialog" aria-labelledby="anDlgTitle">
+  <form id="anForm">
+    <h2 id="anDlgTitle"></h2>
+    <p id="anDlgInfo"></p>
+    <label id="anCatLabel">업종 <select id="anCat"></select></label>
+    <p id="anDlgMsg" class="shop-help" role="status"></p>
+    <div class="shop-tools">
+      <button type="submit" class="shop-btn primary" id="anSave">업종 저장</button>
+      <a class="shop-btn" id="anEdit">상가자료 고치기</a>
+      <button type="button" class="shop-btn" id="anClose">닫기</button>
+    </div>
+  </form>
+</dialog>
+<script src="assets/js/kakao-config.js"></script>
+<script src="assets/js/shop-analysis.js?v=20261222-1"></script>
+</body>
+</html>
