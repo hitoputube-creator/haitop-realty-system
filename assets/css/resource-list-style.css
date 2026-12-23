@@ -6,7 +6,7 @@ html[data-office-theme='ktop'] body.list-style{
   --ls-card-border:transparent; --ls-shadow:0 5px 20px rgba(24,44,71,.043);
 }
 html[data-office-theme='hitop'] body.list-style{
-  --ls-point:#25675f; --ls-point-soft:#eef8f7; --ls-point-line:#b9d8d3; --ls-point-text:#1f5f57;
+  --ls-point:#1E3A5F; --ls-point-soft:#EEF2F7; --ls-point-line:#b9d8d3; --ls-point-text:#1f5f57;
   --ls-text:#27323f; --ls-sub:#68788a; --ls-title:#1e3a56; --ls-bg:#ffffff;
   --ls-card-border:#a3b4c4; --ls-shadow:0 3px 10px rgba(39,50,63,.07);
 }

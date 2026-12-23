@@ -2,8 +2,8 @@
    하이탑: 청록 상단 바 / 케이탑: 네이비 상단 바. html[data-office-theme='ktop'] 이면 케이탑 색으로 바뀐다.
    규칙: Pretendard, 네모 버튼(모서리 6px), 카드 모서리 14px, 라벨·본문 색 분리. */
 :root{
-  --lg-accent:#25675f;--lg-accent-soft:#e6f2ef;--lg-accent-dark:#1d544d;
-  --lg-bar:linear-gradient(112deg,#075c68,#078b94 34%,#13b3ac 68%,#4adbc3);
+  --lg-accent:#1E3A5F;--lg-accent-soft:#EEF2F7;--lg-accent-dark:#152A45;
+  --lg-bar:linear-gradient(112deg,#1E3A5F,#1E3A5F 34%,#152A45 68%,#152A45);
   --lg-bar-sub:#e3fbf6;
   --lg-ink:#1e293b;--lg-sub:#475569;--lg-mute:#64748b;--lg-line:#e2e8f0;--lg-border:#cbd5e1;--lg-face:#f6f8fb;--lg-danger:#c62828;
 }

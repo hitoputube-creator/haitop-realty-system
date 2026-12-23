@@ -85,16 +85,16 @@
   function renderTop() {
     const t = totals(), order = ranked(t), sum = order.reduce((n, c) => n + t[c], 0);
     const count = k => data.reduce((n, b) => n + b.count[k], 0);
-    const kpis = [[sum, '영업 업체'], [data.filter(b => b.total).length, '업체가 있는 건물']];
-    if (guest) kpis.push([order.length ? CATS[order[0]][0] : '-', '가장 많은 업종']);
-    else kpis.push([count('open'), '사용 중 호실'], [count('empty'), '공실 호실'], [count('check'), '확인 중 호실']);
-    $('anKpis').replaceChildren(...kpis.map(([v, l]) => { const d = el('div', 'an-kpi'); d.append(el('b', '', typeof v === 'number' ? v.toLocaleString() : v), el('span', '', l)); return d; }));
+    const kpis = [[sum, '영업 업체', ''], [data.filter(b => b.total).length, '업체가 있는 건물', '']];
+    if (guest) kpis.push([order.length ? CATS[order[0]][0] : '-', '가장 많은 업종', 'an-kpi-text']);
+    else kpis.push([count('open'), '사용 중 호실', ''], [count('empty'), '공실 호실', 'an-kpi-vacant'], [count('check'), '확인 중 호실', 'an-kpi-check']);
+    $('anKpis').replaceChildren(...kpis.map(([v, l, tone]) => { const d = el('div', 'an-kpi' + (tone ? ' ' + tone : '')); d.append(el('b', '', typeof v === 'number' ? v.toLocaleString() : v), el('span', '', l)); return d; }));
     $('anChips').replaceChildren(...[''].concat(order).map(c => { const b = el('button', '', c ? CATS[c][0] : '전체 업종'); b.type = 'button'; b.setAttribute('aria-pressed', String(pick === c)); b.onclick = () => choose(c); return b; }));
     const max = Math.max(1, ...order.map(c => t[c]));
-    $('anBars').replaceChildren(...order.map(c => {
-      const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(pick === c)); b.onclick = () => choose(pick === c ? '' : c);
-      const track = el('span'), bar = el('i'); bar.style.width = t[c] / max * 100 + '%'; track.append(bar);
-      b.append(el('span', '', CATS[c][0]), track, el('em', '', t[c] + '곳 ' + Math.round(t[c] / sum * 100) + '%')); return b;
+    $('anBars').replaceChildren(...order.map((c, idx) => {
+      const b = el('button', idx < 3 ? 'an-bar-top' : ''); b.type = 'button'; b.setAttribute('aria-pressed', String(pick === c)); b.onclick = () => choose(pick === c ? '' : c);
+      const track = el('span', 'an-bar-track'), bar = el('i'); bar.style.width = t[c] / max * 100 + '%'; track.append(bar);
+      b.append(el('span', 'an-bar-name', CATS[c][0]), track, el('em', '', t[c] + '곳 ' + Math.round(t[c] / sum * 100) + '%')); return b;
     }));
   }
   function choose(c) { pick = c; renderTop(); renderPins(); renderDetail(); }
@@ -111,6 +111,10 @@
     data.slice().sort((a, b) => b.total - a.total).forEach(b => {
       const link = el('button', '', b.name); link.type = 'button'; link.onclick = () => open(b.name);
       const tr = row([link, b.total].concat(guest ? [] : [b.units.length, b.count.open, b.count.empty, b.count.check], [ranked(b.byCat).slice(0, 2).map(c => CATS[c][0]).join(', ') || '-']));
+      if (!guest) {
+        if (b.count.empty > 0) tr.children[4].classList.add('num-vacant');
+        if (b.count.check > 0) tr.children[5].classList.add('num-check');
+      }
       b2.append(tr);
     });
     $('anList').replaceChildren(h2, b2);
@@ -133,7 +137,8 @@
       const cells = el('div', 'an-cells');
       b.units.filter(u => u.floor === f).forEach(u => {
         const c = el('button', 'an-cell' + (u.state === 'empty' ? ' empty' : u.state === 'check' ? ' check' : '') + (pick && u.cat !== pick ? ' dim' : '')); c.type = 'button';
-        c.append(el('small', '', roomName(u.room) + (u.area ? ' · ' + u.area.toFixed(1) + '평' : '')), document.createTextNode(u.state === 'empty' ? '공실' : u.state === 'check' ? '확인 중' : u.biz));
+        const body = u.state === 'empty' ? el('span', 'an-status-badge empty', '공실') : u.state === 'check' ? el('span', 'an-status-badge check', '확인 중') : document.createTextNode(u.biz);
+        c.append(el('small', '', roomName(u.room) + (u.area ? ' · ' + u.area.toFixed(1) + '평' : '')), body);
         if (u.state === 'open') { c.style.background = CATS[u.cat][1]; c.title = CATS[u.cat][0]; }
         c.onclick = () => showUnit(b, u); cells.append(c);
       });

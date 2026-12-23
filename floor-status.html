@@ -5,30 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>하이탑부동산 | 층별 현황보기</title>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
-  <link rel="stylesheet" href="assets/css/app.css?v=20261108-ktop-match1" />
-  <link rel="stylesheet" href="assets/css/resource-room-design.css?v=20261209-print1" />
-  <link rel="stylesheet" href="assets/css/unit-briefing-print.css?v=20261209-brief1" />
+  <link rel="stylesheet" href="assets/css/app.css?v=20261223-hitop-all1" />
+  <link rel="stylesheet" href="assets/css/resource-room-design.css?v=20261223-hitop-all1" />
+  <link rel="stylesheet" href="assets/css/unit-briefing-print.css?v=20261223-hitop-all1" />
   <style>
-    body { margin:0; background:#ffffff; color:#234c49; }
+    body { margin:0; background:#ffffff; color:#0F172A; }
     .status-page { max-width:1650px; margin:auto; padding:14px 22px; }
     .status-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
     .status-header h1 { margin:0; font-size:1.25rem; }
-    .status-header p { margin:2px 0 0; color:#234c49; font-size:.83rem; }
+    .status-header p { margin:2px 0 0; color:#0F172A; font-size:.83rem; }
     .status-header-links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .status-button { border:1px solid rgba(37,103,95,0.5); border-radius:8px; padding:9px 13px;
-      background:#ffffff; color:#234c49; font:inherit; font-size:.85rem; cursor:pointer; text-decoration:none; }
-    .status-button:hover, .status-button:focus-visible { border-color:#5f8780; background:#ffffff; }
+    .status-button { border:1px solid rgba(30,58,95,0.5); border-radius:8px; padding:9px 13px;
+      background:#ffffff; color:#0F172A; font:inherit; font-size:.85rem; cursor:pointer; text-decoration:none; }
+    .status-button:hover, .status-button:focus-visible { border-color:#94A3B8; background:#ffffff; }
         #highlightTool .hl-check { display:inline-flex; align-items:center; gap:6px; margin:0; font-size:.9rem; white-space:nowrap; }
     #highlightTool .hl-check input { width:auto; margin:0; }
-    .status-button[aria-pressed="true"] { background:#25675f;color:#ffffff;font-weight:700; }
-.status-button.primary { background:#25675f;color:#ffffff; font-weight:700; }
+    .status-button[aria-pressed="true"] { background:#1E3A5F;color:#ffffff;font-weight:700; }
+.status-button.primary { background:#1E3A5F;color:#ffffff; font-weight:700; }
     .status-button:disabled { opacity:.55; cursor:wait; }
     .status-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
-    .status-toolbar select { width:130px; max-width:100%; padding:8px; border-radius:7px; background:#ffffff; color:#234c49; border:1px solid #779a94; }
+    .status-toolbar select { width:130px; max-width:100%; padding:8px; border-radius:7px; background:#ffffff; color:#0F172A; border:1px solid #CBD5E1; }
     .status-toolbar #buildingChoice { width:min(230px,45vw); }
     .status-toolbar .spacer { flex:1; }
     .status-shell { display:grid; grid-template-columns:minmax(0,1fr) 275px; gap:16px; align-items:start; }
-    .status-plan, .status-side { border:1px solid #779a94; border-radius:12px; background:#ffffff; overflow:hidden; }
+    .status-plan, .status-side { border:1px solid #CBD5E1; border-radius:12px; background:#ffffff; overflow:hidden; }
     .status-scroll { overflow:auto; max-height:calc(100vh - 225px); min-height:340px; }
     .status-stage { width:100%; min-width:0; position:relative; line-height:0; cursor:default; }
     .status-stage.editing { cursor:crosshair; }
@@ -36,47 +36,47 @@
     .status-pins { position:absolute; inset:0; pointer-events:none; }
     .unit-pin { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center;
       max-width:82px; min-width:48px; padding:3px 5px; border:2px solid currentColor; border-radius:7px;
-      color:#177a55; background:#ffffff; box-shadow:0 2px 6px rgba(35,76,73,0.08);
+      color:#177a55; background:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.08);
       font:inherit; font-size:11px; line-height:1.2; cursor:pointer; pointer-events:auto; z-index:1; }
     .unit-pin.vacant { color:#b42318; }
-    .unit-pin.sale { color:#25675f; }
-    .unit-pin.selected { outline:2px solid #779a94; z-index:2; }
-    .unit-pin span { color:#234c49; display:block; max-width:70px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-    .status-caption { padding:12px 14px; color:#234c49; font-size:.83rem; line-height:1.5; }
+    .unit-pin.sale { color:#1E3A5F; }
+    .unit-pin.selected { outline:2px solid #CBD5E1; z-index:2; }
+    .unit-pin span { color:#0F172A; display:block; max-width:70px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .status-caption { padding:12px 14px; color:#0F172A; font-size:.83rem; line-height:1.5; }
     .status-side { padding:15px; }
-    .status-side h2 { margin:0 0 10px; font-size:1rem; color:#25675f; }
-    .status-help { color:#234c49; font-size:.82rem; line-height:1.5; }
+    .status-side h2 { margin:0 0 10px; font-size:1rem; color:#1E3A5F; }
+    .status-help { color:#0F172A; font-size:.82rem; line-height:1.5; }
     .status-rooms { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:235px; overflow:auto; margin:12px 0; }
-    .status-room { padding:7px 4px; border-radius:6px; border:1px solid #779a94;
-      background:#ffffff; color:#234c49; text-align:center; cursor:pointer; font:inherit; font-size:.78rem; }
-    .status-room.selected { border-color:#5f8780; background:#5d4919; ;color:#ffffff}
-    .status-room small { display:block; color:#234c49; font-size:.69rem; overflow-wrap:anywhere; }
-    .status-room small + small { color:#25675f; font-size:.64rem; }
-    .status-detail { border-top:1px solid #779a94; padding-top:12px; font-size:.86rem; line-height:1.65; }
+    .status-room { padding:7px 4px; border-radius:6px; border:1px solid #CBD5E1;
+      background:#ffffff; color:#0F172A; text-align:center; cursor:pointer; font:inherit; font-size:.78rem; }
+    .status-room.selected { border-color:#94A3B8; background:#5d4919; ;color:#ffffff}
+    .status-room small { display:block; color:#0F172A; font-size:.69rem; overflow-wrap:anywhere; }
+    .status-room small + small { color:#1E3A5F; font-size:.64rem; }
+    .status-detail { border-top:1px solid #CBD5E1; padding-top:12px; font-size:.86rem; line-height:1.65; }
     .status-detail h3 { margin:0 0 6px; }
     .status-detail .line { overflow-wrap:anywhere; }
     .status-detail .registry { margin-top:10px; }
     .status-detail-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
     .status-edit-form { display:grid; gap:8px; margin-top:10px; }
-    .status-edit-form label { display:grid; gap:3px; color:#234c49; font-size:.78rem; }
-    .status-edit-form input, .status-edit-form select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #779a94; border-radius:7px; padding:8px;
-      color:#234c49; background:#ffffff; font:inherit; }
-    .status-area-field { color:#234c49; font-size:.78rem; }
+    .status-edit-form label { display:grid; gap:3px; color:#0F172A; font-size:.78rem; }
+    .status-edit-form input, .status-edit-form select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #CBD5E1; border-radius:7px; padding:8px;
+      color:#0F172A; background:#ffffff; font:inherit; }
+    .status-area-field { color:#0F172A; font-size:.78rem; }
     .status-area-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:3px; }
     .status-edit-form .status-edit-actions { display:flex; gap:7px; flex-wrap:wrap; }
-    .status-edit-form button[type="submit"] { background:#25675f; font-weight:700; ;color:#ffffff}
-    .status-message { margin:0; min-height:1.3em; color:#25675f; font-size:.85rem; }
+    .status-edit-form button[type="submit"] { background:#1E3A5F; font-weight:700; ;color:#ffffff}
+    .status-message { margin:0; min-height:1.3em; color:#1E3A5F; font-size:.85rem; }
     .status-meta { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin:0 0 8px; }
-    .status-legend { display:flex; flex-wrap:wrap; gap:12px; color:#234c49; font-size:.8rem; }
+    .status-legend { display:flex; flex-wrap:wrap; gap:12px; color:#0F172A; font-size:.8rem; }
     .status-legend b { color:#177a55; }
     .status-legend b.vacant { color:#b42318; }
-    .status-legend b.sale { color:#25675f; }
+    .status-legend b.sale { color:#1E3A5F; }
     [hidden] { display:none !important; }
     @media(max-width:900px) { .status-page { padding:12px; } .status-shell { grid-template-columns:1fr; }
       .status-scroll { max-height:60vh; min-height:0; touch-action:pan-x pan-y; }
     }
 
-    .status-page { --rp-accent:#25675f; --rp-soft:#e6f2ef; --rp-ink:#1e293b; --rp-sub:#475569; --rp-mute:#64748b; --rp-line:#e2e8f0; }
+    .status-page { --rp-accent:#1E3A5F; --rp-soft:#EEF2F7; --rp-ink:#1e293b; --rp-sub:#475569; --rp-mute:#64748b; --rp-line:#e2e8f0; }
     [data-office-theme="ktop"] .status-page { --rp-accent:#1767d2; --rp-soft:#eaf2ff; --rp-ink:#1e293b; --rp-sub:#475569; --rp-line:#e2e8f0; }
     .status-print-options { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; color:var(--rp-sub); font-size:.85rem; }
     .status-print-options label { display:flex; align-items:center; gap:5px; cursor:pointer; }
@@ -187,7 +187,7 @@
   </main>
   <script src="assets/js/commercial-price-core.js?v=20261116-rental1"></script>
   <script src="assets/js/storage.js?v=20261211-hl1"></script>
-<script src="assets/js/office-brand.js?v=20261201-logo1"></script>
+<script src="assets/js/office-brand.js?v=20261223-hitop-all1"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="assets/js/auth.js?v=20261128-sso"></script>

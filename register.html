@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <title>매물 등록 - 하이탑부동산</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261110-tone3" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223-hitop-all1" />
   <script src="assets/js/storage.js?v=20261208-contacts1"></script>
 <script src="assets/js/commercial-address-three-columns.js?v=20261203-auto2"></script>
-<script src="assets/js/office-brand.js?v=20261201-logo1"></script>
+<script src="assets/js/office-brand.js?v=20261223-hitop-all1"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="assets/js/auth.js?v=20261128-sso"></script>
@@ -15,8 +15,8 @@
 <style>
 .apartment-listing-form[hidden], [id$="nonApartmentFields"][hidden]{display:none!important}
 .apartment-listing-form .um-section{border-radius:10px;overflow:hidden;margin:10px 0;background:#ffffff}
-.apartment-listing-form .um-section-title{padding:6px 10px;font-weight:700;font-size:.82rem;background:var(--gold,#25675f);color:#ffffff}
-.apartment-listing-form .sale .um-section-title{background:var(--gold,#25675f)}
+.apartment-listing-form .um-section-title{padding:6px 10px;font-weight:700;font-size:.82rem;background:var(--gold,#1E3A5F);color:#ffffff}
+.apartment-listing-form .sale .um-section-title{background:var(--gold,#1E3A5F)}
 .apartment-listing-form .umgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;padding:10px}
 .apartment-listing-form .umfield{min-width:0}
 .apartment-listing-form label{display:block;font-size:.76rem;margin-bottom:4px;color:var(--text-muted)}
@@ -33,10 +33,10 @@
 .apartment-listing-form .apt-picker-row [hidden]{display:none!important}
 .apartment-listing-form .apt-auto-note{font-weight:400;font-size:.72rem;color:var(--gold);margin-left:4px}
 .apartment-listing-form .apt-more{padding:10px 14px}
-.apartment-listing-form .apt-more>summary{cursor:pointer;color:#25675f;font-size:.85rem}
+.apartment-listing-form .apt-more>summary{cursor:pointer;color:#1E3A5F;font-size:.85rem}
 .apartment-listing-form .apt-more>.um-section{margin:10px -14px 0}
 .apartment-listing-form .price-grid-5{grid-template-columns:repeat(5,minmax(0,1fr))}
-.homepage-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:transparent;border:1px dashed rgba(37,103,95,0.5);border-radius:10px;padding:12px 14px;color:var(--text-main,inherit);font-size:.92rem;font-weight:700;cursor:pointer}
+.homepage-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:transparent;border:1px dashed rgba(30,58,95,0.5);border-radius:10px;padding:12px 14px;color:var(--text-main,inherit);font-size:.92rem;font-weight:700;cursor:pointer}
 .homepage-toggle-hint{font-size:.78rem;font-weight:400;color:var(--text-muted)}
 @media(max-width:650px){.apartment-listing-form .apt-picker-row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){.apartment-listing-form .umgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.apartment-listing-form .span-3{grid-column:span 2}.apartment-listing-form .price-grid-5{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -69,7 +69,7 @@
 
 /* 매물 등록 화면 재디자인: 분양 탭·매물 수정창과 같은 표 형식 */
 html[data-office-theme] body.property-form-page{--em-accent:#1767d2;--em-soft:#eaf2ff;--em-ink:#1e293b;--em-sub:#475569;--em-mute:#64748b;--em-line:#e2e8f0;--em-th:#eef2f7}
-html[data-office-theme='hitop'] body.property-form-page{--em-accent:#25675f;--em-soft:#e6f2ef}
+html[data-office-theme='hitop'] body.property-form-page{--em-accent:#1E3A5F;--em-soft:#EEF2F7}
 html[data-office-theme] body.property-form-page .page-title{font-size:20px!important;font-weight:800!important;color:var(--em-ink)!important}
 html[data-office-theme] body.property-form-page #registerPageIntro{padding:9px 14px!important;border:1px solid var(--em-line)!important;border-radius:8px!important;background:#f6f8fb!important;color:var(--em-sub)!important;font-size:12.5px!important}
 html[data-office-theme] body.property-form-page .back-to-properties{height:32px!important;min-height:0!important;padding:0 12px!important;border:1px solid #cbd5e1!important;border-radius:6px!important;background:#fff!important;color:var(--em-sub)!important;font-size:12.5px!important;font-weight:700!important;text-decoration:none!important}
@@ -287,7 +287,7 @@ html[data-office-theme="ktop"] .apartment-listing-form select,
 html[data-office-theme="ktop"] .apartment-listing-form textarea {background:#fff;color:#234c49;border:1px solid #b5c6dc;border-radius:7px;color-scheme:light;}
 html[data-office-theme="ktop"] .apartment-listing-form summary {color:#234c49!important;}
 #owner_memo:focus,#edit_owner_memo:focus,.apartment-listing-form input:focus,.apartment-listing-form textarea:focus {outline:2px solid #6ca0e1;outline-offset:1px;}
-#edit_internalInfoGrid {padding:14px;border:1px solid var(--border-slate);border-radius:10px;background:rgba(37,103,95,0.08);}
+#edit_internalInfoGrid {padding:14px;border:1px solid var(--border-slate);border-radius:10px;background:rgba(30,58,95,0.08);}
 </style>
 <style>
 #owner_name[hidden],#owner_phone1[hidden],#edit_owner_name[hidden],#edit_owner_phone1[hidden],.field>label[hidden],.field[hidden] {display:none!important;}
@@ -317,7 +317,7 @@ html[data-office-theme="ktop"] .page > .card > .card-title {background:#e7effb;c
 html[data-office-theme="ktop"] #registerPage #saveSection{
   background:var(--bg, #ffffff) !important;
   background-image:var(--bg, #ffffff) !important;
-  border:0!important;box-shadow:0 7px 24px rgba(35,76,73,0.08)!important;
+  border:0!important;box-shadow:0 7px 24px rgba(15,23,42,0.08)!important;
 }
 </style>
 <style>
@@ -333,7 +333,7 @@ html[data-office-theme="ktop"] #registerPage #saveSection{
 .apartment-listing-form .umgrid{padding:8px 10px;gap:6px 10px}
 .apartment-listing-form label{margin-bottom:3px}
 .apartment-listing-form .um-section-title.apt-title-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.apartment-listing-form .um-section-title .apt-title-btn{background:#ffffff;color:var(--gold,#25675f);border:1px solid rgba(255,255,255,.75);border-radius:8px;cursor:pointer;font-weight:700}
+.apartment-listing-form .um-section-title .apt-title-btn{background:#ffffff;color:var(--gold,#1E3A5F);border:1px solid rgba(255,255,255,.75);border-radius:8px;cursor:pointer;font-weight:700}
 html[data-office-theme="ktop"] .apartment-listing-form .um-section-title .apt-title-btn{background:#ffffff;color:#233f5d;border:1px solid #9fb3cc}
 @media(min-width:1000px){
   .apartment-listing-form>.um-section.sale:first-child .umgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -354,9 +354,9 @@ html[data-office-theme="ktop"] .apartment-listing-form .um-section-title .apt-ti
 /* 분양권 전매 정보를 거래·가격 박스 안에 합친 모양 */
 .apartment-listing-form .presale-merged{padding:0 10px 10px}
 .apartment-listing-form .presale-merged .umgrid{padding:6px 0 0}
-.apartment-listing-form .apt-subtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 2px;padding:8px 0 4px;border-top:1px solid var(--border-slate,#7f95a9);font-weight:700;font-size:.85rem;color:var(--gold,#25675f)}
+.apartment-listing-form .apt-subtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 2px;padding:8px 0 4px;border-top:1px solid var(--border-slate,#7f95a9);font-weight:700;font-size:.85rem;color:var(--gold,#1E3A5F)}
 html[data-office-theme="ktop"] .apartment-listing-form .apt-subtitle{color:#233f5d;border-top-color:#9fb3cc}
-.apartment-listing-form .apt-subtitle .apt-title-btn{background:#ffffff;color:var(--gold,#25675f);border:1px solid var(--gold,#25675f);border-radius:8px;cursor:pointer;font-weight:700}
+.apartment-listing-form .apt-subtitle .apt-title-btn{background:#ffffff;color:var(--gold,#1E3A5F);border:1px solid var(--gold,#1E3A5F);border-radius:8px;cursor:pointer;font-weight:700}
 html[data-office-theme="ktop"] .apartment-listing-form .apt-subtitle .apt-title-btn{color:#233f5d;border-color:#9fb3cc}
 </style>
 <style id="regLandStyle">/* 토지 등록 배치: 토지면적·평당가격 위치, 조회 버튼 */
@@ -479,7 +479,7 @@ html body .apartment-listing-form .umgrid > :not(.umfield){order:20}
 html body .apartment-listing-form .umgrid > .umfield > div:has(> :is(#aptAddrRoad,#edit_aptAddrRoad)){flex:1 1 0!important;min-width:0!important}
 html body .apartment-listing-form .umgrid > .umfield:has(> div > :is(#aptAddrRoad,#edit_aptAddrRoad)) > div:not(:has(> :is(#aptAddrRoad,#edit_aptAddrRoad))){flex:0 1 auto!important;max-width:45%;padding-right:8px}
 </style>
-<style id="pos-register-ref-css">html body #posRegisterRef[hidden]{display:none!important}#posRegisterRef{border:1px solid #a8cfc4;border-left:3px solid #25675f;background:#eef8f4;color:#1e293b;padding:10px 13px;border-radius:7px;margin:8px 0 12px;font-size:12px;line-height:1.55}#posRegisterMessage{color:#194d48;font-size:13px}#posRegisterDetails{color:#475569;margin-top:4px}#posRegisterRef a{color:#1767a7;font-weight:700}</style>
+<style id="pos-register-ref-css">html body #posRegisterRef[hidden]{display:none!important}#posRegisterRef{border:1px solid #a8cfc4;border-left:3px solid #1E3A5F;background:#eef8f4;color:#1e293b;padding:10px 13px;border-radius:7px;margin:8px 0 12px;font-size:12px;line-height:1.55}#posRegisterMessage{color:#1E3A5F;font-size:13px}#posRegisterDetails{color:#475569;margin-top:4px}#posRegisterRef a{color:#1767a7;font-weight:700}</style>
 
 <style id="basic-info-four-cols">
 html[data-office-theme] body.property-form-page #registerPage .form-grid-5:has(> .field > #category1Select) { grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:0!important }

@@ -5,8 +5,8 @@ html[data-office-theme='ktop'] body.list-style{
   --ls-card-border:transparent; --ls-shadow:0 5px 20px rgba(24,44,71,.043);
 }
 html[data-office-theme='hitop'] body.list-style{
-  --ls-point:#25675f; --ls-point-soft:#eef8f7; --ls-title:#1e3a56; --ls-sub:#68788a; --ls-bg:#ffffff;
-  --ls-head:linear-gradient(112deg,#075c68 0%,#078b94 34%,#13b3ac 68%,#4adbc3 100%); --ls-head-shadow:0 8px 24px rgba(9,112,113,.16);
+  --ls-point:#1E3A5F; --ls-point-soft:#EEF2F7; --ls-title:#1e3a56; --ls-sub:#68788a; --ls-bg:#ffffff;
+  --ls-head:linear-gradient(112deg,#1E3A5F 0%,#1E3A5F 34%,#152A45 68%,#152A45 100%); --ls-head-shadow:0 8px 24px rgba(30,58,95,.16);
   --ls-card-border:#a3b4c4; --ls-shadow:0 3px 10px rgba(39,50,63,.07);
 }
 html:root[data-office-theme] body.list-style{background:var(--ls-bg)!important}

@@ -3,7 +3,7 @@
    skill: hitop-realty-design */
 /* 자료관리 재디자인: 작은 네모 버튼, 카테고리 칩, 자료 카드 한 줄 정리 */
 html body.resources-page{--rp-accent:#1767d2;--rp-soft:#eaf2ff;--rp-ink:#1e293b;--rp-sub:#475569;--rp-mute:#64748b;--rp-line:#e2e8f0}
-html[data-office-theme='hitop'] body.resources-page{--rp-accent:#25675f;--rp-soft:#e6f2ef}
+html[data-office-theme='hitop'] body.resources-page{--rp-accent:#1E3A5F;--rp-soft:#EEF2F7}
 /* 상단 버튼줄 */
 html body.resources-page .resource-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:14px 0 10px!important}
 html body.resources-page .resource-toolbar .btn,html body.resources-page .resource-toolbar a.btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:30px!important;min-height:0!important;margin:0!important;padding:0 12px!important;border:1px solid #cbd5e1!important;border-radius:6px!important;background:#fff!important;color:var(--rp-sub)!important;font-family:inherit;font-size:12.5px!important;font-weight:700;line-height:1!important;white-space:nowrap;text-decoration:none!important;box-shadow:none!important}

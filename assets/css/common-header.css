@@ -1,5 +1,5 @@
 /* Shared 56px edge-to-edge header. Only property-main opts in during this trial. Buttons have no leading color dots. */
-html[data-office="hitop"] { --common-header-bg:#123F3C; --common-header-accent:#C9A84C; }
+html[data-office="hitop"] { --common-header-bg:#1E3A5F; --common-header-accent:#C9A84C; }
 html[data-office="ktop"] { --common-header-bg:#152960; --common-header-accent:#a9c5f2; }
 html[data-office] body.property-main-page > header.topbar#commonHeader {
   position:sticky!important; top:0; z-index:1000; display:flex!important; align-items:center!important;

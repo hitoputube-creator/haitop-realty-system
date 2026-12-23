@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>하이탑부동산 | 전체 고객관리</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261108-ktop-match1">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261223-hitop-all1">
   <script src="assets/js/storage.js?v=20261008-status-portfolio"></script>
-<script src="assets/js/office-brand.js?v=20261201-logo1"></script>
+<script src="assets/js/office-brand.js?v=20261223-hitop-all1"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="assets/js/auth.js?v=20261209-ai1"></script>
@@ -23,7 +23,7 @@
     .cust-act-detail { background:transparent; color:var(--blue); }
     .cust-act-detail:hover { background:rgba(95,159,216,0.18); }
     .cust-act-edit { background:transparent; color:var(--gold); }
-    .cust-act-edit:hover { background:rgba(37,103,95,0.18); }
+    .cust-act-edit:hover { background:rgba(30,58,95,0.18); }
     .cust-act-delete { background:transparent; color:var(--red); }
     .cust-act-delete:hover { background:rgba(224,82,82,0.18); }
     .cust-act-close { background:transparent; color:#b42318; }
@@ -32,8 +32,8 @@
     .cust-act-restore:hover { background:rgba(111,214,161,0.18); }
     .cust-view-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
     .cust-view-tabs button{border:1px solid var(--border-slate);border-radius:8px;background:transparent;color:var(--text-main);padding:8px 14px;cursor:pointer;font:inherit;font-size:.9rem;font-weight:700}
-    .cust-view-tabs button.active{border-color:var(--gold);color:var(--gold);background:rgba(37,103,95,0.12)}
-    .cust-bulk-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:8px 12px;border:1px solid var(--gold);border-radius:8px;background:rgba(37,103,95,0.08)}
+    .cust-view-tabs button.active{border-color:var(--gold);color:var(--gold);background:rgba(30,58,95,0.12)}
+    .cust-bulk-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:8px 12px;border:1px solid var(--gold);border-radius:8px;background:rgba(30,58,95,0.08)}
     .cust-select{width:18px;height:18px;margin-right:8px;vertical-align:middle;accent-color:var(--gold);cursor:pointer}
     .cust-closed-note{margin:10px 0 0;color:var(--text-muted);font-size:.9rem}
     .cust-act-diary { background:transparent; color:#177a55; }
@@ -56,7 +56,7 @@
 
 /* 고객 상세 모달 재디자인(가독성): 헤더/본문 구분, 3열 정보 카드, 섹션 제목 막대, 작은 네모 버튼 */
 html body #customerDetailModal{--cm-accent:#1767d2;--cm-accent-soft:#eaf2ff;--cm-text:#1e293b;--cm-sub:#475569;--cm-muted:#64748b;--cm-line:#e2e8f0;--cm-bg:#f6f8fb;align-items:flex-start;padding:28px 12px}
-html[data-office-theme='hitop'] #customerDetailModal{--cm-accent:#25675f;--cm-accent-soft:#e6f2ef}
+html[data-office-theme='hitop'] #customerDetailModal{--cm-accent:#1E3A5F;--cm-accent-soft:#EEF2F7}
 html body #customerDetailModal .modal-box{max-width:640px!important;padding:0!important;border-radius:14px;overflow:hidden;color:var(--cm-text);font-size:13px;line-height:1.5}
 html body #customerDetailModal .modal-title{margin:0!important;padding:16px 22px!important;font-size:16px!important;font-weight:800!important;line-height:1.4;color:var(--cm-text)!important;background:var(--cm-bg);border-bottom:1px solid var(--cm-line);overflow-wrap:anywhere}
 html body #customerDetailModal #custDetailBody{padding:16px 22px 4px}
@@ -145,7 +145,7 @@ html body #customerDetailModal .customer-note-form .btn-primary:hover,html body 
 @media(min-width:901px){.cust-table-head,.cust-row{grid-template-columns:minmax(0,1.55fr) minmax(0,1.1fr) minmax(0,1.2fr) 105px 122px}}
 </style><style>
 .cust-row .cust-cell-actions{width:134px}
-.cust-row .cust-cell-actions .cust-act-register{flex-basis:50px;width:50px;font-size:.7rem;color:var(--gold-soft);background:rgba(37,103,95,0.08);border-color:rgba(37,103,95,0.5)}
+.cust-row .cust-cell-actions .cust-act-register{flex-basis:50px;width:50px;font-size:.7rem;color:var(--gold-soft);background:rgba(30,58,95,0.08);border-color:rgba(30,58,95,0.5)}
 @media(min-width:901px){.cust-table-head,.cust-row{grid-template-columns:minmax(0,1.55fr) minmax(0,1.1fr) minmax(0,1.2fr) 105px 134px}}
 @media(max-width:640px){.cust-row .cust-cell-actions{width:148px}.cust-row .cust-cell-actions .cust-act-register{flex-basis:52px;width:52px}}
 </style><style>
@@ -187,7 +187,7 @@ html[data-office-theme='ktop'] .customer-management-page .page-btn:disabled{opac
 <style id="customer-page-redesign">
 /* 고객관리 화면 재디자인: 상단바 복원, 작은 네모 버튼, 목록 정렬 */
 html body.customer-management-page{--cp-accent:#1767d2;--cp-soft:#eaf2ff;--cp-text:#1e293b;--cp-sub:#475569;--cp-muted:#64748b;--cp-line:#e2e8f0;--cp-bg:#f6f8fb}
-html[data-office-theme='hitop'] body.customer-management-page{--cp-accent:#25675f;--cp-soft:#e6f2ef}
+html[data-office-theme='hitop'] body.customer-management-page{--cp-accent:#1E3A5F;--cp-soft:#EEF2F7}
 html body.customer-management-page .customer-page-heading{margin:14px 0 12px}
 html body.customer-management-page .customer-page-heading p{font-size:13px;color:var(--cp-muted);margin:0}
 html body.customer-management-page .card{border:1px solid var(--cp-line)!important;border-radius:14px;padding:18px 20px!important;box-shadow:0 2px 10px rgba(15,23,42,.04)!important}
@@ -260,9 +260,9 @@ if (new URLSearchParams(location.search).get('embed') === 'customer' && window.p
 <link rel="apple-touch-icon" sizes="180x180" href="assets/app-icons/customers-apple-180.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app-icons/customers-192.png?v=2">
 <meta name="apple-mobile-web-app-title" content="고객관리">
-<meta name="theme-color" content="#123F3C">
+<meta name="theme-color" content="#1E3A5F">
 <script src="hitop-install.js?v=20261208d" data-app="customers" data-name="고객관리" data-manifest="app-customers.webmanifest?v=2" data-icon="assets/app-icons/customers-192.png?v=2" data-apple-icon="assets/app-icons/customers-apple-180.png?v=2" data-color="#993C1D" data-sw="hitop-app-sw.js" data-skip-ktop="1" defer></script>
-<link rel="stylesheet" href="assets/css/hitop-bar.css?v=20261212-hh1">
+<link rel="stylesheet" href="assets/css/hitop-bar.css?v=20261223-hitop-all1">
 </head>
 <body class="customer-management-page property-form-page">
 <header class="hh-bar" id="commonHeader">

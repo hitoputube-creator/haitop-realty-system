@@ -1,13 +1,13 @@
 /* assets/css/detail.css */
 
 .topbar{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;padding:20px 24px;border:0;background:var(--header-fill,linear-gradient(112deg,#075c68 0%,#078b94 34%,#13b3ac 68%,#4adbc3 100%));border-radius:16px;box-shadow:var(--header-shadow,0 8px 24px rgba(9,112,113,.16),inset 0 1px 0 rgba(255,255,255,.2));color:#ffffff;margin-top:20px;}
+  display:flex; align-items:center; justify-content:space-between; gap:12px;padding:20px 24px;border:0;background:var(--header-fill,linear-gradient(112deg,#1E3A5F 0%,#1E3A5F 34%,#152A45 68%,#152A45 100%));border-radius:16px;box-shadow:var(--header-shadow,0 8px 24px rgba(30,58,95,.16),inset 0 1px 0 rgba(255,255,255,.2));color:#ffffff;margin-top:20px;}
 .brand{ display:flex; gap:12px; align-items:center; }
 .logo{
   width:38px; height:38px; border-radius:12px;background:rgba(255,255,255,.13);
-  border:1px solid rgba(37,103,95,0.5);border-color:rgba(255,255,255,.35);color:#ffffff;box-shadow:none;}
+  border:1px solid rgba(30,58,95,0.5);border-color:rgba(255,255,255,.35);color:#ffffff;box-shadow:none;}
 .brand-text h1{ margin:0; font-size:1.1rem; letter-spacing:-0.2px;color:#ffffff;text-shadow:none;}
-.brand-text p{ margin:2px 0 0; font-size:0.86rem;color:#dbf8f8; }
+.brand-text p{ margin:2px 0 0; font-size:0.86rem;color:#CBD5E1; }
 .actions{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
 
 .grid{
@@ -24,8 +24,8 @@
 }
 @media (max-width:520px){ .meta{ grid-template-columns:1fr; } }
 .meta .box{
-  border:1px solid #779a94; border-radius:14px;
-  padding:10px 12px; background:#f8fcfc;
+  border:1px solid #CBD5E1; border-radius:14px;
+  padding:10px 12px; background:#F8FAFC;
 }
 .meta .label{ font-size:0.78rem; color:var(--muted); margin-bottom:6px; }
 .meta .value{ font-size:0.98rem; font-weight:800; }
@@ -37,16 +37,16 @@
 .section-title .sub{ color:var(--muted); font-size:0.86rem; }
 
 .image-box{
-  border:1px dashed #779a94; border-radius:14px;
-  background:#f8fcfc; padding:10px;
+  border:1px dashed #CBD5E1; border-radius:14px;
+  background:#F8FAFC; padding:10px;
 }
 .image-box img{ width:100%; border-radius:12px; display:block; }
 
 .info-list{ display:flex; flex-direction:column; gap:8px; }
 .info-row{
   display:flex; justify-content:space-between; gap:12px;
-  padding:8px 10px; border:1px solid #779a94;
-  border-radius:14px; background:#f8fcfc;
+  padding:8px 10px; border:1px solid #CBD5E1;
+  border-radius:14px; background:#F8FAFC;
 }
 .info-row .k{ color:var(--muted); font-size:0.86rem; }
 .info-row .v{ font-weight:800; text-align:right; }

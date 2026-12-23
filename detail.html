@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <title>매물 상세 - 하이탑부동산</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261110-tone4" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261223-hitop-all1" />
 <script src="assets/js/storage.js?v=20261208-contacts1"></script>
 <script src="assets/js/commercial-address-three-columns.js?v=20261203-auto2"></script>
-<script src="assets/js/office-brand.js?v=20261201-logo1"></script>
+<script src="assets/js/office-brand.js?v=20261223-hitop-all1"></script>
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/js/auth.js?v=20261128-sso"></script>
@@ -15,8 +15,8 @@
 <style>
 .apartment-listing-form[hidden], [id$="nonApartmentFields"][hidden]{display:none!important}
 .apartment-listing-form .um-section{border-radius:10px;overflow:hidden;margin:10px 0;background:#ffffff}
-.apartment-listing-form .um-section-title{padding:6px 10px;font-weight:700;font-size:.82rem;background:var(--gold,#25675f);color:#ffffff}
-.apartment-listing-form .sale .um-section-title{background:var(--gold,#25675f)}
+.apartment-listing-form .um-section-title{padding:6px 10px;font-weight:700;font-size:.82rem;background:var(--gold,#1E3A5F);color:#ffffff}
+.apartment-listing-form .sale .um-section-title{background:var(--gold,#1E3A5F)}
 .apartment-listing-form .umgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;padding:10px}
 .apartment-listing-form .umfield{min-width:0}
 .apartment-listing-form label{display:block;font-size:.76rem;margin-bottom:4px;color:var(--text-muted)}
@@ -35,7 +35,7 @@
 .apartment-listing-form .apt-picker-row [hidden]{display:none!important}
 .apartment-listing-form .apt-auto-note{font-weight:400;font-size:.72rem;color:var(--gold);margin-left:4px}
 .apartment-listing-form .apt-more{padding:10px 14px}
-.apartment-listing-form .apt-more>summary{cursor:pointer;color:#25675f;font-size:.85rem}
+.apartment-listing-form .apt-more>summary{cursor:pointer;color:#1E3A5F;font-size:.85rem}
 .apartment-listing-form .apt-more>.um-section{margin:10px -14px 0}
 @media(max-width:650px){.apartment-listing-form .apt-picker-row{grid-template-columns:minmax(0,1fr)}}
 .apartment-listing-form .price-grid-5{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -52,24 +52,24 @@
 .apartment-details-column .owner-contact-row{grid-template-columns:90px minmax(0,1fr) 64px minmax(46px,.4fr)}
 .apartment-details-column .owner-contact-row .ipt-value{white-space:nowrap}
 .apartment-memo-section .ipt-value{max-height:120px;overflow-y:auto}
-.apartment-info-table{border:1px solid #779a94;border-radius:10px;overflow:hidden}
+.apartment-info-table{border:1px solid #CBD5E1;border-radius:10px;overflow:hidden}
 .apartment-info-row{display:grid;grid-template-columns:repeat(var(--pairs),minmax(96px,128px) minmax(0,1fr))}
 .apartment-info-row.apartment-unit-row{grid-template-columns:64px minmax(50px,.7fr) 68px minmax(155px,1.4fr) 60px minmax(70px,.8fr) 56px minmax(50px,.6fr)}
-.apartment-info-row>div{min-width:0;padding:8px 10px;border-bottom:1px solid #779a94;line-height:1.5;box-sizing:border-box}
+.apartment-info-row>div{min-width:0;padding:8px 10px;border-bottom:1px solid #CBD5E1;line-height:1.5;box-sizing:border-box}
 .apartment-info-row:last-child>div{border-bottom:0}
-.apartment-info-row .ipt-label{display:flex;align-items:center;color:var(--gold);background:#ffffff;font-size:.82rem;font-weight:700;border-right:1px solid #779a94}
+.apartment-info-row .ipt-label{display:flex;align-items:center;color:var(--gold);background:#ffffff;font-size:.82rem;font-weight:700;border-right:1px solid #CBD5E1}
 .apartment-info-row .ipt-value{display:flex;align-items:center;background:#ffffff;font-size:.88rem;overflow-wrap:anywhere;white-space:pre-wrap}
 .apartment-info-row[style="--pairs:1"] .ipt-value{display:block}
 .apartment-detail-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 24px}
 .apartment-title-name{line-height:1.4}
-.apartment-title-unit{display:inline-flex;align-items:baseline;gap:18px;color:var(--text-main,#234c49);white-space:nowrap;line-height:1.3}
+.apartment-title-unit{display:inline-flex;align-items:baseline;gap:18px;color:var(--text-main,#0F172A);white-space:nowrap;line-height:1.3}
 .apartment-unit-part{display:inline-flex;align-items:baseline;gap:4px}
 .apartment-unit-part strong{font-size:1.6rem;font-weight:750;letter-spacing:-.02em}
 .apartment-unit-part small{font-size:1rem;font-weight:600;color:var(--text-muted)}
 .apartment-unit-action{gap:8px;flex-wrap:wrap}
 .apartment-info-row .ipt-value.apartment-unit-action{padding-right:6px}
-.apartment-autofill-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;min-height:28px;padding:4px 8px;border:1px solid rgba(37,103,95,0.5);border-radius:6px;background:rgba(37,103,95,0.09);color:var(--gold);font-family:inherit;font-size:.74rem;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
-.apartment-autofill-btn:hover{background:rgba(37,103,95,0.17);border-color:rgba(37,103,95,0.5)}
+.apartment-autofill-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;min-height:28px;padding:4px 8px;border:1px solid rgba(30,58,95,0.5);border-radius:6px;background:rgba(30,58,95,0.09);color:var(--gold);font-family:inherit;font-size:.74rem;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.apartment-autofill-btn:hover{background:rgba(30,58,95,0.17);border-color:rgba(30,58,95,0.5)}
 .apartment-autofill-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .apartment-autofill-btn:disabled{opacity:.6;cursor:wait}
 .apartment-autofill-btn svg{width:13px;height:13px;flex-shrink:0}
@@ -81,11 +81,11 @@
 .owner-customer-link, .owner-customer-link:visited {
   display:inline-flex; align-items:center; justify-content:center;
   margin:6px 8px 0 0; padding:8px 14px; border-radius:8px;
-  color:#25675f; background:#ffffff; border:1px solid #5f8780;
+  color:#1E3A5F; background:#ffffff; border:1px solid #94A3B8;
   font-size:13px; font-weight:700; text-decoration:none;
 }
-.owner-customer-link:hover { color:#234c49; background:#ffffff; border-color:#5f8780; }
-.owner-customer-link:focus-visible { outline:2px solid #5f8780; outline-offset:3px; }
+.owner-customer-link:hover { color:#0F172A; background:#ffffff; border-color:#94A3B8; }
+.owner-customer-link:focus-visible { outline:2px solid #94A3B8; outline-offset:3px; }
 
 .tenant-info-section > summary { cursor:pointer; margin-bottom:0; }
 .tenant-info-section[open] > summary { margin-bottom:12px; }
@@ -173,7 +173,7 @@ html[data-office-theme="ktop"] .apartment-listing-form select,
 html[data-office-theme="ktop"] .apartment-listing-form textarea {background:#fff;color:#234c49;border:1px solid #b5c6dc;border-radius:7px;color-scheme:light;}
 html[data-office-theme="ktop"] .apartment-listing-form summary {color:#234c49!important;}
 #owner_memo:focus,#edit_owner_memo:focus,.apartment-listing-form input:focus,.apartment-listing-form textarea:focus {outline:2px solid #6ca0e1;outline-offset:1px;}
-#edit_internalInfoGrid {padding:14px;border:1px solid var(--border-slate);border-radius:10px;background:rgba(37,103,95,0.08);}
+#edit_internalInfoGrid {padding:14px;border:1px solid var(--border-slate);border-radius:10px;background:rgba(30,58,95,0.08);}
 </style>
 <style>
 #owner_name[hidden],#owner_phone1[hidden],#edit_owner_name[hidden],#edit_owner_phone1[hidden],.field>label[hidden],.field[hidden] {display:none!important;}
@@ -198,7 +198,7 @@ html[data-office-theme="ktop"] .page > .card > .card-title {background:#e7effb;c
 <style>
 .detail-confirm-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:14px;}
 .detail-confirm-row b{font-weight:700;}
-.confirm-fresh{color:#17703a;font-weight:700;}.confirm-stale{color:#b42318;font-weight:700;}.confirm-old{color:#b42318;font-weight:800;}.confirm-none{color:#234c49;font-weight:600;}
+.confirm-fresh{color:#17703a;font-weight:700;}.confirm-stale{color:#b42318;font-weight:700;}.confirm-old{color:#b42318;font-weight:800;}.confirm-none{color:#0F172A;font-weight:600;}
 </style>
 <style id="aptFormCompact">
 /* 아파트 입력 폼: 세로 공간 줄이기 (기본정보 3줄 배치, 제목줄 버튼) */
@@ -206,7 +206,7 @@ html[data-office-theme="ktop"] .page > .card > .card-title {background:#e7effb;c
 .apartment-listing-form .umgrid{padding:8px 10px;gap:6px 10px}
 .apartment-listing-form label{margin-bottom:3px}
 .apartment-listing-form .um-section-title.apt-title-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.apartment-listing-form .um-section-title .apt-title-btn{background:#ffffff;color:var(--gold,#25675f);border:1px solid rgba(255,255,255,.75);border-radius:8px;cursor:pointer;font-weight:700}
+.apartment-listing-form .um-section-title .apt-title-btn{background:#ffffff;color:var(--gold,#1E3A5F);border:1px solid rgba(255,255,255,.75);border-radius:8px;cursor:pointer;font-weight:700}
 html[data-office-theme="ktop"] .apartment-listing-form .um-section-title .apt-title-btn{background:#ffffff;color:#233f5d;border:1px solid #9fb3cc}
 @media(min-width:1000px){
   .apartment-listing-form>.um-section.sale:first-child .umgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -222,9 +222,9 @@ html[data-office-theme="ktop"] .apartment-listing-form .um-section-title .apt-ti
 /* 분양권 전매 정보를 거래·가격 박스 안에 합친 모양 */
 .apartment-listing-form .presale-merged{padding:0 10px 10px}
 .apartment-listing-form .presale-merged .umgrid{padding:6px 0 0}
-.apartment-listing-form .apt-subtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 2px;padding:8px 0 4px;border-top:1px solid var(--border-slate,#7f95a9);font-weight:700;font-size:.85rem;color:var(--gold,#25675f)}
+.apartment-listing-form .apt-subtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 2px;padding:8px 0 4px;border-top:1px solid var(--border-slate,#7f95a9);font-weight:700;font-size:.85rem;color:var(--gold,#1E3A5F)}
 html[data-office-theme="ktop"] .apartment-listing-form .apt-subtitle{color:#233f5d;border-top-color:#9fb3cc}
-.apartment-listing-form .apt-subtitle .apt-title-btn{background:#ffffff;color:var(--gold,#25675f);border:1px solid var(--gold,#25675f);border-radius:8px;cursor:pointer;font-weight:700}
+.apartment-listing-form .apt-subtitle .apt-title-btn{background:#ffffff;color:var(--gold,#1E3A5F);border:1px solid var(--gold,#1E3A5F);border-radius:8px;cursor:pointer;font-weight:700}
 html[data-office-theme="ktop"] .apartment-listing-form .apt-subtitle .apt-title-btn{color:#233f5d;border-color:#9fb3cc}
 </style>
 <style id="editCompactStyle">/* 매물 수정창 세로 간격 압축 */
@@ -362,7 +362,7 @@ html body .listing-info-table .ipt-value.hl-use.hl-use{background:#f3edfb!import
 <style id="em-redesign">
 /* 매물 수정창 재디자인(detail.html 수정창 · 호실 수정창의 매물 탭) */
 html body #editModal{--em-accent:#1767d2;--em-soft:#eaf2ff;--em-ink:#1e293b;--em-sub:#475569;--em-mute:#64748b;--em-line:#e2e8f0}
-html[data-office-theme='hitop'] #editModal{--em-accent:#25675f;--em-soft:#e6f2ef}
+html[data-office-theme='hitop'] #editModal{--em-accent:#1E3A5F;--em-soft:#EEF2F7}
 html body #editModal .modal-box{border-radius:12px!important;border:1px solid var(--em-line)!important;background:#fff!important;box-shadow:0 20px 50px rgba(15,23,42,.22)!important}
 html body #editModal .edit-modal-header{border-bottom:1px solid var(--em-line)!important;background:#f6f8fb!important;padding:12px 20px!important}
 html body #editModal .edit-modal-header .modal-title{font-size:16px!important;font-weight:800!important;color:var(--em-ink)!important}
