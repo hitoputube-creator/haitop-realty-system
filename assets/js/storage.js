@@ -27,8 +27,8 @@ if (OfficeConfig.id === 'ktop') {
   style.textContent='[data-homepage-only],.image-public-check{display:none!important}';
   document.head.appendChild(style);
   // 12-23 하이탑 디자인 변경이 케이탑에 번지지 않게: 예전 기본값(tokens.css)과 예전 위치도 스타일을 쓴다.
-  document.documentElement.classList.add('ktop-office');
-  document.querySelectorAll('link[rel="stylesheet"][href*="assets/css/shop-location.css"]').forEach(function(link){
+  if (document.documentElement && document.documentElement.classList) document.documentElement.classList.add('ktop-office');
+  if (typeof document.querySelectorAll === 'function') document.querySelectorAll('link[rel="stylesheet"][href*="assets/css/shop-location.css"]').forEach(function(link){
     link.href = link.getAttribute('href').replace(/shop-location\.css(\?[^"']*)?/, 'shop-location-ktop.css?v=20261223-ktop-keep1');
   });
 }
