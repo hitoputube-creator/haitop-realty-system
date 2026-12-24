@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>하이탑부동산 | 상가 위치도</title>
   <link rel="stylesheet" as="style" crossorigin href="assets/css/pretendard.css?v=20261224-font1">
-  <link rel="stylesheet" href="assets/css/shop-location.css?v=20261223-hitop-all1">
-  <script src="assets/js/storage.js?v=20261006-ktop-diary1"></script>
+  <link rel="stylesheet" href="assets/css/shop-location.css?v=20261224-unk1">
+  <script src="assets/js/storage.js?v=20261224-unk1"></script>
 <script src="assets/js/office-brand.js?v=20261224-bar2"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -74,7 +74,7 @@
       <label>건물·호실·소유주<input type="search" name="q" placeholder="검색어"></label>
       <label>건물<select name="building"><option value="">전체</option></select></label>
       <label>층<select name="floor"><option value="">전체</option></select></label>
-      <label>상태<select name="status"><option value="">전체</option><option>공실</option><option>임차중</option><option>매매가능</option><option>계약진행</option></select></label>
+      <label>상태<select name="status"><option value="">전체</option><option>공실</option><option>임차중</option><option>매매가능</option><option>계약진행</option><option>미확인</option></select></label>
       <label>업종<select name="biz"><option value="">전체</option></select></label>
       <label>보증금 (만원)<span class="pair"><input type="number" name="depMin" min="0" placeholder="최소"><input type="number" name="depMax" min="0" placeholder="최대"></span></label>
       <label>월세 (만원)<span class="pair"><input type="number" name="rentMin" min="0" placeholder="최소"><input type="number" name="rentMax" min="0" placeholder="최대"></span></label>
@@ -97,7 +97,7 @@
   <div class="dialog-head"><h2 id="unitTitle"></h2><button type="button" class="shop-btn" id="unitClose" aria-label="닫기">×</button></div>
   <p id="unitMessage" class="shop-message" role="status"></p>
   <form id="unitForm" class="unit-form">
-    <label>상태<select name="공실여부"><option>공실</option><option>임차중</option><option>매매가능</option><option>계약진행</option></select></label>
+    <label>상태<select name="공실여부"><option>공실</option><option>임차중</option><option>매매가능</option><option>계약진행</option><option>미확인</option></select></label>
     <label>업종<input name="현업종" list="bizList" placeholder="목록에서 고르거나 직접 입력"></label>
     <label>소유주<input name="소유주"></label>
     <label>연락처<input name="연락처" type="tel"></label>
@@ -120,7 +120,7 @@
 <script src="assets/js/unjeong-map.js?v=20261003-shared-map-1"></script>
 <script src="assets/js/naver-links.js?v=20261006-residential-maps-1"></script>
 <script src="assets/js/resource-rooms.js?v=20261006-residential-maps-1"></script>
-<script src="assets/js/shop-location.js?v=20261210-fi1"></script>
+<script src="assets/js/shop-location.js?v=20261224-unk1"></script>
 <script src="assets/js/shop-block-links.js?v=20261119-f4"></script>
 </body>
 </html>

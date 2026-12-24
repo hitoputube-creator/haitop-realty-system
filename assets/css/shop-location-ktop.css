@@ -45,7 +45,7 @@ select, input, textarea { border:1px solid #779a94; border-radius:7px; padding:8
 .result-table tbody tr { cursor:pointer; }
 .result-table tbody tr:hover { background:#ffffff; }
 .tag { display:inline-block; padding:1px 7px; border-radius:20px; font-size:.75rem; border:1px solid currentColor; }
-.tag.vacant { color:var(--red); } .tag.rent { color:var(--green); } .tag.sale { color:var(--gold); } .tag.contract { color:#234c49; }
+.tag.vacant { color:var(--red); } .tag.unknown { color:#64748b; } .tag.rent { color:var(--green); } .tag.sale { color:var(--gold); } .tag.contract { color:#234c49; }
 .stale { color:#b42318; } .old { color:var(--red); }
 small.sub { display:block; color:var(--muted); font-size:.74rem; }
 .unit-dialog { width:min(640px,94vw); border:1px solid var(--gold); border-radius:12px; background:var(--navy2); color:var(--text); padding:16px; }

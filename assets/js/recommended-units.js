@@ -236,6 +236,11 @@
   // 표 머리글을 눌러 정렬한다 (한 번 = 오름차순, 다시 = 내림차순). 값이 없는 줄은 항상 맨 아래.
   const SORT_DEFAULT = { building: 1, room: 1, biz: 1, price: 1, rent: 1, yield: -1, status: 1 };
   let sortKey = 'yield', sortDir = -1;
+  function occupancy(u) {
+    if (u.공실여부) return u.공실여부;
+    const biz = String(u.현업종 || '').trim();
+    return biz && !/^(-|없음|미확인)$|공실/.test(biz) ? '임차중' : '미확인'; // 비어 있으면 공실로 단정하지 않는다(건물 상세와 같은 기준)
+  }
   const sortVal = {
     building: e => e.b.name,
     room: e => roomSortKey(e.item.room),
@@ -243,7 +248,7 @@
     price: e => price(e.item.u),
     rent: e => rent(e.item.u),
     yield: e => (e.y ? e.y.v : null),
-    status: e => e.item.u.공실여부 || '공실'
+    status: e => occupancy(e.item.u)
   };
   function sortList(list) {
     const val = sortVal[sortKey];
@@ -281,7 +286,7 @@
     const yd = el('td', 'num');
     if (y) { const s = el('span', 'yield', y.v.toFixed(1) + '%'); if (y.calc) s.append(el('small', '', '계산')); yd.append(s); } else yd.textContent = '—';
     tr.append(yd);
-    const st = u.공실여부 || '공실';
+    const st = occupancy(u);
     const std = el('td'); std.append(el('span', 'sbadge ' + st, st)); tr.append(std);
 
     const act = el('div', 'act');
@@ -498,7 +503,7 @@
       const u = item.u, tr = document.createElement('tr');
       tr.append(el('td', '', b.name), el('td', 'ctr', roomLabel(item.room)), el('td', '', u.현업종 || '—'), el('td', 'num', eok(price(u))),
         el('td', 'num', eok(deposit(u)) + ' / ' + (rent(u) === null ? '—' : rent(u).toLocaleString('ko-KR') + '만')),
-        el('td', 'num y', y ? y.v.toFixed(1) + '%' : '—'), el('td', 'ctr', u.공실여부 || '—'));
+        el('td', 'num y', y ? y.v.toFixed(1) + '%' : '—'), el('td', 'ctr', occupancy(u)));
       tb.append(tr);
     });
     t.append(thead, tb); sec.append(t); area.append(sec);
@@ -550,7 +555,7 @@
     box.append(kpi);
 
     const basic = el('div', 'dt-sec');
-    basic.append(el('h3', '', '호실 정보'), kv('업종', u.현업종 || '—'), kv('상태', u.공실여부 || '공실'));
+    basic.append(el('h3', '', '호실 정보'), kv('업종', u.현업종 || '—'), kv('상태', occupancy(u)));
     const sale = areaText(u, '분양'), excl = areaText(u, '전용');
     if (sale) basic.append(kv('분양면적', sale));
     if (excl) basic.append(kv('전용면적', excl));

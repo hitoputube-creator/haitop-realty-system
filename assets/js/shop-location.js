@@ -9,7 +9,7 @@
   const requestedId = new URLSearchParams(location.search).get('id');
   const PY = 3.30579;
   const DEFAULT_BIZ = ['카페', '일반음식점', '주점', '병원·의원', '약국', '학원', '편의점·마트', '미용·뷰티', '부동산', '사무실', '기타'];
-  const STATUS_CLASS = { '공실':'vacant', '임차중':'rent', '매매가능':'sale', '계약진행':'contract' };
+  const STATUS_CLASS = { '공실':'vacant', '임차중':'rent', '매매가능':'sale', '계약진행':'contract', '미확인':'unknown' };
   const FILTER_KEY = prefix + 'Location.savedFilters.v1';
 
   let buildings = [];   // { id, name, address, record, floors }
@@ -155,7 +155,12 @@
   }
   function hasListing(unit) { return Boolean(String(unit.listing_id || '').trim()); }
 
-  function status(u) { return u.공실여부 || '공실'; }
+  function status(u) {
+    if (u.공실여부) return u.공실여부;
+    if (residential) return '공실';
+    const biz = String(u.현업종 || '').trim();
+    return biz && !/^(-|없음|미확인)$|공실/.test(biz) ? '임차중' : '미확인'; // 비어 있으면 공실로 단정하지 않는다(건물 상세와 같은 기준)
+  }
   function deposit(u) { return num(u.현_보증금 ?? u.보증금); }
   function rent(u) { return num(u.현_월세 ?? u.월차임); }
   function roomLabel(r) { return r.endsWith('호') ? r : r + '호'; }
@@ -552,7 +557,7 @@
       cell(tr, hasOwnerContact(u) ? '확보' : '미등록');
       const listingCell = cell(tr, hasListing(u) ? '' : '미등록');
       if (hasListing(u)) { const link = document.createElement('a'); link.textContent = '매물보기'; link.href = 'detail.html?id=' + encodeURIComponent(u.listing_id); link.addEventListener('click', event => event.stopPropagation()); listingCell.appendChild(link); }
-      cell(tr, u.현업종 || (status(u) === '공실' ? '공실' : '미입력'));
+      cell(tr, u.현업종 || (/^(공실|미확인)$/.test(status(u)) ? status(u) : '미입력'));
       cell(tr, area(u.전용_평));
       cell(tr, won(u.분양가));
       cell(tr, `${won(deposit(u))} / ${won(rent(u))}`);
@@ -657,7 +662,7 @@
       const link = val('도면링크');
       if (link && !/^https?:\/\//i.test(link)) throw new Error('도면 링크는 http:// 또는 https:// 로 시작해야 합니다.');
       values = {
-        공실여부: val('공실여부'), 현업종: val('현업종') || null, 소유주: val('소유주') || null, 연락처: val('연락처') || null,
+        공실여부: val('공실여부') === '미확인' ? null : val('공실여부'), 현업종: val('현업종') || null, 소유주: val('소유주') || null, 연락처: val('연락처') || null,
         현_보증금: numOrNull('현_보증금'), 현_월세: numOrNull('현_월세'), 분양가: numOrNull('분양가'),
         전용_평: numOrNull('전용_평') === null ? null : Math.round(numOrNull('전용_평') * 100) / 100,
         분양_평: numOrNull('분양_평') === null ? null : Math.round(numOrNull('분양_평') * 100) / 100,
