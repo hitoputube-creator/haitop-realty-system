@@ -35,7 +35,7 @@ html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-
   display: none !important;
 }
 
-/* 좌측 브랜드: 하늘색 세로 포인트선 + 32px K 로고 + 제목/부제 */
+/* 좌측 브랜드: 하늘색 세로 포인트선 + 32px 금색 KT 로고 + 제목/부제 */
 html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body > header.office-slim-bar .office-bar-brand {
   display: flex !important;
   align-items: center !important;
@@ -57,21 +57,21 @@ html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-
   min-width: 32px !important;
   flex: 0 0 32px !important;
   box-sizing: border-box !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
-  border-radius: 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-  background: rgba(255, 255, 255, 0.13) !important;
+  background: url("../images/ktop-logo.png?v=20261224") center/contain no-repeat !important;
   box-shadow: none !important;
-  color: #FFFFFF !important;
-  font-size: 17px !important;
+  color: transparent !important;
+  font-size: 0 !important;
   font-weight: 750 !important;
   line-height: 1 !important;
   overflow: hidden !important;
 }
 html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body > header.office-slim-bar :is(.logo-icon, .logo)::before {
-  content: "K" !important;
-  color: #FFFFFF !important;
+  content: none !important;
+  color: transparent !important;
   font-size: 17px !important;
   font-weight: 750 !important;
   line-height: 1 !important;
@@ -271,8 +271,8 @@ html.customer-embedded body > header.office-slim-bar {
 
 /* hh-bar를 쓰면서 office 표시가 없는 화면(수익 추천 등)도 케이탑 색으로 맞춘다 */
 html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body header.hh-bar { --hh-bg: #152960; --hh-accent: #a9c5f2; background: #152960; }
-html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body header.hh-bar .hh-mark { display: grid; place-items: center; background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .35); }
-html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body header.hh-bar .hh-mark::before { content: "K"; color: #fff; font-size: 17px; font-weight: 750; line-height: 1; }
+html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body header.hh-bar .hh-mark { background: url("../images/ktop-logo.png?v=20261224") center/contain no-repeat; border: 0; border-radius: 0; }
+html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body header.hh-bar .hh-mark::before { content: none; }
 
 /* 자료관리 화면의 자료 종류 선택칸: 둘째 줄을 통째로 차지하던 것을 제목과 메뉴 사이 한 칸으로 줄인다 */
 html.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar.ktop-navy-bar body > header.office-slim-bar .resource-switch-row { order: 1 !important; flex: 0 0 auto !important; width: auto !important; margin: 0 0 0 auto !important; }

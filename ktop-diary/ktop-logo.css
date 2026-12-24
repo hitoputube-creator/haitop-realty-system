@@ -1,0 +1,4 @@
+/* 케이탑 업무일지 로고: 금색 바탕 남색 KT (2026-12-24). 원본 src/ktop/ktop.css에도 같은 내용이 있다. */
+header.hh-bar .hh-mark,.kt-mark,.wd-brand-mark{background:url("ktop-logo.png?v=20261224") center/contain no-repeat!important;border:0!important;border-radius:0!important;color:transparent!important;font-size:0!important}
+header.hh-bar .hh-mark::after,.kt-mark::after{content:none!important}
+.kt-mark{width:64px;height:64px}

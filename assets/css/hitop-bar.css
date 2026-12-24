@@ -132,10 +132,9 @@ header.hh-bar .hh-duet::before{content:"";width:6px;height:6px;border-radius:50%
 
 
 /* ===== 매물관리 저장소에서만 덧붙인 부분 ===== */
-/* 케이탑(KTOP) 화면은 남색 바 + K 글자 로고 */
+/* 케이탑(KTOP) 화면은 남색 바 + 금색 KT 로고 */
 html[data-office-theme="ktop"] header.hh-bar{--hh-bg:#152960;--hh-accent:#a9c5f2;background:#152960}
-html[data-office-theme="ktop"] header.hh-bar .hh-mark{display:grid;place-items:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35)}
-html[data-office-theme="ktop"] header.hh-bar .hh-mark::before{content:"K";color:#fff;font-size:17px;font-weight:750;line-height:1}
+html[data-office-theme="ktop"] header.hh-bar .hh-mark{background:url("../images/ktop-logo.png?v=20261224") center/contain no-repeat;border:0;border-radius:0}
 html[data-office-theme="ktop"] header.hh-bar .hh-btn.active{color:#152960}
 
 /* 통합관리 안에 고객관리가 끼워져 열릴 때는 바를 숨긴다 */

@@ -16,7 +16,11 @@ html[data-office] body.property-main-page > header.topbar#commonHeader .brand-ma
   width:32px!important; height:32px!important; min-width:32px!important; flex:0 0 32px!important;
   border-radius:8px!important; font-size:18px!important;
 }
-/* Restore the original gold HT image without changing the KTOP K mark. */
+/* Gold mark images: HT for HITOP, KT for KTOP. */
+html[data-office="ktop"] body.property-main-page > header.topbar#commonHeader .brand-mark {
+  background:url("../images/ktop-logo.png?v=20261224") center/contain no-repeat!important;
+  border:0!important; border-radius:0!important; color:transparent!important; font-size:0!important;
+}
 html[data-office="hitop"] body.property-main-page > header.topbar#commonHeader .brand-mark {
   background:url("../images/hitop-logo.png?v=20261201") center/contain no-repeat!important;
   border:0!important; color:transparent!important; font-size:0!important;

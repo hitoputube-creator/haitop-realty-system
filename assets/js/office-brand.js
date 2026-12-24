@@ -74,11 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
   (document.head || document.documentElement).appendChild(st);
 })();
 
-// 하이탑 전용: 상단 로고를 하이탑 로고 이미지(금색 바탕 남색 HT)로 바꾼다. 케이탑은 그대로 둔다.
+// 상단 로고를 사무실별 로고 이미지(금색 바탕에 남색 글자, 하이탑 HT / 케이탑 KT)로 바꾼다.
 (function () {
-  if (OfficeConfig.id === "ktop") return;
   if (document.getElementById("hitop-logo-image-style")) return;
-  const LOGO = "https://hitoputube-creator.github.io/haitop-realty-system/assets/images/hitop-logo.png?v=20261201";
+  const LOGO = "https://hitoputube-creator.github.io/haitop-realty-system/assets/images/" + (OfficeConfig.id === "ktop" ? "ktop-logo.png?v=20261224" : "hitop-logo.png?v=20261201");
   const P0 = "html:root body ";
   const list = [".header .logo-icon", ".topbar .logo-icon", ".topbar .logo", ".brand-mark", ".topbar .brand-mark", ".ph-logo"];
   const sels = suffix => list.map(s => P0 + s + suffix).join(",");
@@ -111,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const link = document.createElement("link");
     link.id = pre + "-unified-header-css";
     link.rel = "stylesheet";
-    link.href = isKtop ? "assets/css/ktop-unified-header.css?v=20261224-bar2" : "assets/css/hitop-unified-header.css?v=20261224-bar2";
+    link.href = isKtop ? "assets/css/ktop-unified-header.css?v=20261224-kt1" : "assets/css/hitop-unified-header.css?v=20261224-bar2";
     (document.head || document.documentElement).appendChild(link);
   }
 
