@@ -192,3 +192,42 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 })();
 
+// 케이탑 화면에는 어디서나 케이탑 업무센터로 돌아가는 버튼을 상단 메뉴 맨 앞에 둔다 (2026-12-24 소장님 요청).
+// 이미 버튼이 있는 화면(매물관리 첫 화면·공통 메뉴)은 건너뛴다. 하이탑 화면에는 아무것도 하지 않는다.
+(function () {
+  if (OfficeConfig.id !== "ktop") return;
+  if (/(login|reset-password|property-print|content-studio|scheduler-app)\.html$/i.test(location.pathname)) return;
+  const CENTER = "https://hitoputube-creator.github.io/hitop-ai-workcenter/ktop.html";
+  function add() {
+    if (!document.body || window.top !== window.self || document.documentElement.classList.contains("customer-embedded")) return;
+    const links = [...document.querySelectorAll('a[href^="' + CENTER + '"]')];
+    if (links.some(a => !a.hidden)) return;
+    const hdr = document.querySelector("header.hh-bar, header#commonHeader, header.office-slim-bar, header.an-topbar, body > header, .page > header, main > header");
+    if (!hdr) {
+      // 상단바가 없는 상가 블록 화면은 '상가 위치도로' 버튼 옆에 둔다
+      const back = document.querySelector(".wrap .top .back");
+      if (back) {
+        const b = document.createElement("a");
+        b.href = CENTER; b.textContent = "업무센터"; b.className = "back"; b.title = "케이탑 업무센터";
+        back.after(b);
+      }
+      return;
+    }
+    if (hdr.querySelector("#mainNav")) return;
+    const nav = hdr.querySelector(".hh-actions, .main-nav, .top-actions, .actions, .shop-nav, .status-header-links, .nav");
+    const near = (nav || hdr).querySelector("a:not(.brand):not(.hh-brand):not(.shop-brand)");
+    const a = document.createElement("a");
+    a.href = CENTER;
+    a.textContent = "업무센터";
+    a.title = "케이탑 업무센터";
+    if (near) a.className = near.className.replace(/\b(active|current|on|primary|is-active|ico-home|ico-list)\b/g, "").trim();
+    if (nav) nav.prepend(a);
+    else {
+      a.style.cssText = "margin-left:auto;display:inline-flex;align-items:center;height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.28);border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap";
+      hdr.appendChild(a);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  // 메뉴를 나중에 그리는 화면도 있어 한 번 더 확인한다.
+  window.addEventListener("load", () => setTimeout(add, 300));
+})();
