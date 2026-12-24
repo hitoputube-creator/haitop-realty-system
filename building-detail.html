@@ -1155,7 +1155,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/js/auth.js?v=20261128-sso"></script>
 <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-<script src="assets/js/clean-plan.js?v=20261224-4"></script>
+<script src="assets/js/clean-plan.js?v=20261224-5"></script>
 <script src="assets/js/unit-row-highlights.js?v=20261116-highlight4"></script>
 <script src="assets/js/resource-rooms.js?v=20260930-category-drag"></script>
 <script src="assets/js/naver-links.js?v=20261006-apartment-base-1"></script>
@@ -1625,7 +1625,9 @@ async function prepareCleanPlans(floors) {
   host.onpaint = () => renderFloors(floors);
 }
 function cleanFloorOf(floor) {
-  return cleanPlanSet && CleanPlan.mode() === 'clean' ? CleanPlan.floorOf(cleanPlanSet, CleanPlan.keyOf(floor.floor_number)) : null;
+  if (!cleanPlanSet || CleanPlan.mode() !== 'clean') return null;
+  const keys = CleanPlan.keysOf(floor.floor_number), key = keys.find(k => CleanPlan.floorOf(cleanPlanSet, k));
+  return key ? Object.assign(CleanPlan.floorOf(cleanPlanSet, key), { sample: keys.length > 1 ? key : '' }) : null;
 }
 async function loadFloors() {
   try {
@@ -1734,7 +1736,7 @@ function renderFloors(floors) {
       ${previewHtml}
       ${apartmentBuildingMode ? renderPlanAreas(f) : ''}
       <div class="floor-card-foot">
-        <span class="floor-badge">${badge}</span>
+        <span class="floor-badge">${badge}</span>${clean && clean.sample ? `<span style="font-size:12px;color:var(--text-muted)">${clean.sample}층 호실로 표시</span>` : ''}
         ${f.source_pdf_url && /^https:\/\//i.test(f.source_pdf_url) ? `<a class="floor-status-link" href="${esc(f.source_pdf_url)}" target="_blank" rel="noopener noreferrer">원본 PDF 보기</a>` : ''}
         ${image && !apartmentBuildingMode ? `<a class="floor-status-link" href="floor-status.html?id=${encodeURIComponent(buildingId)}&floorId=${encodeURIComponent(f.id)}">현황보기</a>` : ''}
         <button type="button" class="floor-edit-btn" data-floor-id="${esc(f.id)}">수정</button>

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.CleanPlan) return;
-  var ROOT = 'assets/floor-plans/', VER = '20261224-4', KEY = 'realty_plan_view';
+  var ROOT = 'assets/floor-plans/', VER = '20261224-5', KEY = 'realty_plan_view';
   var indexPromise = null, plans = {}, memory = '';
   var COLOR = { '임차중': ['#eaf6ef', '#1f7a4d'], '공실': ['#fde9e6', '#c0392b'], '매매가능': ['#e6effb', '#2456a6'], '': ['#f3f5f8', '#64748b'] };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -27,6 +27,13 @@
     return f ? Object.assign({ url: ROOT + plan.dir + '/' + f.src + '?v=' + VER }, f) : null;
   }
   function keyOf(label) { var m = String(label || '').trim(); if (/지하|^[Bb]\d/.test(m) || /[~～\-]/.test(m)) return ''; m = m.match(/\d+/); return m ? m[0] : ''; }
+  /** 여러 층이 함께 쓰는 도면("3-4층", "5.7.8층")은 그 층들을 모두 돌려준다. */
+  function keysOf(label) {
+    var s = String(label || '').trim(), one = keyOf(s), r = s.match(/^(\d+)\s*[~～\-]\s*(\d+)\s*층?$/), out = [];
+    if (r) { for (var n = +r[1]; n <= +r[2] && out.length < 30; n++) out.push(String(n)); return out; }
+    if (/^\d+\s*층?(\s*[.,·/]\s*\d+\s*층?)+$/.test(s)) return s.match(/\d+/g);
+    return one ? [one] : [];
+  }
   function mode(next) {
     if (next) { memory = next; try { localStorage.setItem(KEY, next); } catch (e) {} }
     if (memory) return memory;
@@ -133,5 +140,5 @@
     });
     paint();
   }
-  window.CleanPlan = { find: find, floorOf: floorOf, keyOf: keyOf, mode: mode, markup: markup, briefing: briefing, toggle: toggle, COLOR: COLOR };
+  window.CleanPlan = { find: find, floorOf: floorOf, keyOf: keyOf, keysOf: keysOf, mode: mode, markup: markup, briefing: briefing, toggle: toggle, COLOR: COLOR };
 })();

@@ -13,6 +13,8 @@
     const text = String(label || '').trim();
     const basement = text.match(/(?:지하|[Bb])\s*(\d+)/);
     if (basement) return ['B' + basement[1]];
+    const list = text.match(/^\d+\s*층?(?:\s*[.,·/]\s*\d+\s*층?)+$/); // "5.7.8층", "5층,7층,8층"
+    if (list) return text.match(/\d+/g);
     const range = text.match(/(\d+)\s*[~～\-]\s*(\d+)/);
     if (range) {
       const first = Number(range[1]), last = Number(range[2]);
