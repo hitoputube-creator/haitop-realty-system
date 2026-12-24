@@ -3,10 +3,10 @@
 html{--nb-1:#1E3A5F;--nb-2:#2A5080;--nb-3:#3A679B}
 html:is([data-office-theme="ktop"],.ktop-navy-bar){--nb-1:#152960;--nb-2:#21408A;--nb-3:#3459B4}
 @media screen{
-  html body :is(#_nb#_nb,.btn-primary,.btn.primary,.shop-btn.primary,.blist-btn.primary,.status-button.primary,.ov-btn.primary,.action.primary,.ad-btn.main,.pf-btn.main,.gps-toolbar button[type="submit"],#sysRun,#dcApply,.wl-btn-primary):not(header *){
+  html body :is(#_nb#_nb,.btn-primary,.btn.primary,.shop-btn.primary,.blist-btn.primary,.status-button.primary,.ov-btn.primary,.action.primary,.ad-btn.main,.pf-btn.main,.gps-toolbar button[type="submit"],#sysRun,#dcApply,.wl-btn-primary,.ct-primary,.hr-btn.main):not(header *){
     background:linear-gradient(135deg,var(--nb-1),var(--nb-2) 55%,var(--nb-3)) border-box!important;
     border-color:transparent!important;color:#fff!important;
     box-shadow:0 2px 6px rgba(25,45,85,.18),inset 0 1px 0 rgba(255,255,255,.16)!important
   }
-  html body :is(#_nb#_nb,.btn-primary,.btn.primary,.shop-btn.primary,.blist-btn.primary,.status-button.primary,.ov-btn.primary,.action.primary,.ad-btn.main,.pf-btn.main,.gps-toolbar button[type="submit"],#sysRun,#dcApply,.wl-btn-primary):not(header *):hover:not(:disabled){filter:brightness(1.1)}
+  html body :is(#_nb#_nb,.btn-primary,.btn.primary,.shop-btn.primary,.blist-btn.primary,.status-button.primary,.ov-btn.primary,.action.primary,.ad-btn.main,.pf-btn.main,.gps-toolbar button[type="submit"],#sysRun,#dcApply,.wl-btn-primary,.ct-primary,.hr-btn.main):not(header *):hover:not(:disabled){filter:brightness(1.1)}
 }

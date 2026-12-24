@@ -24,16 +24,16 @@
   <style>
     .sp-wrap { margin: 16px 0 40px; }
     .sp-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
-    .sp-title { font-size:1.25rem; font-weight:800; color:#13201f; }
-    .sp-sub { font-size:.82rem; color:#6b7b79; }
+    .sp-title { font-size:1.25rem; font-weight:800; color:#0f172a; }
+    .sp-sub { font-size:.82rem; color:#64748b; }
     .sp-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:12px; }
-    .sp-bar select { width:auto!important; font:inherit; font-size:12px; border:1px solid #CBD5E1; border-radius:8px; padding:4px 10px; background:#fff; color:#1d2b2a; }
-    .sp-quick { border:1px dashed #9ec9c3; background:#f6fbfa; border-radius:12px; padding:10px 12px; margin-bottom:14px; }
-    .sp-quick textarea { width:100%; box-sizing:border-box; border:1px solid #CBD5E1; border-radius:8px; padding:8px 10px; font:inherit; font-size:13px; resize:vertical; background:#fff; color:#1d2b2a; }
-    .sp-empty { padding:40px 8px; color:#6b7b79; text-align:center; }
-    .sp-section-title { margin:18px 0 8px; font-size:.95rem; font-weight:700; color:#13201f; }
+    .sp-bar select { width:auto!important; font:inherit; font-size:12px; border:1px solid #CBD5E1; border-radius:8px; padding:4px 10px; background:#fff; color:#1e293b; }
+    .sp-quick { border:1px dashed #b5c7de; background:#f6f9fd; border-radius:12px; padding:10px 12px; margin-bottom:14px; }
+    .sp-quick textarea { width:100%; box-sizing:border-box; border:1px solid #CBD5E1; border-radius:8px; padding:8px 10px; font:inherit; font-size:13px; resize:vertical; background:#fff; color:#1e293b; }
+    .sp-empty { padding:40px 8px; color:#64748b; text-align:center; }
+    .sp-section-title { margin:18px 0 8px; font-size:.95rem; font-weight:700; color:#0f172a; }
   </style>
-  <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb1">
+  <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
 </head>
 <body class="resources-page" data-nav-active="tools">
 <div class="page">
@@ -54,7 +54,7 @@
     </div>
 
     <div class="sp-quick">
-      <div style="font-size:12px;color:#6b7b79;margin-bottom:4px">💬 카톡 내용을 붙여 넣으면 건물, 수수료, 기한을 읽어서 입력 창을 채워 드려요 (저장 전에 확인해요)</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:4px">💬 카톡 내용을 붙여 넣으면 건물, 수수료, 기한을 읽어서 입력 창을 채워 드려요 (저장 전에 확인해요)</div>
       <textarea id="spPaste" rows="3" placeholder="(월드18차) 대표님~ 이번 할인 물건 부동산 수수료 5%입니다 ..."></textarea>
       <div style="text-align:right;margin-top:6px"><button type="button" class="hr-btn" id="spRead">읽어서 입력 창 열기</button></div>
     </div>
@@ -64,7 +64,7 @@
   </div>
 </div>
 
-<script src="assets/js/building-records.js?v=20261107-zoom3"></script>
+<script src="assets/js/building-records.js?v=20261224-navy1"></script>
 <script>
 (function () {
   var HR = window.HitopRecords;

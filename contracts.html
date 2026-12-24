@@ -24,29 +24,29 @@
   <style>
     .ct-wrap { margin: 16px 0 40px; }
     .ct-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px; }
-    .ct-title { font-size:1.25rem; font-weight:800; color:#13201f; }
-    .ct-sub { font-size:.82rem; color:#6b7b79; }
+    .ct-title { font-size:1.25rem; font-weight:800; color:#0f172a; }
+    .ct-sub { font-size:.82rem; color:#64748b; }
     .ct-sp { flex:1; }
     .ct-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:12px; }
-    .ct-chip { border:1px solid #c9d6d4; background:#fff; color:#4b5c5a; border-radius:8px; padding:5px 12px; font:inherit; font-size:12.5px; cursor:pointer; }
+    .ct-chip { border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:8px; padding:5px 12px; font:inherit; font-size:12.5px; cursor:pointer; }
     .ct-chip.on { background:var(--ct-accent); border-color:var(--ct-accent); color:#fff; font-weight:700; }
-    .ct-search { width:auto !important; flex:0 1 280px; font:inherit; font-size:13px; border:1px solid #c9d6d4; border-radius:8px; padding:6px 10px; min-width:200px; background:#fff; color:#1d2b2a; }
-    .ct-btn { border:1px solid #c9d6d4; background:#fff; color:#1d2b2a; border-radius:8px; padding:6px 12px; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
-    .ct-btn:hover { background:#f2f7f6; }
+    .ct-search { width:auto !important; flex:0 1 280px; font:inherit; font-size:13px; border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px; min-width:200px; background:#fff; color:#1e293b; }
+    .ct-btn { border:1px solid #cbd5e1; background:#fff; color:#1e293b; border-radius:8px; padding:6px 12px; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .ct-btn:hover { background:#f1f5fa; }
     .ct-primary { background:var(--ct-accent); border-color:var(--ct-accent); color:#fff; }
     .ct-primary:hover { background:var(--ct-accent); filter:brightness(1.08); }
     .ct-danger { color:#b42318; }
     .ct-head, .ct-row { display:grid; grid-template-columns:82px 74px minmax(150px,1.5fr) minmax(72px,.6fr) 70px 70px 70px minmax(92px,.8fr) minmax(92px,.8fr) 98px; gap:6px 10px; align-items:center; }
-    .ct-head { font-size:11.5px; color:#6b7b79; padding:6px 10px; border-bottom:1px solid #dbe5e3; }
-    .ct-row { padding:12px 10px; border-bottom:1px solid #e6eeec; font-size:13.5px; background:#fff; }
-    .ct-row:hover { background:#f7fbfa; }
-    .ct-loc { font-weight:700; color:#13201f; text-decoration:none; }
+    .ct-head { font-size:11.5px; color:#64748b; padding:6px 10px; border-bottom:1px solid #dde4ee; }
+    .ct-row { padding:12px 10px; border-bottom:1px solid #e6ebf2; font-size:13.5px; background:#fff; }
+    .ct-row:hover { background:#f6f9fd; }
+    .ct-loc { font-weight:700; color:#0f172a; text-decoration:none; }
     a.ct-loc:hover { text-decoration:underline; }
-    .ct-small { color:#6b7b79; font-size:12px; }
+    .ct-small { color:#64748b; font-size:12px; }
     .ct-num { font-variant-numeric:tabular-nums; }
     .ct-soon { color:#b7791f; font-weight:700; }
     .ct-over { color:#b42318; font-weight:700; }
-    .ct-ho { display:inline-block; background:var(--ct-accent,#0f7b78); color:#fff; font-weight:800; padding:1px 8px; border-radius:7px; font-size:14px; margin:0 2px; white-space:nowrap; }
+    .ct-ho { display:inline-block; background:var(--ct-accent,#1E3A5F); color:#fff; font-weight:800; padding:1px 8px; border-radius:7px; font-size:14px; margin:0 2px; white-space:nowrap; }
     .ct-ho.done { background:#c9d3d1; color:#5d6b69; }
     .ct-endbox { display:inline-block; padding:4px 9px; border-radius:8px; font-weight:800; line-height:1.3; text-align:center; border:1px solid transparent; }
     .ct-endbox .ct-yr { color:inherit; opacity:.8; }
@@ -62,46 +62,53 @@
     .ct-deal.d-mae { background:#e8ecfb; color:#2f3fa8; border-color:#b9c3f0; }
     .ct-deal.d-etc { background:#f1f3f3; color:#5b6968; border-color:#d5dcdb; }
     .ct-chip.dwol.on { background:#0f766e; border-color:#0f766e; } .ct-chip.djeon.on { background:#b77700; border-color:#b77700; } .ct-chip.dmae.on { background:#3a4cc0; border-color:#3a4cc0; }
-    .ct-hsel { width:100%; font:inherit; font-size:11.5px; color:#4b5c5a; border:1px solid #c9d6d4; border-radius:6px; padding:2px 2px; background:#fff; cursor:pointer; }
+    .ct-hsel { width:100%; font:inherit; font-size:11.5px; color:#475569; border:1px solid #cbd5e1; border-radius:6px; padding:2px 2px; background:#fff; cursor:pointer; }
     .ct-hsel.on { border-color:var(--ct-accent); color:var(--ct-accent); font-weight:700; }
     .ct-hc { display:flex; gap:2px; align-items:center; }
     .ct-hc .ct-hsel { flex:1; min-width:0; }
-    .ct-sort { border:0; background:none; font:inherit; font-size:11.5px; color:#6b7b79; cursor:pointer; padding:2px 0; white-space:nowrap; }
-    .ct-sort i { font-style:normal; color:#b4c0be; margin-left:3px; font-size:11px; }
+    .ct-sort { border:0; background:none; font:inherit; font-size:11.5px; color:#64748b; cursor:pointer; padding:2px 0; white-space:nowrap; }
+    .ct-sort i { font-style:normal; color:#b3bfce; margin-left:3px; font-size:11px; }
     .ct-sort.on { color:var(--ct-accent); font-weight:700; } .ct-sort.on i { color:var(--ct-accent); }
     .ct-dt { line-height:1.3; font-variant-numeric:tabular-nums; }
-    .ct-dt .ct-yr { font-size:11px; color:#6b7b79; }
+    .ct-dt .ct-yr { font-size:11px; color:#64748b; }
     .ct-sort { line-height:1.2; text-align:left; }
     .ct-per { display:flex; gap:6px; }
-    .ct-per button { flex:1; border:1px solid #c9d6d4; background:#fff; color:#1d2b2a; border-radius:8px; padding:7px 4px; font:inherit; font-size:13px; cursor:pointer; }
+    .ct-per button { flex:1; border:1px solid #cbd5e1; background:#fff; color:#1e293b; border-radius:8px; padding:7px 4px; font:inherit; font-size:13px; cursor:pointer; }
     .ct-per button.on { background:var(--ct-accent); border-color:var(--ct-accent); color:#fff; font-weight:700; }
     .ct-row [data-f] { cursor:pointer; border-radius:6px; min-height:22px; }
-    .ct-row [data-f]:hover { background:#eef6f5; box-shadow:0 0 0 3px #eef6f5; }
+    .ct-row [data-f]:hover { background:#eaf1fa; box-shadow:0 0 0 3px #eaf1fa; }
     .ct-row [data-f].editing { background:transparent; box-shadow:none; cursor:default; }
-    .ct-in { width:100%; font:inherit; font-size:12.5px; border:1px solid var(--ct-accent); border-radius:6px; padding:4px 5px; background:#fff; color:#1d2b2a; margin-bottom:3px; }
-    .ct-tag { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:11px; border:1px solid #c9d6d4; color:#4b5c5a; }
+    .ct-in { width:100%; font:inherit; font-size:12.5px; border:1px solid var(--ct-accent); border-radius:6px; padding:4px 5px; background:#fff; color:#1e293b; margin-bottom:3px; }
+    .ct-tag { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:11px; border:1px solid #cbd5e1; color:#475569; }
     .ct-tag.done { color:#2f7a55; border-color:#9ed4b6; }
     .ct-act { display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap; }
     .ct-act .ct-btn { padding:3px 9px; font-size:12px; font-weight:500; }
     .ct-phone { color:inherit; text-decoration:none; }
     .ct-phone:hover { text-decoration:underline; }
-    .ct-empty { padding:40px 8px; color:#6b7b79; text-align:center; }
+    .ct-empty { padding:40px 8px; color:#64748b; text-align:center; }
     .ct-err { margin:10px 0; padding:10px 12px; border:1px solid #f0b9ae; background:#fff2f0; color:#b42318; border-radius:8px; font-size:13px; }
-    .ct-note { margin-top:12px; color:#6b7b79; font-size:12px; }
+    /* 케이탑 공통 버튼 색이 덮어써서 선택 칸·삭제가 구분되지 않던 것을 하이탑과 같게 */
+    :is(#_ct,html[data-office-theme="ktop"]) :is(.ct-chip.on,.ct-per button.on) { background:var(--ct-accent)!important; border-color:var(--ct-accent)!important; color:#fff!important; }
+    :is(#_ct,html[data-office-theme="ktop"]) .ct-chip.dwol.on { background:#0f766e!important; border-color:#0f766e!important; }
+    :is(#_ct,html[data-office-theme="ktop"]) .ct-chip.djeon.on { background:#b77700!important; border-color:#b77700!important; }
+    :is(#_ct,html[data-office-theme="ktop"]) .ct-chip.dmae.on { background:#3a4cc0!important; border-color:#3a4cc0!important; }
+    :is(#_ct,html[data-office-theme="ktop"]) .ct-danger { color:#b42318!important; }
+    :is(#_ct,html[data-office-theme="ktop"]) .ct-sort { background:none!important; }
+    .ct-note { margin-top:12px; color:#64748b; font-size:12px; }
     .ct-ov { position:fixed; inset:0; background:rgba(15,23,22,.45); display:none; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto; z-index:50; }
     .ct-ov.show { display:flex; }
     .ct-modal { background:#fff; border-radius:14px; width:min(680px,100%); padding:18px 18px 14px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
-    .ct-mh { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-weight:800; font-size:1.05rem; color:#13201f; }
+    .ct-mh { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-weight:800; font-size:1.05rem; color:#0f172a; }
     .ct-form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 12px; }
-    .ct-form label { display:block; font-size:11.5px; color:#6b7b79; margin-bottom:3px; }
-    .ct-form input, .ct-form select, .ct-form textarea { width:100%; font:inherit; font-size:13.5px; border:1px solid #c9d6d4; border-radius:8px; padding:7px 9px; background:#fff; color:#1d2b2a; }
+    .ct-form label { display:block; font-size:11.5px; color:#64748b; margin-bottom:3px; }
+    .ct-form input, .ct-form select, .ct-form textarea { width:100%; font:inherit; font-size:13.5px; border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px; background:#fff; color:#1e293b; }
     .ct-form .c2 { grid-column:span 2; } .ct-form .c4 { grid-column:1/-1; }
     .ct-mf { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
     @media (max-width:820px) {
       .ct-head { display:none; }
       .ct-row { grid-template-columns:1fr 1fr; gap:4px 12px; }
       .ct-row > .c-loc { grid-column:1/-1; order:-1; }
-      .ct-row > [data-l]::before { content:attr(data-l) ' '; color:#6b7b79; font-size:11.5px; }
+      .ct-row > [data-l]::before { content:attr(data-l) ' '; color:#64748b; font-size:11.5px; }
       .ct-act { grid-column:1/-1; justify-content:flex-start; }
       .ct-form { grid-template-columns:1fr 1fr; } .ct-form .c4 { grid-column:1/-1; }
     }
@@ -112,7 +119,7 @@
 <meta name="apple-mobile-web-app-title" content="계약관리">
 <meta name="theme-color" content="#993556">
 <script src="hitop-install.js?v=20261208d" data-app="contracts" data-name="계약관리" data-manifest="app-contracts.webmanifest?v=2" data-icon="assets/app-icons/contracts-192.png?v=2" data-apple-icon="assets/app-icons/contracts-apple-180.png?v=2" data-color="#993556" data-sw="hitop-app-sw.js" data-skip-ktop="1" defer></script>
-  <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb1">
+  <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
 </head>
 <body class="resources-page" data-nav-active="contracts">
 <div class="page">
@@ -139,7 +146,7 @@
       <button type="button" class="ct-chip" data-k="soon">만기 임박</button>
       <button type="button" class="ct-chip" data-k="done">종료</button>
       <button type="button" class="ct-chip" data-k="trash">휴지통</button>
-      <span class="ct-sep" style="width:1px;height:20px;background:#dbe5e3;margin:0 4px"></span>
+      <span class="ct-sep" style="width:1px;height:20px;background:#dde4ee;margin:0 4px"></span>
       <button type="button" class="ct-chip on" data-d="all">모든 거래</button>
       <button type="button" class="ct-chip dwol" data-d="월세">월세</button>
       <button type="button" class="ct-chip djeon" data-d="전세">전세</button>
@@ -179,7 +186,7 @@
 <script>
 (function () {
   var ktop = OfficeConfig.id === 'ktop';
-  document.documentElement.style.setProperty('--ct-accent', ktop ? '#254767' : '#0f766e');
+  document.documentElement.style.setProperty('--ct-accent', 'var(--nb-1,#1E3A5F)');
   if (ktop) document.querySelector('.logo-main').textContent = 'KTOP부동산 계약관리';
   var $ = function (id) { return document.getElementById(id); };
   var state = { rows: [], filter: 'all', deal: 'all', kind: 'all', q: '', sort: { k: 'cdate', dir: 'desc' }, editId: null, listings: [] };
@@ -285,7 +292,7 @@
       var tag = r.status === 'done' ? '<span class="ct-tag done">종료</span>' : (es === 'over' ? '<span class="ct-tag ct-over">만기 지남</span>' : '');
       var sale = isSale(r);
       return '<div class="ct-row" data-id="' + esc(r.id) + '">' +
-        '<div class="ct-small ct-kind" data-f="kind" style="font-size:13px;color:#1d2b2a">' + esc(r.doc_type || '-') + '</div>' +
+        '<div class="ct-small ct-kind" data-f="kind" style="font-size:13px;color:#1e293b">' + esc(r.doc_type || '-') + '</div>' +
         '<div data-f="deal"><span class="ct-deal ' + ({ '월세': 'd-wol', '전세': 'd-jeon', '매매': 'd-mae' }[r.deal_type] || 'd-etc') + '" style="margin-right:0">' + esc(r.deal_type || '기타') + '</span></div>' +
         '<div class="c-loc" data-f="loc">' + loc + tag + (function () { var seg = String(r.memo || '').split(' · ').filter(function (x) { return !/^\s*(잔금|만료일 추정)/.test(x); }).join(' · '); return seg ? '<div class="ct-small">' + esc(seg) + '</div>' : ''; })() + '</div>' +
         '<div class="ct-num" data-f="amt">' + esc(r.amount) + '</div>' +
