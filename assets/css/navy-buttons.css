@@ -1,0 +1,12 @@
+/* 화면마다 제일 중요한 버튼(등록·저장·검색·열기)만 사무소 네이비 그라데이션.
+   크기·위치·글자는 각 화면 것을 그대로 쓰고 색만 정한다. 상단 띠, 선택 표시, 삭제·취소, 인쇄물은 건드리지 않는다. */
+html{--nb-1:#1E3A5F;--nb-2:#2A5080;--nb-3:#3A679B}
+html:is([data-office-theme="ktop"],.ktop-navy-bar){--nb-1:#152960;--nb-2:#21408A;--nb-3:#3459B4}
+@media screen{
+  html body :is(#_nb#_nb,.btn-primary,.btn.primary,.shop-btn.primary,.blist-btn.primary,.status-button.primary,.ov-btn.primary,.action.primary,.ad-btn.main,.pf-btn.main,.gps-toolbar button[type="submit"],#sysRun,#dcApply,.wl-btn-primary):not(header *){
+    background:linear-gradient(135deg,var(--nb-1),var(--nb-2) 55%,var(--nb-3)) border-box!important;
+    border-color:transparent!important;color:#fff!important;
+    box-shadow:0 2px 6px rgba(25,45,85,.18),inset 0 1px 0 rgba(255,255,255,.16)!important
+  }
+  html body :is(#_nb#_nb,.btn-primary,.btn.primary,.shop-btn.primary,.blist-btn.primary,.status-button.primary,.ov-btn.primary,.action.primary,.ad-btn.main,.pf-btn.main,.gps-toolbar button[type="submit"],#sysRun,#dcApply,.wl-btn-primary):not(header *):hover:not(:disabled){filter:brightness(1.1)}
+}
