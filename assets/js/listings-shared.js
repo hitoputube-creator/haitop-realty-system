@@ -68,11 +68,23 @@ function _detailPrice(item) {
   const rent  = item.monthlyRent && Number(item.monthlyRent) ? "월세 "   + _fmtWon(item.monthlyRent)              : "";
   // 매매·전세 복합 거래는 두 줄로 보여준다.
   if (deal === "매매·전세" && sale && Number(item.deposit)) return sale + "\n전세 " + _fmtWon(item.deposit);
+  // 파는 매물은 매매가가 먼저다. 매매만이면 매매가만(세입자 보증금·월세는 getLeaseLine), 월세도 되는 매물은 두 줄로 보여준다.
+  if (sale && deal.indexOf("매매") > -1) {
+    const lease = [dep, rent].filter(Boolean).join(" · ");
+    return deal === "매매" || !lease ? sale : sale + "\n" + lease;
+  }
   if (dep && rent) return `${dep} / ${rent}`;
   if (sale) return sale;
   if (dep)  return dep;
   if (rent) return rent;
   return "";
+}
+
+// 세입자가 있는 채로 파는 매물의 현재 임대 합계. 목록 가격 아래에 작게 붙인다. (손님용 인쇄에는 넣지 않는다)
+function getLeaseLine(item) {
+  if (item.dealType !== "매매" || !Number(item.salePrice)) return "";
+  const parts = [Number(item.deposit) ? "보증금 " + _fmtWon(item.deposit) : "", Number(item.monthlyRent) ? "월세 " + _fmtWon(item.monthlyRent) : ""].filter(Boolean);
+  return parts.length ? "임대중 " + parts.join(" · ") : "";
 }
 
 function formatPrice(item) {
@@ -487,7 +499,7 @@ function makeCard(item, { revert = false, showActiveBadge = false } = {}) {
   const addressText = item.address || "(주소 미입력)";
   const listingNo = getListingNumber(item);
   const naverAdBtn = naverAdButtonHtml(listingNo, item);
-  const rawPriceText = formatPrice(item) || "-";
+  const rawPriceText = [formatPrice(item) || "-", getLeaseLine(item)].filter(Boolean).join("\n");
   const priceText = rawPriceText.includes("\n") ? rawPriceText : rawPriceText.replace(/^(?:매매|전세|월세|임대)\s+/, "");
   const apartment = item.apartmentUnitData || {};
   const fullName = apartment.아파트명 || item.complexName || item.buildingName || "";

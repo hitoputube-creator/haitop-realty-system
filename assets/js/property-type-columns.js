@@ -244,7 +244,7 @@
         }
         if (lines.length>1) price.classList.add('lc-price-multi');
         price.replaceChildren(...lines.map(text=>{
-          const line=document.createElement('span');line.className='lc-price-line';line.textContent=text;return line;
+          const line=document.createElement('span');line.className='lc-price-line'+(text.startsWith('임대중')?' lc-price-lease':'');line.textContent=text;return line;
         }));
       }
     }
@@ -410,6 +410,7 @@
     .properties-page .lc-type-deal {display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
     .properties-page .typed-property-row .lc-type {font-size:12px;white-space:normal;width:auto;}
     .properties-page .lc-price-line {display:block;line-height:1.5;}
+    html:root body.properties-page .typed-property-row .listing-cell-price .lc-price-text.lc-price-multi .lc-price-line.lc-price-lease {font-size:11.5px!important;font-weight:500!important;color:#5b6779!important;white-space:normal!important;line-height:1.4;word-break:keep-all;}
     /* 등록된 매물 제목줄: 파란 막대는 제목 바로 옆에, 제목·전체선택은 왼쪽 정렬 */
     html[data-office-theme='ktop'] :is(.properties-page) .card-title.listing-tools-title::before {content:none!important;display:none!important;}
     html[data-office-theme='ktop'] .properties-page .listing-tools-heading::before {content:"";display:inline-block;flex:0 0 5px;width:5px;height:19px;background:#1767d2;border-radius:4px;margin-right:-2px;}

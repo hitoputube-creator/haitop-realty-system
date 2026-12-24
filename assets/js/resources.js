@@ -45,9 +45,10 @@ function _fmtWon(v) {
 
 function _detailPrice(item) {
   const deal = item.dealType || "";
-  const sale  = item.salePrice   && Number(item.salePrice)   ? (deal || "매매") + " " + _fmtWon(item.salePrice)   : "";
+  const sale  = item.salePrice   && Number(item.salePrice)   ? (deal && deal.indexOf("·") < 0 ? deal : "매매") + " " + _fmtWon(item.salePrice)   : "";
   const dep   = item.deposit     && Number(item.deposit)     ? "보증금 " + _fmtWon(item.deposit)                  : "";
   const rent  = item.monthlyRent && Number(item.monthlyRent) ? "월세 "   + _fmtWon(item.monthlyRent)              : "";
+  if (sale && deal.indexOf("매매") > -1) return sale; // 파는 매물은 매매가가 먼저다
   if (dep && rent) return `${dep} / ${rent}`;
   if (sale) return sale;
   if (dep)  return dep;
