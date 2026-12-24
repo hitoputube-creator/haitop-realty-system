@@ -23,6 +23,10 @@ const root=path.resolve(__dirname,'..'),src=path.join(root,'ktop-diary-source');
  const links=fs.readFileSync(path.join(src,'src/components/DiaryList.jsx'),'utf8');assert(links.includes('${PROPERTY_REGISTER_URL}?office=ktop&'));assert(links.includes('${CUSTOMER_PAGE_URL}?office=ktop&'));assert(links.includes('${LISTING_DETAIL_URL}?office=ktop&'));
  const build=fs.readFileSync(path.join(root,'ktop-diary/index.html'),'utf8');for(const [,url] of build.matchAll(/(?:src|href)="(\/haitop-realty-system\/ktop-diary\/[^\"]+)"/g)){const file=url.replace('/haitop-realty-system/','');assert(fs.existsSync(path.join(root,file)));}
  for(const file of fs.readdirSync(path.join(root,'ktop-diary/assets'))){if(file.endsWith('.js'))assert(!fs.readFileSync(path.join(root,'ktop-diary/assets',file),'utf8').includes('xaxbkdnrzsghsabkdvzj'));}
+ // 2026-12-24부터 서비스 화면은 haitop-realestate-diary 저장소의 build:ktop 결과다. 서비스 중인 파일 자체를 확인한다.
+ const live=fs.readFileSync(path.join(root,'ktop-diary',build.match(/ktop-diary\/(assets\/index-[^"?]+\.js)/)[1]),'utf8');
+ for(const word of ['enefadyhmhfphtochlku','office_members','ktop-diary:','office=ktop','authuser=ktop2027%40gmail.com','케이탑','ktop_diary_storage_usage'])assert(live.includes(word),word);
+ for(const word of ['주현희','김정현','hh720403','script.google.com','949-8969','office=hitop'])assert(!live.includes(word),word);
  for(const page of ['index.html','customers.html']){const text=fs.readFileSync(path.join(root,page),'utf8');assert(text.includes('const DIARY_APP_URL = OFFICE_DIARY_URL;'));assert(!text.includes('케이탑 업무일지 연결은 아직 준비 중'))}
  console.log('PASS: verified login and membership gate, denied invalid/nonmember access, KTOP-only database and compiled bundle, all diary feature modules, calendar account routing, isolated drafts, private customer/listing links and build assets');
 })().catch(e=>{console.error(e);process.exitCode=1});
