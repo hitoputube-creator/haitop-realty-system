@@ -118,7 +118,7 @@ html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hit
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  justify-content: flex-end !important;
+  justify-content: safe flex-end !important;
   flex: 1 1 auto !important;
   width: auto !important;
   min-width: 0 !important;
@@ -262,4 +262,14 @@ html.customer-embedded body > header.hitop-slim-bar {
   html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hitop-slim-bar :is(.main-nav, #mainNav, .top-actions, .actions, .shop-nav, .status-header-links, .nav) :is(a, button):not(.nav-dropdown-menu a):not(.nav-dropdown-menu button) {
     padding: 0 8px !important;
   }
+}
+
+/* 자료관리 화면의 자료 종류 선택칸: 둘째 줄을 통째로 차지하던 것을 제목과 메뉴 사이 한 칸으로 줄인다 */
+html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hitop-slim-bar .resource-switch-row { order: 1 !important; flex: 0 0 auto !important; width: auto !important; margin: 0 0 0 auto !important; }
+html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hitop-slim-bar .resource-switch-row select { width: auto !important; max-width: 150px !important; height: 32px !important; min-height: 32px !important; margin: 0 !important; font-size: 12px !important; }
+html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hitop-slim-bar:has(.resource-switch-row) :is(.main-nav, #mainNav, .top-actions, .actions, .nav) { order: 2 !important; flex: 0 1 auto !important; }
+@media (max-width: 760px) {
+  html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hitop-slim-bar:has(.resource-switch-row) .hitop-bar-brand { flex: 1 1 0 !important; max-width: none !important; }
+  html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hitop-slim-bar .resource-switch-row select { max-width: 104px !important; }
+  html:not([data-office-theme="ktop"]):not([data-office="ktop"]) body > header.hitop-slim-bar:has(.resource-switch-row) :is(.main-nav, #mainNav, .top-actions, .actions, .nav) { flex: 1 1 0 !important; }
 }

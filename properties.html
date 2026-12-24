@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <title>HITOP 부동산 매물관리 목록</title>
+  <link rel="stylesheet" href="assets/css/pretendard.css?v=20261224-font1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="assets/css/style.css?v=20261223-hitop-all1" />
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <script src="assets/js/storage.js?v=20261207-industrial1"></script>
-<script src="assets/js/office-brand.js?v=20261224-ktop-bar1"></script>
+<script src="assets/js/office-brand.js?v=20261224-bar2"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="assets/js/auth.js?v=20261209-ai1"></script>
-  <script src="assets/js/nav.js?v=20261111-ct1"></script>
+  <script src="assets/js/nav.js?v=20261224-names1"></script>
   <style>
     .property-main-return { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0; }
     .property-main-return a { text-decoration:none; }
@@ -533,7 +534,7 @@ html[data-office-theme="ktop"] body.properties-page .listing-row-card select.lc-
         <button type="button" class="kind-tab" data-kind="전체">전체<span class="kind-count" id="kindCountAll"></span></button>
       </div>
       <nav class="property-main-return no-print" aria-label="바로가기">
-        <a class="btn btn-ghost ico-home" id="propertyMainReturn" href="property-main.html" hidden>← 매물관리 메인</a>
+        <a class="btn btn-ghost ico-home" id="propertyMainReturn" href="property-main.html" hidden>← 매물관리 홈</a>
         <a class="btn btn-ghost" id="propertyKakaoMap" href="listings-kakao.html">카카오맵</a>
         <a class="btn btn-ghost" id="propertyProfitRecommendations" href="profit-recommendations.html">수익성상가 추천</a>
         <a class="btn btn-ghost" id="propertyCustomers" href="customers.html">고객관리</a>

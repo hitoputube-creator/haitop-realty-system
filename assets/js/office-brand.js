@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const link = document.createElement("link");
     link.id = pre + "-unified-header-css";
     link.rel = "stylesheet";
-    link.href = isKtop ? "assets/css/ktop-unified-header.css?v=20261224-ktop-bar1" : "assets/css/hitop-unified-header.css?v=20261223-hitop-all1";
+    link.href = isKtop ? "assets/css/ktop-unified-header.css?v=20261224-bar2" : "assets/css/hitop-unified-header.css?v=20261224-bar2";
     (document.head || document.documentElement).appendChild(link);
   }
 
