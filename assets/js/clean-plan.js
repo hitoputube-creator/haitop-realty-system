@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.CleanPlan) return;
-  var ROOT = 'assets/floor-plans/', VER = '20261224-10', KEY = 'realty_plan_view';
+  var ROOT = 'assets/floor-plans/', VER = '20261224-11', KEY = 'realty_plan_view';
   var indexPromise = null, plans = {}, memory = '';
   var COLOR = { '임차중': ['#eaf6ef', '#1f7a4d'], '공실': ['#fde9e6', '#c0392b'], '매매가능': ['#e6effb', '#2456a6'], '': ['#f3f5f8', '#64748b'] };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
