@@ -808,7 +808,7 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
   <section class="card commercial-section" style="display:none;">
     <div class="card-title">
       <span>🏢 추가정보</span>
-      <span style="font-size:0.78rem;color:var(--text-muted);">공장·상가·건물</span>
+      <span style="font-size:0.78rem;color:var(--text-muted);">공장·상가·건물·주거</span>
     </div>
     <div class="form-grid-2 commercial-one-row">
       <div class="field">
@@ -828,6 +828,15 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
         <input id="approvalDate" type="text" placeholder="예: 2010-03-15" />
       </div>
     </div>
+  </section>
+
+  <!-- ④-2 표시·광고 필수정보 (칸은 ad-required-fields.js가 종류별로 그린다) -->
+  <section class="card" id="adRequiredSection" style="display:none;">
+    <div class="card-title">
+      <span>📋 표시·광고 필수정보</span>
+      <span style="font-size:0.78rem;color:var(--text-muted);">인터넷 광고에 꼭 적어야 하는 항목</span>
+    </div>
+    <div class="form-grid-2 commercial-one-row" id="adRequiredFields"></div>
   </section>
 
   </div><!-- nonApartmentFields -->
@@ -980,6 +989,7 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
 </div>
 <div id="toast"></div>
 
+<script src="assets/js/ad-required-fields.js?v=20261224-ad1"></script>
 <script src="assets/js/register-picker.js?v=20261118-apt1"></script>
 <script src="assets/js/kakao-config.js"></script>
 <script src="assets/js/road-address.js"></script>
@@ -1030,7 +1040,8 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
       if (el) el.style.display = '';
     }
     document.querySelector('.commercial-section').style.display =
-      COMMERCIAL_CATS.includes(storageCat1) ? '' : 'none';
+      (COMMERCIAL_CATS.includes(storageCat1) || storageCat1 === '주거용' || storageCat1 === '단독전원주택') ? '' : 'none';
+    AdRequiredFields.sync('', storageCat1);
     syncApartmentListingForm();
     if (window.RegisterUi) RegisterUi.sync();
     // 호수 / 운정역 상가·오피스텔 / 단지명은 건물·빌딩, 토지, 공장·창고, 그리고 아파트·오피스텔이 아닌 주거용에서는 숨긴다.
@@ -1214,10 +1225,7 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
           }
         }
 
-        if (result.floor_info) {
-          const el = document.getElementById('floorInfo');
-          if (el) { el.value = result.floor_info; filled.push('층수'); }
-        }
+        filled.push(...AdRequiredFields.fillFromRegister('', result));
 
         const aprDay = formatAprDay(result.use_apr_day);
         if (aprDay) {
@@ -1650,6 +1658,7 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
       zoning:       gv('zoning'),
       parkingCount: gv('parkingCount'),
       approvalDate: gv('approvalDate'),
+      ...AdRequiredFields.collect(''),
       // 기타
       detailDescription: gv('detailDescription'),
       owner_name:   gv('owner_name'),

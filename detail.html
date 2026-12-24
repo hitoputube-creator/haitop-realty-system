@@ -1074,13 +1074,19 @@ html[data-office-theme] body.property-form-page #editModal#editModal:not(:has(#e
 
     <!-- 추가정보 (공장·상가·건물) -->
     <div id="edit_commercial_section" style="display:none;">
-      <div class="modal-section-title">🏢 추가정보 <span style="color:var(--text-muted);font-size:0.75rem;">(공장·상가·건물)</span></div>
+      <div class="modal-section-title">🏢 추가정보 <span style="color:var(--text-muted);font-size:0.75rem;">(공장·상가·건물·주거)</span></div>
       <div class="edit-grid-4">
         <div class="field"><label>층정보</label><input id="edit_floorInfo" type="text" placeholder="예: 지상 1층" /></div>
         <div class="field"><label>용도지역</label><input id="edit_zoning" type="text" placeholder="예: 준공업지역" /></div>
         <div class="field"><label>주차대수</label><input id="edit_parkingCount" type="text" placeholder="예: 10대" /></div>
         <div class="field"><label>사용승인일</label><input id="edit_approvalDate" type="text" placeholder="예: 2010-03-15" /></div>
       </div>
+    </div>
+
+    <!-- 표시·광고 필수정보 (칸은 ad-required-fields.js가 종류별로 그린다) -->
+    <div id="edit_adRequiredSection" style="display:none;">
+      <div class="modal-section-title">📋 표시·광고 필수정보 <span style="color:var(--text-muted);font-size:0.75rem;">(인터넷 광고에 꼭 적어야 하는 항목)</span></div>
+      <div class="edit-grid-4" id="edit_adRequiredFields"></div>
     </div>
 
     <div class="field" style="margin:14px 0;">
@@ -1222,6 +1228,7 @@ html[data-office-theme] body.property-form-page #editModal#editModal:not(:has(#e
   </div>
 </div>
 
+<script src="assets/js/ad-required-fields.js?v=20261224-ad1"></script>
 <script src="assets/js/register-picker.js?v=20261112-presale-pick3"></script>
 <script src="assets/js/kakao-config.js"></script>
 <script src="assets/js/road-address.js"></script>
@@ -1311,7 +1318,8 @@ function closeHomepageTab(tab) {
       if (el) el.style.display = "";
     }
     const commercialEl = document.getElementById("edit_commercial_section");
-    if (commercialEl) commercialEl.style.display = EDIT_COMMERCIAL_CATS.includes(storageCat1) ? "" : "none";
+    if (commercialEl) commercialEl.style.display = (EDIT_COMMERCIAL_CATS.includes(storageCat1) || storageCat1 === "주거용" || storageCat1 === "단독전원주택") ? "" : "none";
+    AdRequiredFields.sync("edit_", storageCat1);
     if (typeof syncEditApartmentListingForm === "function") syncEditApartmentListingForm();
     if (window.EditUi) EditUi.sync();
     // 호수 / 운정역 상가·오피스텔 / 단지명은 건물·빌딩, 토지, 공장·창고, 그리고 아파트·오피스텔이 아닌 주거용(단독·전원·상가주택·다가구)에서는 숨긴다.
@@ -1734,6 +1742,7 @@ function arrangeCompactEditForm(){
     // 추가정보
     sv("edit_floorInfo", item.floorInfo); sv("edit_zoning", item.zoning);
     sv("edit_parkingCount", item.parkingCount); sv("edit_approvalDate", item.approvalDate);
+    AdRequiredFields.fill("edit_", item);
     // 홍보스티커
     const stickers = Array.isArray(item.stickers) ? item.stickers : [];
     document.querySelectorAll("input[name='edit_stickers']").forEach(cb => {
@@ -1992,10 +2001,7 @@ function placeEditBuildingName() {
           }
         }
 
-        if (result.floor_info) {
-          const el = document.getElementById('edit_floorInfo');
-          if (el) { el.value = result.floor_info; filled.push('층수'); }
-        }
+        filled.push(...AdRequiredFields.fillFromRegister('edit_', result));
 
         const aprDay = formatAprDay(result.use_apr_day);
         if (aprDay) {
@@ -2435,7 +2441,10 @@ function placeEditBuildingName() {
       available: ["입주가능일", availableDate],
       use: ["건축물용도", buildingUse],
       zoning: ["용도지역", zoning],
-      jimok: ["지목", item.land_jimok],
+      jimok: ["지목", firstDetailValue(item.landCategory, item.land_jimok)],
+      totalFloors: ["총 층수", item.totalFloors],
+      rooms: ["방 수", item.roomCount],
+      bathrooms: ["욕실·화장실 수", item.bathroomCount],
       coverage: ["건폐율", withSuffix(item.land_coverage, "%")],
       far: ["용적률", withSuffix(item.land_far, "%")],
       heightPower: ["층고/전력", heightPower],
@@ -2454,12 +2463,12 @@ function placeEditBuildingName() {
     //  - 상가·사무실: 건물명·호수 + 전용·공급면적 + 층정보·용도지역·주차대수·사용승인일
     //  - 오피스텔(주거용): 건물명·호수 + 전용·공급면적 / 단독·전원주택: 대지·건축·연면적
     const PROFILES = {
-      land:        { core: [["landArea"]], cond: [] },
-      factory:     { core: [["siteArea", "buildArea", "totalFloor"], ["floor", "zoning", "parking"], ["approval"]], cond: [] },
-      building:    { core: [["siteArea", "buildArea", "totalFloor"], ["floor", "zoning", "parking"], ["approval"]], cond: [] },
-      house:       { core: [["siteArea", "buildArea", "totalFloor"]], cond: [] },
-      commercial:  { core: [["buildingName", "detailAddr"], ["exclusive", "supply", "approval"], ["floor", "zoning", "parking"]], cond: [] },
-      residential: { core: [["buildingName", "detailAddr"], ["exclusive", "supply"]], cond: [] },
+      land:        { core: [["landArea", "jimok"]], cond: [] },
+      factory:     { core: [["siteArea", "buildArea", "totalFloor"], ["floor", "zoning", "parking"], ["approval", "bathrooms"], ["totalFloors", "direction", "available"]], cond: [] },
+      building:    { core: [["siteArea", "buildArea", "totalFloor"], ["floor", "zoning", "parking"], ["approval", "bathrooms"], ["totalFloors", "direction", "available"]], cond: [] },
+      house:       { core: [["siteArea", "buildArea", "totalFloor"], ["totalFloors", "direction", "available"], ["rooms", "bathrooms"]], cond: ["floor", "parking", "approval"] },
+      commercial:  { core: [["buildingName", "detailAddr"], ["exclusive", "supply", "approval"], ["floor", "zoning", "parking"], ["totalFloors", "direction", "available"], ["bathrooms"]], cond: [] },
+      residential: { core: [["buildingName", "detailAddr"], ["exclusive", "supply"], ["totalFloors", "direction", "available"], ["rooms", "bathrooms"]], cond: ["floor", "parking", "approval"] },
       // 종류를 알 수 없는("확인 필요") 매물은 예전처럼 모든 항목을 보여준다.
       default:     { core: [["exclusive", "landArea", "supply"], ["buildingName", "detailAddr", "totalFloor"], ["parking", "approval", "structure"],
                             ["floor", "direction", "available"], ["use", "zoning", "jimok"], ["coverage", "far", "heightPower"]],
@@ -3324,6 +3333,7 @@ function placeEditBuildingName() {
           zoning:             gv("edit_zoning"),
           parkingCount:       gv("edit_parkingCount"),
           approvalDate:       gv("edit_approvalDate"),
+          ...AdRequiredFields.collect("edit_"),
           // 기타
           detailDescription:  gv("edit_detailDescription"),
           owner_name:         gv("edit_owner_name"),
