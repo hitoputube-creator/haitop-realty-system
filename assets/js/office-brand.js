@@ -99,17 +99,19 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.head) setIcon(); else document.addEventListener("DOMContentLoaded", setIcon);
 })();
 
-// 하이탑 전용: 모든 관리 화면의 상단을 56px 풀와이드 고정 딥 네이비 바(#1E3A5F)로 통일한다. 케이탑·로그인·인쇄 화면은 제외.
+// 모든 관리 화면의 상단을 56px 풀와이드 고정 네이비 바로 통일한다(하이탑 #1E3A5F, 케이탑 #152960). 로그인·인쇄 화면은 제외.
 (function () {
-  if (OfficeConfig.id === "ktop") return;
+  const isKtop = OfficeConfig.id === "ktop";
+  const pre = isKtop ? "office" : "hitop";
   if (/(login|reset-password|property-print|content-studio|scheduler-app)\.html$/i.test(location.pathname)) return;
-  if (!document.documentElement.dataset.officeTheme) document.documentElement.dataset.officeTheme = "hitop";
+  if (isKtop) document.documentElement.classList.add("ktop-navy-bar");
+  else if (!document.documentElement.dataset.officeTheme) document.documentElement.dataset.officeTheme = "hitop";
 
-  if (!document.getElementById("hitop-unified-header-css")) {
+  if (!document.getElementById(pre + "-unified-header-css")) {
     const link = document.createElement("link");
-    link.id = "hitop-unified-header-css";
+    link.id = pre + "-unified-header-css";
     link.rel = "stylesheet";
-    link.href = "assets/css/hitop-unified-header.css?v=20261223-hitop-all1";
+    link.href = isKtop ? "assets/css/ktop-unified-header.css?v=20261224-ktop-bar1" : "assets/css/hitop-unified-header.css?v=20261223-hitop-all1";
     (document.head || document.documentElement).appendChild(link);
   }
 
@@ -117,14 +119,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!document.body || document.documentElement.classList.contains("customer-embedded")) return;
     if (document.querySelector("header.hh-bar, header#commonHeader, header.an-topbar")) return;
     const hdr = document.querySelector("header.header, header.topbar, header.shop-header, header.status-header, main > header, .page > header, body > header");
-    if (!hdr || hdr.classList.contains("hitop-slim-bar")) return;
+    if (!hdr || hdr.classList.contains(pre + "-slim-bar")) return;
 
     // 헤더 안에 전역 고객검색바(#globalPropertySearchToolbar)가 들어있는 경우 본문 최상단으로 분리
     const gps = hdr.querySelector("#globalPropertySearchToolbar");
     const container = hdr.parentElement;
     if (gps && container && container !== document.body) {
       const wrap = document.createElement("div");
-      wrap.className = "hitop-detached-gps";
+      wrap.className = pre + "-detached-gps";
       wrap.appendChild(gps);
       container.insertBefore(wrap, hdr.nextSibling);
     }
@@ -139,22 +141,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let brandEl = hdr.querySelector(".brand, .shop-brand");
     if (!brandEl) {
       brandEl = document.createElement("div");
-      brandEl.className = "hitop-bar-brand";
+      brandEl.className = pre + "-bar-brand";
       const children = Array.from(hdr.children).filter(el => el !== navEl);
       const hasMark = children.some(el => el.matches(".brand-mark, .logo-icon, .logo") || el.querySelector(".brand-mark, .logo-icon, .logo"));
       if (!hasMark) {
         const mark = document.createElement("span");
         mark.className = "brand-mark";
         mark.setAttribute("aria-hidden", "true");
-        mark.textContent = "H";
+        mark.textContent = isKtop ? "K" : "H";
         brandEl.appendChild(mark);
       }
       if (children.length === 1 && !children[0].matches(".brand-mark, .logo-icon, .logo")) {
-        children[0].classList.add("hitop-bar-titles");
+        children[0].classList.add(pre + "-bar-titles");
         brandEl.appendChild(children[0]);
       } else {
         const titles = document.createElement("div");
-        titles.className = "hitop-bar-titles";
+        titles.className = pre + "-bar-titles";
         children.forEach(el => {
           if (el.matches(".brand-mark, .logo-icon, .logo")) brandEl.appendChild(el);
           else titles.appendChild(el);
@@ -163,17 +165,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       hdr.insertBefore(brandEl, navEl || null);
     } else {
-      brandEl.classList.add("hitop-bar-brand");
+      brandEl.classList.add(pre + "-bar-brand");
       if (!brandEl.querySelector(".brand-mark, .logo-icon, .logo")) {
         const mark = document.createElement("span");
         mark.className = "brand-mark";
         mark.setAttribute("aria-hidden", "true");
-        mark.textContent = "H";
+        mark.textContent = isKtop ? "K" : "H";
         brandEl.insertBefore(mark, brandEl.firstChild);
       }
     }
 
-    hdr.classList.add("hitop-slim-bar");
+    // 케이탑 화면의 상단 제목에 하이탑 상호가 그대로 적힌 화면(상가·주거 위치도)을 바로잡는다
+    if (isKtop) hdr.querySelectorAll("h1").forEach(h => {
+      if (!h.children.length && h.textContent !== officeBrandText(h.textContent)) h.textContent = officeBrandText(h.textContent);
+    });
+
+    hdr.classList.add(pre + "-slim-bar");
     if (hdr.parentElement !== document.body) {
       document.body.insertBefore(hdr, document.body.firstChild);
     }
