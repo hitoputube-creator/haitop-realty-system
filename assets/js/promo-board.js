@@ -72,7 +72,7 @@
     document.head.appendChild(st);
   }
 
-  /* 보고 있는 카테고리 탭에 맞는 기록만 보여준다 (상가 홍보물은 상가 탭에서만 나온다) */
+  /* 보고 있는 카테고리 탭에 맞는 기록만 보여준다 (전체 탭은 상가까지 모두) */
   var CAT_LABEL = { all: "전체 건물", shop: "상가", land: "택지", home: "주거" };
   function catKey() {
     if (/property-main/.test(location.pathname)) { var t = document.querySelector('[data-category][aria-selected="true"]'); if (t) return t.dataset.category; }
@@ -88,7 +88,7 @@
     if (k === "shop") return room === "commercial";
     if (k === "land") return room === "land";
     if (k === "home") return room === "residential";
-    if (k === "all") return room !== "commercial";
+    if (k === "all") return true;
     return false;
   }
   function scopedRecs() { return state.recs.filter(inScope); }
