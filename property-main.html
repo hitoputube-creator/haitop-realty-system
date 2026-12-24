@@ -63,7 +63,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
 <body class="property-main-page">
     <header class="topbar" id="commonHeader">
       <div class="brand"><span class="brand-mark" aria-hidden="true">H</span><div><div class="brand-name ico-home">하이탑부동산 매물관리</div><div class="brand-sub">매물·자료 관리</div></div></div>
-      <nav class="top-actions" aria-label="주요 페이지"><a class="customer-link" href="customers.html" title="전체 고객관리" aria-label="전체 고객관리">고객관리</a><span class="install-slot" data-hitop-install-slot></span><a id="hitopWorkDiaryDirectLink" href="https://haitop-realestate-diary.vercel.app/" hidden title="하이탑 업무일지" aria-label="하이탑 업무일지">업무일지</a><a id="officeWorkDiaryLink" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/index.html">업무센터</a><a href="contracts.html" title="계약관리" aria-label="계약관리">계약관리</a><a href="lh-land-sales.html" title="LH 용지 분양 기록 (파주운정)" aria-label="LH 분양기록">LH 분양기록</a><a href="ad-manager.html" title="광고관리 (부동산포스·홈페이지·SNS 광고)" aria-label="광고관리">광고관리</a><a href="index.html" title="기존 통합관리" aria-label="기존 통합관리">통합관리</a><button class="auth-logout" data-auth-logout type="button" hidden>로그아웃</button></nav>
+      <nav class="top-actions" aria-label="주요 페이지"><a class="customer-link" href="customers.html" title="전체 고객관리" aria-label="전체 고객관리">고객관리</a><span class="install-slot" data-hitop-install-slot></span><a id="hitopWorkDiaryDirectLink" href="https://haitop-realestate-diary.vercel.app/" hidden title="하이탑 업무일지" aria-label="하이탑 업무일지">업무일지</a><a id="officeWorkDiaryLink" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/index.html">업무센터</a><a id="ktopWorkcenterLink" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/ktop.html" hidden title="케이탑 업무센터" aria-label="케이탑 업무센터">업무센터</a><a href="contracts.html" title="계약관리" aria-label="계약관리">계약관리</a><a href="lh-land-sales.html" title="LH 용지 분양 기록 (파주운정)" aria-label="LH 분양기록">LH 분양기록</a><a href="ad-manager.html" title="광고관리 (부동산포스·홈페이지·SNS 광고)" aria-label="광고관리">광고관리</a><a href="index.html" title="기존 통합관리" aria-label="기존 통합관리">통합관리</a><button class="auth-logout" data-auth-logout type="button" hidden>로그아웃</button></nav>
     </header>
   <div class="page">
     <script id="initialOfficeBrand">
@@ -74,6 +74,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
         document.querySelector('.brand-mark').textContent = ktop ? 'K' : 'H';
         document.title = officeManagementTitle;
         document.getElementById('hitopWorkDiaryDirectLink').hidden = ktop;
+        const ktopCenter = document.getElementById('ktopWorkcenterLink');
+        if (ktop) ktopCenter.hidden = false; else ktopCenter.remove();
         if (ktop) { document.getElementById('officeWorkDiaryLink').href = OFFICE_DIARY_URL + '?v=20261006-ui2'; document.getElementById('officeWorkDiaryLink').textContent = '케이탑 업무일지'; }
       })();
     </script>

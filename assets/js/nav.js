@@ -20,7 +20,7 @@ const NAV_TOOLS = [
   { label: "특별 홍보물", href: "special-promos.html" },
   { label: "건물별 추천매물", href: "recommended-units.html" },
   { label: "전체 백업", action: "exportAll" },
-  { label: "견적서",    href: "https://hitoputube-creator.github.io/Commercial-Property-Quote/", external: true },
+  { label: "견적서",    href: "https://hitoputube-creator.github.io/Commercial-Property-Quote/?office=" + OfficeConfig.id, external: true },
   { label: "계약문자",  action: "openContractModal" },
   { label: "업무일지",  href: "https://haitop-realestate-diary.vercel.app/", external: true }
 ];
@@ -37,6 +37,9 @@ function renderMainNav() {
   const mount = document.getElementById("mainNav");
   if (!mount) return;
   const active = document.body.dataset.navActive || "";
+
+  // 케이탑 화면은 케이탑 업무센터(공개 페이지)로만 들어간다. 하이탑 업무센터로 가는 길은 두지 않는다.
+  const ktopCenterHtml = OfficeConfig.id === 'ktop' ? '<a class="nav-link" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/ktop.html" target="_blank" rel="noopener noreferrer">업무센터</a>' : '';
 
   const linksHtml = NAV_ITEMS.filter(item => OfficeConfig.id !== "ktop" || (item.key !== "homepage" && item.key !== "diary")).map(original => {
     const item = OfficeConfig.id === 'ktop' && original.key === 'worklog' ? {...original,label:'업무일지',href:OFFICE_DIARY_URL,external:false} : original;
@@ -60,7 +63,7 @@ function renderMainNav() {
   const toolsActiveCls = "nav-link" + (active === "tools" ? " active" : "");
 
   mount.innerHTML = `
-    ${linksHtml}
+    ${linksHtml}${ktopCenterHtml}
     <div class="nav-dropdown" id="toolsDropdown">
       <button type="button" class="${toolsActiveCls}" id="toolsDropdownBtn">업무도구 <span class="nav-caret">▾</span></button>
       <div class="nav-dropdown-menu" id="toolsDropdownMenu">${toolsHtml}</div>
