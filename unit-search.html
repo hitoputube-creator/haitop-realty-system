@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>호실 찾기</title>
+  <link rel="stylesheet" as="style" crossorigin href="assets/css/pretendard.css?v=20261224-font1">
+  <link rel="stylesheet" href="assets/css/hitop-bar.css?v=20261223-hitop-all1">
+  <link rel="stylesheet" href="assets/css/clean-plan.css?v=20261224-1">
+  <style>
+    :root{color-scheme:light;--ink:#0F172A;--soft:#475569;--line:#DCE3EC;--main:#1E3A5F}
+    html[data-office-theme="ktop"]{--main:#152960}
+    *{box-sizing:border-box} [hidden]{display:none!important}
+    body{margin:0;background:#F6F8FB;color:var(--ink);font:400 14px/1.5 Pretendard,system-ui,sans-serif}
+    main{max-width:1320px;margin:0 auto;padding:18px 20px 60px}
+    .us-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+    form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    form label,.us-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12.5px;color:var(--soft)}
+    form input[type=text],form select{width:100%;height:36px;padding:0 11px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:var(--ink);font:400 14px Pretendard,sans-serif}
+    form input:focus,form select:focus{outline:2px solid #C9A84C;outline-offset:0;border-color:transparent}
+    .us-wide{grid-column:1/-1}
+    .us-num{position:relative}.us-num input{padding-right:34px!important}.us-suffix{position:absolute;right:11px;top:8px;font-size:13px;color:var(--soft);pointer-events:none}
+    .us-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+    .us-tools label{flex-direction:row;align-items:center;gap:7px;font-size:13px;color:var(--ink);cursor:pointer}
+    .us-tools input{width:16px;height:16px;margin:0;accent-color:var(--main)}
+    .us-unit{display:inline-flex;gap:2px;padding:3px;border-radius:9px;background:#E8EDF4}
+    .us-unit button{height:26px;padding:0 13px;border:0;border-radius:7px;background:transparent;color:var(--soft);font:500 13px Pretendard,sans-serif;cursor:pointer}
+    .us-unit button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,40,80,.16)}
+    .us-btn{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid #CBD5E1;border-radius:7px;background:#fff;color:var(--ink);font:500 13px Pretendard,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+    .us-btn:hover{border-color:var(--main);color:var(--main)}
+    #message{margin:14px 2px 10px;font-size:14px;font-weight:500}
+    .us-cols{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);gap:14px;align-items:start}
+    .us-group+.us-group{margin-top:18px}
+    .us-group h2,.us-plan h2{margin:0 0 8px;font-size:14px;font-weight:600}.us-group h2 span{margin-left:6px;color:var(--soft);font-weight:400}
+    .us-note{margin:-3px 0 8px;font-size:12.5px;color:var(--soft)}
+    .us-item{display:flex;flex-direction:column;gap:3px;width:100%;margin:0 0 7px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:400 13px/1.45 Pretendard,sans-serif;text-align:left;cursor:pointer}
+    .us-item:hover{border-color:#94A3B8}.us-item.on{border-color:#C9A84C;background:#FFFBEF;box-shadow:0 0 0 1px #C9A84C}
+    .us-item:focus-visible,.us-btn:focus-visible,.us-unit button:focus-visible{outline:2px solid #C9A84C;outline-offset:1px}
+    .us-top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.us-top strong{font-size:14.5px;font-weight:600}
+    .us-floor,.us-biz{color:var(--soft)}.us-size{font-variant-numeric:tabular-nums}
+    .us-badge{margin-left:auto;padding:1px 8px;border-radius:999px;background:#F1F5F9;color:#64748B;font-size:12px}
+    .us-badge.rent{background:#EAF6EF;color:#1F7A4D}.us-badge.vacant{background:#FDE9E6;color:#C0392B}.us-badge.sale{background:#E6EFFB;color:#2456A6}
+    .us-plan{position:sticky;top:70px;scroll-margin-top:68px}
+    .us-plan-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.us-plan-head h2{margin:0;font-size:15px}
+    #planLinks{display:flex;flex-wrap:wrap;gap:6px}
+    #plan svg,#plan img{display:block;width:100%;height:auto;max-height:calc(100vh - 190px);object-fit:contain}
+    #planNote{margin:8px 0 0;font-size:12.5px;color:var(--soft)}.us-empty{margin:0;padding:60px 16px;text-align:center;color:var(--soft)}
+    .us-foot{margin:18px 2px 0;font-size:12.5px;color:var(--soft)}
+    @media(max-width:900px){main{padding:12px 12px 90px}form{grid-template-columns:1fr 1fr}form input[type=text],form select{height:40px;font-size:16px}.us-suffix{top:10px}.us-cols{grid-template-columns:minmax(0,1fr)}.us-plan{position:static}#plan svg,#plan img{max-height:none}}
+  </style>
+  <script src="assets/js/storage.js?v=20261224-unk1"></script>
+  <script src="assets/js/office-brand.js?v=20261224-bar2"></script>
+  <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="assets/js/auth.js?v=20261209-ai1"></script>
+</head>
+<body>
+<header class="hh-bar" id="commonHeader">
+  <div class="hh-brand"><span class="hh-mark" aria-hidden="true"></span><span class="hh-text"><span class="hh-name">호실 찾기</span><span class="hh-sub">면적으로 호실 거꾸로 찾기</span></span></div>
+  <nav class="hh-actions" aria-label="페이지 이동"><a class="hh-btn" href="resources.html">상가 자료관리</a><a class="hh-btn" href="floor-status-overview.html">층별 현황</a><a class="hh-btn" href="shop-location.html">상가 위치도</a><a class="hh-btn" href="property-main.html?category=shop">매물관리 홈</a></nav>
+</header>
+<main>
+  <form id="searchForm" class="us-card" autocomplete="off" inert>
+    <label class="us-wide">매물에서 본 내용 붙여넣기<input type="text" id="fPaste" placeholder="예: 5층/10층 91.25/46.59㎡"></label>
+    <label>건물<select id="fBuilding"><option value="">전체 건물</option></select></label>
+    <label>층<select id="fFloor"><option value="">전체 층</option></select></label>
+    <label>계약(분양)면적<span class="us-num"><input type="text" inputmode="decimal" id="fGross" placeholder="91.25"><span class="us-suffix">㎡</span></span></label>
+    <label>전용면적<span class="us-num"><input type="text" inputmode="decimal" id="fNet" placeholder="46.59"><span class="us-suffix">㎡</span></span></label>
+    <div class="us-tools">
+      <span class="us-unit" role="group" aria-label="면적 단위"><button type="button" data-unit="m2" aria-pressed="true">㎡</button><button type="button" data-unit="py" aria-pressed="false">평</button></span>
+      <label><input type="checkbox" id="fCombine">여러 호실을 합친 면적도 찾기</label>
+      <button type="button" class="us-btn" id="fReset">지우기</button>
+    </div>
+  </form>
+  <p id="message" role="status">호실 자료를 불러오는 중...</p>
+  <div class="us-cols">
+    <div id="results"></div>
+    <section class="us-card us-plan" id="planCard" aria-label="도면 위치"><div class="us-plan-head"><h2 id="planTitle">도면 위치</h2><div id="planLinks"></div></div><div id="plan"></div><p id="planNote"></p></section>
+  </div>
+  <p class="us-foot">찾은 결과는 면적으로 추정한 호실입니다. 광고가 있다고 공실이거나, 광고가 없다고 입점한 것은 아니니 실제 상태는 따로 확인하세요.</p>
+</main>
+<script src="assets/js/resource-rooms.js?v=20261006-residential-maps-1"></script>
+<script src="assets/js/floor-image.js?v=20261210-fi1"></script>
+<script src="assets/js/clean-plan.js?v=20261224-20"></script>
+<script src="assets/js/unit-search-core.js?v=20261224-1"></script>
+<script src="assets/js/unit-search.js?v=20261224-1"></script>
+</body>
+</html>

@@ -895,6 +895,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
     <div class="unit-sec-head">
       <h3 id="unitStatusTitle">🏬 호실 현황</h3>
       <div class="unit-head-main">
+        <button type="button" class="btn-unit-ghost" id="unitFind" title="면적으로 이 건물의 몇 호인지 찾기">호실 찾기</button>
         <button type="button" class="btn-unit-add" id="unitPriceUpload" hidden>가격표 자료 올리기</button>
         <button class="btn-unit-add" id="btnAddUnit">+ 호실 추가</button>
       </div>
@@ -1156,7 +1157,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/js/auth.js?v=20261128-sso"></script>
 <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-<script src="assets/js/clean-plan.js?v=20261224-19"></script>
+<script src="assets/js/clean-plan.js?v=20261224-20"></script>
 <script src="assets/js/unit-row-highlights.js?v=20261116-highlight4"></script>
 <script src="assets/js/resource-rooms.js?v=20260930-category-drag"></script>
 <script src="assets/js/naver-links.js?v=20261006-apartment-base-1"></script>
@@ -2030,6 +2031,7 @@ async function deleteBFile(id) {
     $('unitProfitView').hidden = residentialUnitMode() || OfficeConfig.id !== 'hitop';
     $('unitProfitRegister').disabled = !count;
     $('unitProfitRegister').textContent = '수익성 추천 (' + count + ')';
+    $('unitFind').hidden = residentialUnitMode();
     $('unitBundleRegister').hidden = residentialUnitMode();
     $('unitBundleRegister').disabled = count < 2;
     $('unitBundleRooms').hidden = residentialUnitMode();
@@ -3719,6 +3721,7 @@ async function deleteBFile(id) {
     saveUnit({keepOpen:true});
   });
   $("btnAddUnit").addEventListener("click", () => openModal(-1));
+  $("unitFind").addEventListener("click", () => { location.href = OfficeConfig.urlFor("unit-search.html?id=" + encodeURIComponent(buildingId)); });
   $("umSave").addEventListener("click", saveUnit);
   // 분양 화면의 [매물등록]: 지금 입력된 분양 정보를 저장한 뒤 그대로 매물로 등록하고, [매물] 탭에서 이어서 고치게 한다.
   let umSendBusy = false;

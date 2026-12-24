@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.CleanPlan) return;
-  var ROOT = 'assets/floor-plans/', VER = '20261224-19', KEY = 'realty_plan_view';
+  var ROOT = 'assets/floor-plans/', VER = '20261224-20', KEY = 'realty_plan_view';
   var indexPromise = null, plans = {}, memory = '';
   var COLOR = { '임차중': ['#eaf6ef', '#1f7a4d'], '공실': ['#fde9e6', '#c0392b'], '매매가능': ['#e6effb', '#2456a6'], '': ['#f3f5f8', '#64748b'] };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -70,7 +70,7 @@
   }
   function viewBox(f) { var p = f.pad || [10, 10, 10, 10]; return [-p[0], -p[1], f.w + p[0] + p[2], f.h + p[1] + p[3]]; }
   function points(poly) { return poly.map(function (p) { return p.join(','); }).join(' '); }
-  /** opts: units, selected, simple(호수만), title */
+  /** opts: units, selected, simple(호수만), title, picks(찾은 호실: 진한 노랑)·marks(다른 후보: 연한 노랑) = 호수 목록 */
   function markup(f, opts) {
     opts = opts || {};
     var map = mapUnits(opts.units), v = viewBox(f), out = [], A = 'var(--nb-1,#1E3A5F)';
@@ -80,7 +80,8 @@
       var u = map[room], c = COLOR[status(u)] || COLOR[''], on = opts.selected && u && String(u.호수).trim() === opts.selected;
       var poly = f.rooms[room], b = box(poly), at = center(f, room), x = at[0], y = at[1], w = (f.width && f.width[room]) || (b[2] - b[0] - 36);
       out.push('<g class="cp-room' + (on ? ' is-on' : '') + '" data-room="' + esc(u ? String(u.호수).trim() : '') + '"' + (u && !opts.simple ? ' tabindex="0" role="button" aria-label="' + esc(room + '호 ' + business(u) + ' ' + status(u)) + '"' : '') + '>');
-      out.push('<polygon points="' + points(poly) + '" fill="' + c[0] + '" style="mix-blend-mode:multiply"/>');
+      var own = u ? String(u.호수).trim() : '', pick = own && opts.picks && opts.picks.indexOf(own) >= 0, mark = own && opts.marks && opts.marks.indexOf(own) >= 0;
+      out.push('<polygon points="' + points(poly) + '" fill="' + (pick ? '#ffe27a' : mark ? '#fff6d6' : c[0]) + '"' + (pick ? ' stroke="#c9971c" stroke-width="12" stroke-linejoin="round"' : '') + ' style="mix-blend-mode:multiply"/>');
       var k = (f.size && f.size[room]) || 1;
       function put(dy, size, weight, color, text) { out.push('<text x="' + x + '" y="' + (y + dy * k).toFixed(1) + '" text-anchor="middle" font-size="' + size.toFixed(1) + '" font-weight="' + weight + '" fill="' + color + '">' + esc(text) + '</text>'); }
       if (opts.simple) put(24, Math.min(72 * k, w / 1.9), 700, u ? c[1] : '#33445c', room);
