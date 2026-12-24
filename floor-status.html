@@ -40,6 +40,7 @@
       font:inherit; font-size:11px; line-height:1.2; cursor:pointer; pointer-events:auto; z-index:1; }
     .unit-pin.vacant { color:#b42318; }
     .unit-pin.sale { color:#1E3A5F; }
+    .unit-pin.unknown { color:#64748b; }
     .unit-pin.selected { outline:2px solid #CBD5E1; z-index:2; }
     .unit-pin span { color:#0F172A; display:block; max-width:70px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
     .status-caption { padding:12px 14px; color:#0F172A; font-size:.83rem; line-height:1.5; }
@@ -71,6 +72,7 @@
     .status-legend b { color:#177a55; }
     .status-legend b.vacant { color:#b42318; }
     .status-legend b.sale { color:#1E3A5F; }
+    .status-legend b.unknown { color:#94a3b8; }
     [hidden] { display:none !important; }
     .clean-mode #planImage, .clean-mode #planMasks, .clean-mode #planPins, .clean-mode #planError,
     .clean-mode #editPositions, .clean-mode #editMasks, .clean-mode #highlightTool { display:none !important; }
@@ -163,7 +165,7 @@
       <button type="button" class="status-button" data-hl="medium" aria-pressed="false">보통</button>
       <span class="status-help" id="hlNote"></span>
     </div>
-    <div class="status-meta"><div class="status-legend"><span><b>●</b> 임차중</span><span><b class="vacant">●</b> 공실</span><span><b class="sale">●</b> 매매가능</span></div>
+    <div class="status-meta"><div class="status-legend"><span><b>●</b> 임차중</span><span><b class="vacant">●</b> 공실</span><span><b class="sale">●</b> 매매가능</span><span><b class="unknown">●</b> 미확인</span></div>
       <p class="status-message" id="statusMessage" role="status">불러오는 중...</p></div>
     <div class="status-shell">
       <section class="status-plan" aria-label="층별 평면도">
@@ -206,7 +208,7 @@
   <script src="assets/js/floor-plan-highlight.js?v=20261211-hl1"></script>
   <script src="assets/js/unit-briefing-print.js?v=20261209-brief1"></script>
   <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-  <script src="assets/js/clean-plan.js?v=20261224-16"></script>
-<script src="assets/js/floor-status.js?v=20261224-clean2"></script>
+  <script src="assets/js/clean-plan.js?v=20261224-17"></script>
+<script src="assets/js/floor-status.js?v=20261224-clean3"></script>
 </body>
 </html>

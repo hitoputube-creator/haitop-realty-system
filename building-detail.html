@@ -1049,6 +1049,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
             <select id="u_공실여부" aria-label="임대현황 공실 여부">
               <option value="임차중">임차중</option>
               <option value="공실">공실</option>
+              <option value="미확인">미확인</option>
             </select>
           </div>
           <div class="umfield g3"><label>현재 매매가 (만원)</label><input id="u_현매매가격" type="number" placeholder="0" /><span class="amt-hint" id="h_현매매가격"></span></div>
@@ -1155,7 +1156,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/js/auth.js?v=20261128-sso"></script>
 <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-<script src="assets/js/clean-plan.js?v=20261224-16"></script>
+<script src="assets/js/clean-plan.js?v=20261224-17"></script>
 <script src="assets/js/unit-row-highlights.js?v=20261116-highlight4"></script>
 <script src="assets/js/resource-rooms.js?v=20260930-category-drag"></script>
 <script src="assets/js/naver-links.js?v=20261006-apartment-base-1"></script>
@@ -2792,7 +2793,8 @@ async function deleteBFile(id) {
   function commercialOccupancy(u) {
     if (u.공실여부 === '공실') return '공실';
     const industry = String(u.현업종 || '').trim();
-    return (industry && !['-','공실','없음','미확인'].includes(industry)) || u.공실여부 === '임차중' ? '임차중' : '공실';
+    if ((industry && !['-','공실','없음','미확인'].includes(industry)) || u.공실여부 === '임차중') return '임차중';
+    return !u.공실여부 || u.공실여부 === '미확인' ? '미확인' : '공실'; // 임대현황이 비어 있으면 공실로 단정하지 않는다
   }
 
   function renderSummary() {
@@ -3446,7 +3448,7 @@ async function deleteBFile(id) {
       호수,
       분양상태:unitPhase,
       ...(kindSplitEnabled() ? { 구분: $("u_구분").value } : {}),
-      공실여부:    $("u_공실여부").value,
+      공실여부:    $("u_공실여부").value === "미확인" ? null : $("u_공실여부").value,
       현업종:      $("u_현업종").value.trim()    || null,
       소유주:      $("u_소유주").value.trim()    || null,
       연락처:      $("u_연락처").value.trim()    || null,

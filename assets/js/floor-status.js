@@ -151,9 +151,9 @@
       Number(position.x) >= 0 && Number(position.x) <= 100 && Number(position.y) >= 0 && Number(position.y) <= 100;
   }
 
-  function statusOf(unit) { return unit.공실여부 || '공실'; }
+  function statusOf(unit) { return window.CleanPlan ? window.CleanPlan.occupancy(unit) : (unit.공실여부 || '미확인'); }
   function businessOf(unit) {
-    return unit.현업종 || (statusOf(unit) === '공실' ? '공실' : '업종 미입력');
+    return unit.현업종 || (/^(공실|미확인)$/.test(statusOf(unit)) ? statusOf(unit) : '업종 미입력');
   }
   function displayPrice(current, original) {
     const amount = current !== null && current !== undefined && current !== '' ? current : original;
@@ -179,7 +179,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'unit-pin' + (statusOf(unit) === '공실' ? ' vacant' :
-        statusOf(unit) === '매매가능' ? ' sale' : '') + (room === selectedRoom ? ' selected' : '');
+        statusOf(unit) === '매매가능' ? ' sale' : statusOf(unit) === '미확인' ? ' unknown' : '') + (room === selectedRoom ? ' selected' : '');
       button.style.left = Number(position.x) + '%';
       button.style.top = Number(position.y) + '%';
       button.title = `${room}호 · ${businessOf(unit)} · ${statusOf(unit)}`;
@@ -286,7 +286,7 @@
     const form = document.createElement('form');
     form.className = 'status-edit-form';
     editField(form, '업종', '현업종', unit.현업종);
-    editField(form, '상태', '공실여부', statusOf(unit), ['임차중', '공실', '매매가능']);
+    editField(form, '상태', '공실여부', statusOf(unit), [...new Set(['임차중', '공실', '매매가능', '미확인', statusOf(unit)])]);
     editField(form, '소유주', '소유주', unit.소유주);
     editField(form, '연락처', '연락처', unit.연락처);
     const rentalKeys = rentalFields(unit);
@@ -359,7 +359,7 @@
     try {
       values = {
         현업종: data.현업종.trim() || null,
-        공실여부: data.공실여부,
+        공실여부: data.공실여부 === '미확인' ? null : data.공실여부,
         소유주: data.소유주.trim() || null,
         연락처: data.연락처.trim() || null,
         [rentalFields(original).deposit]: amount(rentalFields(original).deposit),
@@ -962,7 +962,7 @@
     rows.forEach(unit => {
       const row = document.createElement('tr');
       const rental = CommercialPriceCore.rental(unit,true);
-      const values = [roomId(unit) + (roomId(unit).endsWith('호') ? '' : '호'), unit.현업종 || '미입력', unit.공실여부 || '미확인', unit.분양상태 || '미확인', displayArea(unit.전용_평), displayArea(unit.분양_평), displayPrice(rental.deposit, null), displayPrice(rental.rent, null), unit.소유주 || '—', unit.연락처 || '—'];
+      const values = [roomId(unit) + (roomId(unit).endsWith('호') ? '' : '호'), unit.현업종 || '미입력', statusOf(unit), unit.분양상태 || '미확인', displayArea(unit.전용_평), displayArea(unit.분양_평), displayPrice(rental.deposit, null), displayPrice(rental.rent, null), unit.소유주 || '—', unit.연락처 || '—'];
       values.forEach((value,index) => {
         const cell = document.createElement(index===0 ? 'th' : 'td');
         if (index===0) cell.scope = 'row';

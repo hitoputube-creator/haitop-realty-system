@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.CleanPlan) return;
-  var ROOT = 'assets/floor-plans/', VER = '20261224-16', KEY = 'realty_plan_view';
+  var ROOT = 'assets/floor-plans/', VER = '20261224-17', KEY = 'realty_plan_view';
   var indexPromise = null, plans = {}, memory = '';
   var COLOR = { '임차중': ['#eaf6ef', '#1f7a4d'], '공실': ['#fde9e6', '#c0392b'], '매매가능': ['#e6effb', '#2456a6'], '': ['#f3f5f8', '#64748b'] };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -44,8 +44,15 @@
   function roomsOf(unit) {
     return (String(unit && unit.호수 || '').match(/(?:[Bb]|지하)?\s*\d{3,4}/g) || []).map(function (s) { var d = s.match(/\d+/)[0]; return /[Bb지]/.test(s) ? 'B' + d : d; }).concat(String(unit && unit.호수 || '').match(/\d{3,4}\s*-\s*\d{1,2}(?!\d)/g) || []).map(function (s) { return s.replace(/\s/g, ''); });
   }
-  function status(unit) { return unit ? (unit.공실여부 || '공실') : ''; }
-  function business(unit) { return unit ? (unit.현업종 || (status(unit) === '공실' ? '공실' : '업종 미입력')) : ''; }
+  /** 임대현황이 비어 있으면 공실로 단정하지 않는다: 상호가 있으면 임차중, 없으면 '미확인'(건물 상세 목록과 같은 기준). */
+  function occupancy(unit) {
+    if (!unit) return '';
+    if (unit.공실여부) return unit.공실여부;
+    var biz = String(unit.현업종 || '').trim();
+    return biz && !/^(-|없음|미확인)$|공실/.test(biz) ? '임차중' : '미확인';
+  }
+  var status = occupancy;
+  function business(unit) { return unit ? (unit.현업종 || (/^(공실|미확인)$/.test(status(unit)) ? status(unit) : '업종 미입력')) : ''; }
   function pyeong(unit) { var n = Number(unit && unit.전용_평); return n ? n.toFixed(2) + '평' : ''; }
   function mapUnits(units) { var m = {}; (units || []).forEach(function (u) { roomsOf(u).forEach(function (r) { if (!m[r]) m[r] = u; }); }); return m; }
   function box(poly) { var x = poly.map(function (p) { return p[0]; }), y = poly.map(function (p) { return p[1]; }); return [Math.min.apply(0, x), Math.min.apply(0, y), Math.max.apply(0, x), Math.max.apply(0, y)]; }
@@ -144,5 +151,5 @@
     });
     paint();
   }
-  window.CleanPlan = { find: find, floorOf: floorOf, keyOf: keyOf, keysOf: keysOf, mode: mode, markup: markup, briefing: briefing, toggle: toggle, COLOR: COLOR };
+  window.CleanPlan = { find: find, floorOf: floorOf, keyOf: keyOf, keysOf: keysOf, occupancy: occupancy, mode: mode, markup: markup, briefing: briefing, toggle: toggle, COLOR: COLOR };
 })();
