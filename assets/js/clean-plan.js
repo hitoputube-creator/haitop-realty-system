@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.CleanPlan) return;
-  var ROOT = 'assets/floor-plans/', VER = '20261224-9', KEY = 'realty_plan_view';
+  var ROOT = 'assets/floor-plans/', VER = '20261224-10', KEY = 'realty_plan_view';
   var indexPromise = null, plans = {}, memory = '';
   var COLOR = { '임차중': ['#eaf6ef', '#1f7a4d'], '공실': ['#fde9e6', '#c0392b'], '매매가능': ['#e6effb', '#2456a6'], '': ['#f3f5f8', '#64748b'] };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -26,7 +26,7 @@
     var f = plan && plan.floors && plan.floors[String(key)];
     return f ? Object.assign({ url: ROOT + plan.dir + '/' + f.src + '?v=' + VER }, f) : null;
   }
-  function keyOf(label) { var m = String(label || '').trim(); if (/지하|^[Bb]\d/.test(m) || /[~～\-]/.test(m)) return ''; m = m.match(/\d+/); return m ? m[0] : ''; }
+  function keyOf(label) { var m = String(label || '').trim(), b = m.match(/^(?:지하|[Bb])\s*(\d+)\s*(?:층|[Ff])?$/); if (b) return 'B' + b[1]; if (/지하|^[Bb]\d/.test(m) || /[~～\-]/.test(m)) return ''; m = m.match(/\d+/); return m ? m[0] : ''; }
   /** 여러 층이 함께 쓰는 도면("3-4층", "5.7.8층")은 그 층들을 모두 돌려준다. */
   function keysOf(label) {
     var s = String(label || '').trim(), one = keyOf(s), r = s.match(/^(\d+)\s*[~～\-]\s*(\d+)\s*층?$/), out = [];
@@ -40,7 +40,8 @@
     try { memory = localStorage.getItem(KEY) || ''; } catch (e) {}
     return memory === 'original' ? 'original' : 'clean';
   }
-  function roomsOf(unit) { return String(unit && unit.호수 || '').match(/\d{3,4}/g) || []; }
+  function roomsOf(unit) { // 지하 호실(B101, 지하101호)은 지상 101호와 섞이지 않게 'B101'로 구분한다.
+    return (String(unit && unit.호수 || '').match(/(?:[Bb]|지하)?\s*\d{3,4}/g) || []).map(function (s) { var d = s.match(/\d+/)[0]; return /[Bb지]/.test(s) ? 'B' + d : d; }); }
   function status(unit) { return unit ? (unit.공실여부 || '공실') : ''; }
   function business(unit) { return unit ? (unit.현업종 || (status(unit) === '공실' ? '공실' : '업종 미입력')) : ''; }
   function pyeong(unit) { var n = Number(unit && unit.전용_평); return n ? n.toFixed(2) + '평' : ''; }
@@ -79,7 +80,8 @@
         if (u) {
           var name = business(u), t = fit(name, w, 39 * k, 25 * k), lines = [t], half = Math.ceil(name.length / 2);
           // 좁고 긴 칸은 글자를 줄이지 않고 두 줄로 나눈다. 비스듬한 칸(size 지정)은 한 줄로 둔다.
-          if (k === 1 && t[1] < 30 && b[3] - b[1] > 300 && name.length > 4) lines = [fit(name.slice(0, half), w, 36, 25), fit(name.slice(half), w, 36, 25)];
+          var two = k === 1 || (f.two && f.two.indexOf(room) >= 0);
+          if (two && t[1] < 30 * k && b[3] - b[1] > 300 * k && name.length > 4) lines = [fit(name.slice(0, half), w, 36 * k, 25 * k), fit(name.slice(half), w, 36 * k, 25 * k)];
           lines.forEach(function (l, n) { put(22 + n * 41, l[1], 600, c[1], l[0]); });
           put(65 + (lines.length - 1) * 41, 33 * k, 400, '#4f5f75', pyeong(u));
         }
