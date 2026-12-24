@@ -72,7 +72,7 @@ document.addEventListener('click', function (event) {
   hitopSsoUrl(link.href).then(function (u) { if (w) w.location.href = u; else location.href = u; });
 });
 
-// ===== 하이탑 대표님 전용 「Claude 듀엣 열기」 버튼 자동 로드 (예전 AI 비서 자리, 케이탑 제외) =====
+// ===== 하이탑 공통 아래 메뉴 줄 자동 로드 (케이탑 제외) =====
 (function () {
   if (typeof OfficeConfig === 'undefined' || OfficeConfig.id !== 'hitop') return;
   if (typeof document === 'undefined' || document.getElementById('hitop-assistant-loader')) return;

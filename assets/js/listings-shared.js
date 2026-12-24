@@ -70,7 +70,7 @@ function _detailPrice(item) {
   if (deal === "매매·전세" && sale && Number(item.deposit)) return sale + "\n전세 " + _fmtWon(item.deposit);
   // 파는 매물은 매매가가 먼저다. 매매만이면 매매가만(세입자 보증금·월세는 getLeaseLine), 월세도 되는 매물은 두 줄로 보여준다.
   if (sale && deal.indexOf("매매") > -1) {
-    const lease = [dep, rent].filter(Boolean).join(" · ");
+    const lease = [dep, rent].filter(Boolean).map(t => t.replace(/ /g, "\u00a0")).join(" · ");
     return deal === "매매" || !lease ? sale : sale + "\n" + lease;
   }
   if (dep && rent) return `${dep} / ${rent}`;
@@ -84,7 +84,7 @@ function _detailPrice(item) {
 function getLeaseLine(item) {
   if (item.dealType !== "매매" || !Number(item.salePrice)) return "";
   const parts = [Number(item.deposit) ? "보증금 " + _fmtWon(item.deposit) : "", Number(item.monthlyRent) ? "월세 " + _fmtWon(item.monthlyRent) : ""].filter(Boolean);
-  return parts.length ? "임대중 " + parts.join(" · ") : "";
+  return parts.length ? "임대중 " + parts.map(t => t.replace(/원/g, "").replace(/ /g, "\u00a0")).join(" · ") : "";
 }
 
 function formatPrice(item) {

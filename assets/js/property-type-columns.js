@@ -244,7 +244,7 @@
         }
         if (lines.length>1) price.classList.add('lc-price-multi');
         price.replaceChildren(...lines.map(text=>{
-          const line=document.createElement('span');line.className='lc-price-line'+(text.startsWith('임대중')?' lc-price-lease':'');line.textContent=text;return line;
+          const line=document.createElement('span');line.className='lc-price-line'+(text.startsWith('임대중')?' lc-price-lease':text.includes(' · ')?' lc-price-both':'');line.textContent=text;return line;
         }));
       }
     }
@@ -410,6 +410,9 @@
     .properties-page .lc-type-deal {display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
     .properties-page .typed-property-row .lc-type {font-size:12px;white-space:normal;width:auto;}
     .properties-page .lc-price-line {display:block;line-height:1.5;}
+    html:root body.properties-page .typed-property-row .listing-cell-price .lc-price-text.lc-price-multi:has(.lc-price-lease,.lc-price-both) {display:block!important;overflow:visible!important;-webkit-line-clamp:none!important;max-height:none!important;height:auto!important;}
+    html:root body.properties-page .typed-property-row .listing-cell-price:has(.lc-price-lease,.lc-price-both) {height:auto!important;max-height:none!important;overflow:visible!important;}
+    html:root body.properties-page .typed-property-row .listing-cell-price .lc-price-text.lc-price-multi .lc-price-line.lc-price-both {white-space:normal!important;word-break:keep-all;}
     html:root body.properties-page .typed-property-row .listing-cell-price .lc-price-text.lc-price-multi .lc-price-line.lc-price-lease {font-size:11.5px!important;font-weight:500!important;color:#5b6779!important;white-space:normal!important;line-height:1.4;word-break:keep-all;}
     /* 등록된 매물 제목줄: 파란 막대는 제목 바로 옆에, 제목·전체선택은 왼쪽 정렬 */
     html[data-office-theme='ktop'] :is(.properties-page) .card-title.listing-tools-title::before {content:none!important;display:none!important;}
@@ -475,44 +478,46 @@
       html[data-office-theme='ktop'] body.properties-page .residential-property-row .listing-actions .btn {padding-left:2px;padding-right:2px;}
     }
 
-    /* ── 모바일 매물 카드 (800px 이하, 케이탑 제외): 세로 카드형 ──
+    /* ── 모바일 매물 카드 (800px 이하, 하이탑·케이탑 공통): 세로 카드형 ──
        유형·상태 → 매물명 → 가격(한 줄) → 소유주·연락처 → 상세/수정/삭제 → 상태·네이버광고 */
     @media(max-width:800px){
-      html:not([data-office-theme="ktop"]) body.properties-page .listing-card.typed-property-row.listing-row-card {
+      html:root:root body.properties-page.properties-page .listing-card.typed-property-row.listing-row-card {
         position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:none!important;
         column-gap:10px;row-gap:8px;padding:12px 12px 12px 44px!important;min-width:0!important;min-height:0!important;
         align-items:start;border-radius:12px;overflow:visible;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell {
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell {
         grid-area:auto!important;grid-column:1 / -1!important;grid-row:auto!important;min-width:0;font-size:14px;line-height:1.4;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell:not(.listing-cell-owner):not(.listing-cell-phone):not(.listing-cell-select):not(.listing-cell-actions)::before {display:none!important;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-select {
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell:not(.listing-cell-owner):not(.listing-cell-phone):not(.listing-cell-select):not(.listing-cell-actions)::before {display:none!important;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-select {
         position:absolute;top:12px;left:12px;grid-column:auto!important;width:24px;padding:0;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-select input {width:22px;height:22px;margin:0;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-type {
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-select input {width:22px;height:22px;margin:0;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-type {
         display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:4px 8px;
+        padding-left:34px!important;box-sizing:border-box;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-type .lc-type-deal {flex:0 1 auto!important;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row :is(.listing-cell-name,.listing-cell-building,.listing-cell-apartment,.listing-cell-address) {
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-type .lc-type-deal {flex:0 1 auto!important;}
+      html:root:root body.properties-page.properties-page .typed-property-row :is(.listing-cell-name,.listing-cell-building,.listing-cell-apartment,.listing-cell-address) {
         font-size:17px;font-weight:800;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-dong,
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-room {display:inline-block;width:auto;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-price.has-price {padding:8px 12px;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-price .lc-price-text {
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-dong,
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-room {display:inline-block;width:auto;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-price.has-price {padding:8px 12px;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-price .lc-price-text {
         font-size:20px!important;font-weight:800;line-height:1.35;white-space:normal;word-break:keep-all;overflow-wrap:normal;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-price .lc-price-text.lc-price-multi {font-size:16px!important;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-price .lc-price-line {white-space:nowrap;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-owner {grid-column:1!important;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-phone {grid-column:2!important;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-owner,
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-phone {font-size:15px;font-weight:600;white-space:normal;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-phone > span {display:block;white-space:nowrap;overflow:visible;text-overflow:clip;color:#1767d2;text-decoration:underline;text-underline-offset:3px;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-phone > span.lc-phone-secondary {margin-top:2px;}
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-cell-actions {
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-price .lc-price-text.lc-price-multi {font-size:16px!important;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-price .lc-price-line:not(.lc-price-lease):not(.lc-price-both) {white-space:nowrap;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-price .lc-price-text.lc-price-multi .lc-price-line.lc-price-lease {font-size:13px!important;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-owner {grid-column:1!important;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-phone {grid-column:2!important;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-owner,
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-phone {font-size:15px;font-weight:600;white-space:normal;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-phone > span {display:block;white-space:nowrap;overflow:visible;text-overflow:clip;color:#1767d2;text-decoration:underline;text-underline-offset:3px;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-phone > span.lc-phone-secondary {margin-top:2px;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-cell-actions {
         display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-items:center;
         padding-top:10px;margin-top:2px;border-top:1px solid rgba(37,103,95,0.28);width:100%;box-sizing:border-box;
       }
@@ -522,10 +527,10 @@
         width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 4px!important;
         font-size:14px!important;line-height:38px!important;border-radius:8px!important;white-space:nowrap;text-align:center;box-sizing:border-box;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-actions .lc-status-row {
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-actions .lc-status-row {
         grid-column:1 / -1;display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px!important;
       }
-      html:not([data-office-theme="ktop"]) body.properties-page .typed-property-row .listing-actions .lc-status-row .lc-naver-wrap {margin-left:auto;}
+      html:root:root body.properties-page.properties-page .typed-property-row .listing-actions .lc-status-row .lc-naver-wrap {margin-left:auto;}
     }
   `;
   document.head.appendChild(style);
