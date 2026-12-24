@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.CleanPlan) return;
-  var ROOT = 'assets/floor-plans/', VER = '20261224-14', KEY = 'realty_plan_view';
+  var ROOT = 'assets/floor-plans/', VER = '20261224-15', KEY = 'realty_plan_view';
   var indexPromise = null, plans = {}, memory = '';
   var COLOR = { '임차중': ['#eaf6ef', '#1f7a4d'], '공실': ['#fde9e6', '#c0392b'], '매매가능': ['#e6effb', '#2456a6'], '': ['#f3f5f8', '#64748b'] };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -40,8 +40,10 @@
     try { memory = localStorage.getItem(KEY) || ''; } catch (e) {}
     return memory === 'original' ? 'original' : 'clean';
   }
-  function roomsOf(unit) { // 지하 호실(B101, 지하101호)은 지상 101호와 섞이지 않게 'B101'로 구분한다.
-    return (String(unit && unit.호수 || '').match(/(?:[Bb]|지하)?\s*\d{3,4}/g) || []).map(function (s) { var d = s.match(/\d+/)[0]; return /[Bb지]/.test(s) ? 'B' + d : d; }); }
+  // 지하 호실(B101, 지하101호)은 지상 101호와 섞이지 않게 'B101'로, 나눠 쓰는 호실은 '103-1'도 함께 찾는다.
+  function roomsOf(unit) {
+    return (String(unit && unit.호수 || '').match(/(?:[Bb]|지하)?\s*\d{3,4}/g) || []).map(function (s) { var d = s.match(/\d+/)[0]; return /[Bb지]/.test(s) ? 'B' + d : d; }).concat(String(unit && unit.호수 || '').match(/\d{3,4}\s*-\s*\d{1,2}(?!\d)/g) || []).map(function (s) { return s.replace(/\s/g, ''); });
+  }
   function status(unit) { return unit ? (unit.공실여부 || '공실') : ''; }
   function business(unit) { return unit ? (unit.현업종 || (status(unit) === '공실' ? '공실' : '업종 미입력')) : ''; }
   function pyeong(unit) { var n = Number(unit && unit.전용_평); return n ? n.toFixed(2) + '평' : ''; }
