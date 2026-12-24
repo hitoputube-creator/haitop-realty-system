@@ -111,6 +111,15 @@
           image.alt = `${building.name} ${floorKey}층 평면도 미리보기`;
           image.loading = 'lazy';
           loadThumb(image, floor);
+          // 기본도면이 있으면 미리보기도 깨끗한 도면으로 바꾼다('원본도면'을 골라 둔 경우는 그대로).
+          if (window.CleanPlan && CleanPlan.mode() === 'clean') CleanPlan.find(building.name).then(plan => {
+            const clean = CleanPlan.floorOf(plan, floorKey);
+            if (!clean || !image.parentElement) return;
+            const holder = document.createElement('div');
+            holder.className = 'clean-thumb';
+            holder.innerHTML = CleanPlan.markup(clean, { simple: true, title: `${building.name} ${floorKey}층 기본도면` });
+            image.replaceWith(holder);
+          });
           const body = document.createElement('div');
           body.className = 'body';
           const name = document.createElement('h2');

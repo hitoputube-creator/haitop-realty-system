@@ -49,7 +49,7 @@
     .status-rooms { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:235px; overflow:auto; margin:12px 0; }
     .status-room { padding:7px 4px; border-radius:6px; border:1px solid #CBD5E1;
       background:#ffffff; color:#0F172A; text-align:center; cursor:pointer; font:inherit; font-size:.78rem; }
-    .status-room.selected { border-color:#94A3B8; background:#5d4919; ;color:#ffffff}
+    .status-room.selected { border-color:var(--nb-1,#1E3A5F); background:#e8eff9; box-shadow:inset 0 0 0 1px var(--nb-1,#1E3A5F); }
     .status-room small { display:block; color:#0F172A; font-size:.69rem; overflow-wrap:anywhere; }
     .status-room small + small { color:#1E3A5F; font-size:.64rem; }
     .status-detail { border-top:1px solid #CBD5E1; padding-top:12px; font-size:.86rem; line-height:1.65; }
@@ -72,6 +72,12 @@
     .status-legend b.vacant { color:#b42318; }
     .status-legend b.sale { color:#1E3A5F; }
     [hidden] { display:none !important; }
+    .clean-mode #planImage, .clean-mode #planMasks, .clean-mode #planPins, .clean-mode #planError,
+    .clean-mode #editPositions, .clean-mode #editMasks, .clean-mode #highlightTool { display:none !important; }
+    .clean-mode .status-stage { line-height:normal; }
+    .clean-mode .status-scroll { max-height:none; }
+    .clean-mode .status-room .no-position { display:none; }
+    #floorTabs { max-width:100%; overflow-x:auto; }
     @media(max-width:900px) { .status-page { padding:12px; } .status-shell { grid-template-columns:1fr; }
       .status-scroll { max-height:60vh; min-height:0; touch-action:pan-x pan-y; }
     }
@@ -79,7 +85,7 @@
     .status-page { --rp-accent:#1E3A5F; --rp-soft:#EEF2F7; --rp-ink:#1e293b; --rp-sub:#475569; --rp-mute:#64748b; --rp-line:#e2e8f0; }
     [data-office-theme="ktop"] .status-page { --rp-accent:#1767d2; --rp-soft:#eaf2ff; --rp-ink:#1e293b; --rp-sub:#475569; --rp-line:#e2e8f0; }
     .status-print-options { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; color:var(--rp-sub); font-size:.85rem; }
-    .status-print-options label { display:flex; align-items:center; gap:5px; cursor:pointer; }
+    .status-print-options label { white-space:nowrap; width:auto; display:flex; align-items:center; gap:5px; cursor:pointer; }
     .status-print-options input { accent-color:var(--rp-accent); }
     .status-table-card.quick-card { margin-top:16px; padding:16px 18px; border:1px solid var(--rp-line); border-radius:12px; background:#fff; box-shadow:0 2px 10px rgba(15,23,42,.04); }
     .status-table-heading { display:flex; gap:12px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
@@ -107,6 +113,7 @@
       .status-scroll { overflow:visible!important; max-height:none!important; min-height:0!important; }
       #planStage { width:fit-content!important; max-width:100%; min-width:0!important; margin:0 auto; }
       #planImage { width:auto; height:auto; max-width:100%; max-height:90mm; }
+      svg.clean-plan { width:auto; height:112mm; max-width:100%; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .unit-pin { box-shadow:none; outline:0!important; }
       .status-page.print-no-plan .status-shell { display:none!important; }
       .status-table-card.quick-card { margin-top:4mm; padding:0; border:0; border-radius:0; box-shadow:none; }
@@ -123,6 +130,7 @@
   </style>
 <link rel="stylesheet" href="assets/css/white-navy-workspace.css?v=20261108-btn-match1">
 <script>(function(){var office=typeof OfficeConfig!=='undefined'?OfficeConfig.id:(new URLSearchParams(location.search).get('office')||sessionStorage.getItem('realty_selected_office')||'hitop');document.documentElement.dataset.officeTheme=office;if(office!=='ktop'){var link=document.querySelector('link[href*="white-navy-workspace.css"]');if(link)link.disabled=false;}})();</script>
+  <link rel="stylesheet" href="assets/css/clean-plan.css?v=20261224-1">
   <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
 </head>
 <body>
@@ -134,6 +142,8 @@
     <div class="status-toolbar">
       <label for="buildingChoice">건물</label><select id="buildingChoice" aria-label="건물 선택"></select>
       <label for="floorChoice">층</label><select id="floorChoice" aria-label="층 선택"></select>
+      <div id="floorTabs" class="cp-toggle" role="group" aria-label="층 바로 가기" hidden></div>
+      <div id="planToggle" hidden></div>
       <button type="button" class="status-button" id="zoomOut" aria-label="도면 축소">−</button>
       <span id="zoomLabel">100%</span>
       <button type="button" class="status-button" id="zoomIn" aria-label="도면 확대">+</button>
@@ -158,7 +168,7 @@
     <div class="status-shell">
       <section class="status-plan" aria-label="층별 평면도">
         <div class="status-scroll" id="planScroll">
-          <div class="status-stage" id="planStage"><img id="planImage" alt="층별 평면도" /><div class="status-masks" id="planMasks"></div><div class="status-pins" id="planPins"></div></div>
+          <div class="status-stage" id="planStage"><img id="planImage" alt="층별 평면도" /><div class="status-masks" id="planMasks"></div><div class="status-pins" id="planPins"></div><div id="cleanPlan"></div></div>
         </div>
         <div class="status-caption" id="planCaption">호실을 누르면 상세 정보가 표시됩니다.</div>
       </section>
@@ -196,6 +206,7 @@
   <script src="assets/js/floor-plan-highlight.js?v=20261211-hl1"></script>
   <script src="assets/js/unit-briefing-print.js?v=20261209-brief1"></script>
   <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-<script src="assets/js/floor-status.js?v=20261211-hl1"></script>
+  <script src="assets/js/clean-plan.js?v=20261224-2"></script>
+<script src="assets/js/floor-status.js?v=20261224-clean1"></script>
 </body>
 </html>

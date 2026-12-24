@@ -91,6 +91,8 @@
     .floor-edit-btn:hover, .floor-edit-btn:focus-visible { background: rgba(30,58,95,0.28); }
     .floor-edit-btn:disabled { opacity: .55; cursor: wait; }
 
+    .floor-clean { display:flex; align-items:center; aspect-ratio:1; padding:8px; background:#fff; }
+    .floor-clean svg { max-height:100%; pointer-events:none; }
     .floor-thumb {
       width: 100%; aspect-ratio: 4/3;
       object-fit: cover; cursor: pointer;
@@ -803,6 +805,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 .unit-bundle-box .ub-strike{font-size:.7rem;font-weight:400;opacity:.6;text-decoration:line-through}
 </style>
 <style id="ulp-actions-fix">/* 매물 탭에서는 매물 수정창 안의 취소·저장만 쓰고, 분양 화면 버튼 줄은 숨긴다 */html body #unitModal .unit-modal-box.ulp-on .unit-modal-actions,html body.resources-page #unitModal .unit-modal-box.ulp-on .unit-modal-actions{display:none!important}</style>
+  <link rel="stylesheet" href="assets/css/clean-plan.css?v=20261224-1">
   <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
 </head>
 <body class="resources-page">
@@ -855,6 +858,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
     </div>
 
     <p id="floorSortHint" class="floor-sort-hint" aria-live="polite">도면 카드를 원하는 위치로 끌어 놓으면 순서가 저장됩니다.</p>
+    <div style="margin-top:12px"><div id="floorPlanToggle" hidden></div></div>
     <div class="floor-grid" id="floorGrid">
       <div class="empty-state" style="grid-column:1/-1;">등록된 평면도가 없습니다.</div>
     </div>
@@ -1151,6 +1155,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/js/auth.js?v=20261128-sso"></script>
 <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
+<script src="assets/js/clean-plan.js?v=20261224-2"></script>
 <script src="assets/js/unit-row-highlights.js?v=20261116-highlight4"></script>
 <script src="assets/js/resource-rooms.js?v=20260930-category-drag"></script>
 <script src="assets/js/naver-links.js?v=20261006-apartment-base-1"></script>
@@ -1530,6 +1535,7 @@ async function init() {
       resourceScope = HitopResourceRooms.resourceRoom(building);
     }
       document.getElementById('buildingName').textContent = building.name;
+      cleanPlanBuilding = building.name;
       document.title = `하이탑부동산 | ${building.name}`;
       const overviewAddresses = parseMemoFields(building.memo || '');
       buildingAddress = overviewAddresses['지번주소'] || overviewAddresses['주소'] || '';
@@ -1606,9 +1612,25 @@ function renderInfoGrid(memo) {
 /* ══════════════════════════════════════════
    층별 평면도
 ══════════════════════════════════════════ */
+// 기본도면(가격·글자를 걷어낸 도면)이 있는 건물이면 카드에서 기본도면/원본도면을 골라 볼 수 있다.
+let cleanPlanSet = null, cleanPlanUnits = [], cleanPlanBuilding = '';
+async function prepareCleanPlans(floors) {
+  if (apartmentBuildingMode || !cleanPlanBuilding || !window.CleanPlan) return;
+  cleanPlanSet = await CleanPlan.find(cleanPlanBuilding);
+  const host = document.getElementById('floorPlanToggle');
+  host.hidden = !cleanPlanSet;
+  if (!cleanPlanSet) return;
+  try { const record = await getBuildingRecord(cleanPlanBuilding); cleanPlanUnits = record && Array.isArray(record.units) ? record.units : []; } catch (e) { cleanPlanUnits = []; }
+  if (!host.onpaint) CleanPlan.toggle(host);
+  host.onpaint = () => renderFloors(floors);
+}
+function cleanFloorOf(floor) {
+  return cleanPlanSet && CleanPlan.mode() === 'clean' ? CleanPlan.floorOf(cleanPlanSet, CleanPlan.keyOf(floor.floor_number)) : null;
+}
 async function loadFloors() {
   try {
     const floors = await getBuildingFloors(buildingId);
+    await prepareCleanPlans(floors);
     renderFloors(floors);
   } catch(e) {
     document.getElementById('floorGrid').innerHTML =
@@ -1694,7 +1716,11 @@ function renderFloors(floors) {
     const driveImage = FloorImage.isDrive(url);
     const image = driveImage || isImage(url, f.file_name);
 
-    const previewHtml = image
+    const clean = cleanFloorOf(f);
+    const statusHref = `floor-status.html?id=${encodeURIComponent(buildingId)}&floorId=${encodeURIComponent(f.id)}`;
+    const previewHtml = clean
+      ? `<a class="floor-clean" href="${statusHref}" draggable="false" aria-label="${badge} 기본도면 크게 보기">${CleanPlan.markup(clean, { units: cleanPlanUnits, simple: true, title: f.floor_number + ' 기본도면' })}</a>`
+      : image
       ? `<img class="floor-thumb" ${driveImage ? `data-drive-floor="${esc(f.id)}"` : `src="${esc(url)}"`} alt="${badge}"
            loading="lazy" draggable="false"
            onclick="openPlanPreview('${esc(url)}','${badge} — ${name}','floor','${esc(f.id)}')">`

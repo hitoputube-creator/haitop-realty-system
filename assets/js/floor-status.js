@@ -24,6 +24,42 @@
   let masksDirty = false;
   let masking = false;
   let maskDraft = null;
+  let cleanPlan = null;
+
+  // 기본도면이 있는 건물·층이고 '기본도면'을 고른 상태일 때만 그 층의 기본도면을 돌려준다.
+  function cleanFloor() {
+    return cleanPlan && window.CleanPlan.mode() === 'clean' ? window.CleanPlan.floorOf(cleanPlan, floorKey) : null;
+  }
+  function renderCleanPlan() {
+    const plan = cleanFloor(), box = $('cleanPlan');
+    document.querySelector('.status-page').classList.toggle('clean-mode', Boolean(plan));
+    $('planCaption').textContent = plan ? '호실을 누르면 오른쪽에 자세한 내용이 나옵니다. 보기 쉽게 정리한 도면이라 치수는 원본도면에서 확인해 주세요.'
+      : `${floor.floor_number} 평면도 · ${floorKey}층 호실 현황. 위치를 지정하지 않은 호실은 오른쪽 목록에 표시됩니다.`;
+    $('planToggle').hidden = !(cleanPlan && window.CleanPlan.floorOf(cleanPlan, floorKey));
+    if (!plan) { box.replaceChildren(); return; }
+    box.innerHTML = window.CleanPlan.markup(plan, { units: sameFloorUnits(), selected: selectedRoom, title: `${buildingName} ${floorKey}층 기본도면` });
+  }
+  function defaultZoom() {
+    const phone = window.matchMedia('(max-width:900px)').matches;
+    return cleanFloor() ? (phone ? 1.6 : 1) : (phone ? 1 : .75);
+  }
+  function renderFloorTabs() {
+    const tabs = $('floorTabs'), options = [...$('floorChoice').options];
+    tabs.replaceChildren();
+    options.forEach(option => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = option.textContent;
+      button.setAttribute('aria-pressed', String(option.value === $('floorChoice').value));
+      button.addEventListener('click', () => {
+        if (option.value === $('floorChoice').value) return;
+        $('floorChoice').value = option.value; $('floorChoice').dispatchEvent(new Event('change'));
+      });
+      tabs.appendChild(button);
+    });
+    const usable = options.length > 1 && options.length <= 14;
+    tabs.hidden = !usable;
+    document.querySelectorAll('#floorChoice,label[for="floorChoice"]').forEach(node => { node.hidden = usable; });
+  }
 
   function message(text) { $('statusMessage').textContent = text; }
   function roomId(unit) { return String(unit.호수 || '').trim(); }
@@ -175,6 +211,7 @@
       button.append(label, hint);
       if (!validPosition(positionOf(unit))) {
         const locationHint = document.createElement('small');
+        locationHint.className = 'no-position';
         locationHint.textContent = '위치 미설정';
         button.appendChild(locationHint);
       }
@@ -436,7 +473,7 @@
   }
 
   function render() {
-    renderPins(); renderRooms(); renderDetail(); renderStatusTable(); renderMasks();
+    renderPins(); renderRooms(); renderDetail(); renderStatusTable(); renderMasks(); renderCleanPlan();
     $('printBriefing').disabled = !building || !floor;
   }
   function selectRoom(room) {
@@ -465,7 +502,7 @@
     $('floorChoice').value = floor.id + '|' + key;
     $('otherBuildings').href = 'floor-status-overview.html?floor=' + encodeURIComponent(key);
     $('otherBuildings').textContent = `다른 건물 ${key}층 현황`;
-    $('planCaption').textContent = `${floor.floor_number} 평면도 · ${key}층 호실 현황. 위치를 지정하지 않은 호실은 오른쪽 목록에 표시됩니다.`;
+    renderFloorTabs();
     render();
     message(sameFloorUnits().length ? `${key}층 호실 ${sameFloorUnits().length}개` : '이 층에 등록된 호실이 없습니다.');
   }
@@ -643,6 +680,7 @@
       address = addressLine ? addressLine.replace(/^주소\s*:/, '').trim() : '';
       const record = await getBuildingRecord(buildingName);
       units = Array.isArray(record && record.units) ? record.units : [];
+      cleanPlan = window.CleanPlan ? await window.CleanPlan.find(buildingName) : null;
       $('statusTitle').textContent = `${buildingName} · ${floor.floor_number} 현황`;
       $('statusAddress').textContent = address;
       document.title = `하이탑부동산 | ${buildingName} ${floor.floor_number} 현황`;
@@ -651,9 +689,9 @@
       const image = $('planImage');
       image.alt = `${buildingName} ${floor.floor_number} 평면도`;
       loadPlanImage();
-      setZoom(window.matchMedia('(max-width:900px)').matches ? 1 : .75);
       const requestedKey = params.get('floor');
       setFloor(requestedKey && keys.includes(requestedKey) ? requestedKey : keys[0]);
+      setZoom(defaultZoom());
     } catch (error) { message('불러오기 실패: ' + error.message); }
   }
 
@@ -670,6 +708,19 @@
     render();
     message(`${selectedRoom}호 위치를 지정했습니다. 위치 저장을 누르면 반영됩니다.`);
   });
+  if (window.CleanPlan) {
+    window.CleanPlan.toggle($('planToggle'), () => {
+      if (detailEditing || changes.size || masksDirty || editing || masking) { message('수정 중인 내용을 저장하거나 취소한 뒤 도면을 바꿔 주세요.'); return false; }
+    });
+    $('planToggle').onpaint = () => { render(); setZoom(defaultZoom()); };
+    const pick = event => {
+      const room = event.target.closest('.cp-room[role="button"]');
+      if (!room || (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault(); selectRoom(room.dataset.room);
+    };
+    $('cleanPlan').addEventListener('click', pick);
+    $('cleanPlan').addEventListener('keydown', pick);
+  }
   $('floorChoice').addEventListener('change', event => {
     const option = event.target.selectedOptions[0];
     const nextFloor = availableFloors.find(item => item.id === option.dataset.floorId);
@@ -879,6 +930,14 @@
   $('printBriefing').addEventListener('click', () => {
     if (detailEditing || changes.size || masksDirty) { message('수정 중인 내용을 저장하거나 취소한 뒤 인쇄해 주세요.'); return; }
     if (!selectedRoom) { message('브리핑할 호실을 오른쪽 목록이나 도면에서 먼저 선택해 주세요.'); return; }
+    const plan = cleanFloor();
+    if (plan) {
+      window.CleanPlan.briefing(plan, sameFloorUnits(), selectedRoom).then(result => UnitBriefingPrint.print({
+        buildingName, address, floorLabel: floorKey + '층', selectedRoom, units: sameFloorUnits(),
+        imageUrl: result.url, masks: [], positionOf: result.positionOf, onError: text => message(text)
+      })).catch(error => message(error.message));
+      return;
+    }
     const image = $('planImage');
     if (!image.complete || !image.naturalWidth) { message('도면을 아직 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.'); return; }
     const target = sameFloorUnits().find(u => roomId(u) === selectedRoom);
@@ -932,7 +991,7 @@
     if (detailEditing || changes.size) { message('수정 중인 호실 정보나 위치를 저장하거나 취소한 뒤 인쇄해 주세요.'); return; }
     if (!building || !floor) { message('현황을 불러온 뒤 인쇄해 주세요.'); return; }
     const image = $('planImage');
-    if ($('printIncludePlan').checked && (!image.complete || !image.naturalWidth)) { message('도면을 불러오지 못했습니다. 도면 포함을 해제하면 현황표만 인쇄할 수 있습니다.'); return; }
+    if (!cleanFloor() && $('printIncludePlan').checked && (!image.complete || !image.naturalWidth)) { message('도면을 불러오지 못했습니다. 도면 포함을 해제하면 현황표만 인쇄할 수 있습니다.'); return; }
     renderStatusTable();
     window.print();
   });

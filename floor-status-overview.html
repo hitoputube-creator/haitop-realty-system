@@ -21,6 +21,8 @@
     .card {background:var(--box-fill,linear-gradient(180deg,#ffffff 0%,#FFFFFF 58%,#FFFFFF 100%)) padding-box,var(--box-edge,linear-gradient(135deg,#E5E7EB 0%,#CBD5E1 40%,#CBD5E1 68%,#CBD5E1 100%)) border-box; border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; transition:background .15s,border-color .15s;border-color:transparent;box-shadow:var(--box-depth,0 3px 10px rgba(15,23,42,.065),inset 0 1px 0 rgba(255,255,255,.95));}
     .card > a { display:block; padding:0; border:0; border-radius:0; height:100%; }
     .card img { width:100%; height:180px; object-fit:contain; background:#e9edf1; display:block; }
+    .card .clean-thumb { height:180px; background:#fff; padding:6px; }
+    .card .clean-thumb svg { height:100%; }
     .card .body { padding:14px; }
     .card h2 { color:#1E3A5F; font-size:1.05rem; margin:0 0 6px; }
     .card p { margin:0; font-size:.82rem; overflow-wrap:anywhere; }
@@ -28,6 +30,7 @@
   </style>
 <link rel="stylesheet" href="assets/css/white-navy-workspace.css?v=20261108-btn-match1">
 <script>(function(){var office=typeof OfficeConfig!=='undefined'?OfficeConfig.id:(new URLSearchParams(location.search).get('office')||sessionStorage.getItem('realty_selected_office')||'hitop');document.documentElement.dataset.officeTheme=office;if(office!=='ktop'){var link=document.querySelector('link[href*="white-navy-workspace.css"]');if(link)link.disabled=false;}})();</script>
+  <link rel="stylesheet" href="assets/css/clean-plan.css?v=20261224-1">
   <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
 </head>
 <body>
@@ -46,6 +49,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="assets/js/auth.js?v=20261128-sso"></script>
   <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-<script src="assets/js/floor-status-overview.js?v=20261210-fi1"></script>
+  <script src="assets/js/clean-plan.js?v=20261224-2"></script>
+<script src="assets/js/floor-status-overview.js?v=20261224-clean1"></script>
 </body>
 </html>

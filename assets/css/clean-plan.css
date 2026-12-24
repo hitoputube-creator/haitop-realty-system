@@ -1,0 +1,9 @@
+/* 기본도면/원본도면 전환과 기본도면 그림 */
+.cp-toggle{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#e8edf4}
+.cp-toggle[hidden]{display:none!important}
+html body .cp-toggle button{height:30px;padding:0 13px;border:0!important;border-radius:8px;background:transparent!important;box-shadow:none!important;color:#4a5a70!important;font:600 13px Pretendard,sans-serif;cursor:pointer;white-space:nowrap}
+html body .cp-toggle button[aria-pressed="true"]{background:#fff!important;color:#17263c!important;box-shadow:0 1px 3px rgba(20,40,80,.16)!important}
+.cp-toggle button:focus-visible{outline:2px solid #C9A84C;outline-offset:1px}
+svg.clean-plan{display:block;width:100%;height:auto;background:#fff}
+svg.clean-plan .cp-room[role="button"]{cursor:pointer;outline:none}
+svg.clean-plan .cp-room[role="button"]:hover polygon,svg.clean-plan .cp-room:focus-visible polygon{filter:brightness(.95)}
