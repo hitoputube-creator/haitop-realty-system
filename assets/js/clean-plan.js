@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.CleanPlan) return;
-  var ROOT = 'assets/floor-plans/', VER = '20261224-3', KEY = 'realty_plan_view';
+  var ROOT = 'assets/floor-plans/', VER = '20261224-4', KEY = 'realty_plan_view';
   var indexPromise = null, plans = {}, memory = '';
   var COLOR = { '임차중': ['#eaf6ef', '#1f7a4d'], '공실': ['#fde9e6', '#c0392b'], '매매가능': ['#e6effb', '#2456a6'], '': ['#f3f5f8', '#64748b'] };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -44,12 +44,12 @@
     var b = box(f.rooms[room]); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
   }
   /** 칸 너비에 맞춰 글자 크기를 정하고, 그래도 넘치면 줄인다. */
-  function fit(text, width, max) {
+  function fit(text, width, max, min) {
     var units = 0, s = String(text); for (var i = 0; i < s.length; i++) units += /[\u3131-\uD79D]/.test(s[i]) ? .92 : .6;
     var size = Math.min(max, width / Math.max(units, 1)), cut = s.search(/[(（]/);
-    if (size < 30 && cut > 1) return fit(s.slice(0, cut).trim(), width, max);
-    if (size >= 25) return [s, size];
-    var keep = Math.max(2, Math.floor(s.length * size / 25) - 1); return [s.slice(0, keep) + '…', 25];
+    if (size < min * 1.2 && cut > 1) return fit(s.slice(0, cut).trim(), width, max, min);
+    if (size >= min) return [s, size];
+    var keep = Math.max(2, Math.floor(s.length * size / min) - 1); return [s.slice(0, keep) + '…', min];
   }
   function viewBox(f) { var p = f.pad || [10, 10, 10, 10]; return [-p[0], -p[1], f.w + p[0] + p[2], f.h + p[1] + p[3]]; }
   function points(poly) { return poly.map(function (p) { return p.join(','); }).join(' '); }
@@ -61,18 +61,20 @@
     out.push('<image href="' + esc(f.url) + '" x="0" y="0" width="' + f.w + '" height="' + f.h + '"/>');
     Object.keys(f.rooms).forEach(function (room) {
       var u = map[room], c = COLOR[status(u)] || COLOR[''], on = opts.selected && u && String(u.호수).trim() === opts.selected;
-      var poly = f.rooms[room], b = box(poly), at = center(f, room), x = at[0], y = at[1], w = b[2] - b[0] - 36;
+      var poly = f.rooms[room], b = box(poly), at = center(f, room), x = at[0], y = at[1], w = (f.width && f.width[room]) || (b[2] - b[0] - 36);
       out.push('<g class="cp-room' + (on ? ' is-on' : '') + '" data-room="' + esc(u ? String(u.호수).trim() : '') + '"' + (u && !opts.simple ? ' tabindex="0" role="button" aria-label="' + esc(room + '호 ' + business(u) + ' ' + status(u)) + '"' : '') + '>');
       out.push('<polygon points="' + points(poly) + '" fill="' + c[0] + '" style="mix-blend-mode:multiply"/>');
-      if (opts.simple) out.push('<text x="' + x + '" y="' + (y + 24) + '" text-anchor="middle" font-size="' + Math.min(72, w / 1.9) + '" font-weight="700" fill="' + (u ? c[1] : '#33445c') + '">' + room + '</text>');
+      var k = (f.size && f.size[room]) || 1;
+      function put(dy, size, weight, color, text) { out.push('<text x="' + x + '" y="' + (y + dy * k).toFixed(1) + '" text-anchor="middle" font-size="' + size.toFixed(1) + '" font-weight="' + weight + '" fill="' + color + '">' + esc(text) + '</text>'); }
+      if (opts.simple) put(24, Math.min(72 * k, w / 1.9), 700, u ? c[1] : '#33445c', room);
       else {
-        out.push('<text x="' + x + '" y="' + (y - (u ? 26 : -16)) + '" text-anchor="middle" font-size="52" font-weight="700" fill="#17263c">' + room + '</text>');
+        put(u ? -26 : 16, 52 * k, 700, '#17263c', room);
         if (u) {
-          var name = business(u), t = fit(name, w, 39), lines = [t], half = Math.ceil(name.length / 2);
-          // 좁고 긴 칸은 글자를 줄이지 않고 두 줄로 나눈다.
-          if (t[1] < 30 && b[3] - b[1] > 300 && name.length > 4) lines = [fit(name.slice(0, half), w, 36), fit(name.slice(half), w, 36)];
-          lines.forEach(function (l, i) { out.push('<text x="' + x + '" y="' + (y + 22 + i * 41) + '" text-anchor="middle" font-size="' + l[1].toFixed(1) + '" font-weight="600" fill="' + c[1] + '">' + esc(l[0]) + '</text>'); });
-          out.push('<text x="' + x + '" y="' + (y + 65 + (lines.length - 1) * 41) + '" text-anchor="middle" font-size="33" fill="#4f5f75">' + esc(pyeong(u)) + '</text>');
+          var name = business(u), t = fit(name, w, 39 * k, 25 * k), lines = [t], half = Math.ceil(name.length / 2);
+          // 좁고 긴 칸은 글자를 줄이지 않고 두 줄로 나눈다. 비스듬한 칸(size 지정)은 한 줄로 둔다.
+          if (k === 1 && t[1] < 30 && b[3] - b[1] > 300 && name.length > 4) lines = [fit(name.slice(0, half), w, 36, 25), fit(name.slice(half), w, 36, 25)];
+          lines.forEach(function (l, n) { put(22 + n * 41, l[1], 600, c[1], l[0]); });
+          put(65 + (lines.length - 1) * 41, 33 * k, 400, '#4f5f75', pyeong(u));
         }
       }
       out.push('</g>');
@@ -90,7 +92,8 @@
       });
       out.push('</g>');
     }
-    out.push('<g pointer-events="none" transform="translate(' + f.north.join(',') + ') scale(2.8)"><path d="M0 -20L10 12L0 5L-10 12Z" fill="' + A + '"/><text y="28" text-anchor="middle" font-size="13" font-weight="700" fill="' + A + '">N</text></g></svg>');
+    if (f.north) out.push('<g pointer-events="none" transform="translate(' + f.north.join(',') + ') scale(2.8)"><path d="M0 -20L10 12L0 5L-10 12Z" fill="' + A + '"/><text y="28" text-anchor="middle" font-size="13" font-weight="700" fill="' + A + '">N</text></g>');
+    out.push('</svg>');
     return out.join('');
   }
   /** 고객용 브리핑 인쇄: 호수만 있는 깨끗한 도면 그림과, 업종 표시를 얹을 위치(%)를 돌려준다. */
@@ -106,7 +109,7 @@
           var on = map[room] && String(map[room].호수).trim() === selected, poly = f.rooms[room], at = center(f, room);
           g.beginPath(); poly.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); g.closePath();
           g.globalCompositeOperation = 'multiply'; g.fillStyle = on ? '#ffe3cc' : '#f5f7fa'; g.fill(); g.globalCompositeOperation = 'source-over';
-          g.fillStyle = '#17263c'; g.font = '700 50px Pretendard, sans-serif'; g.textAlign = 'center'; g.fillText(room, at[0], at[1] - 40);
+          var k = (f.size && f.size[room]) || 1; g.fillStyle = '#17263c'; g.font = '700 ' + 50 * k + 'px Pretendard, sans-serif'; g.textAlign = 'center'; g.fillText(room, at[0], at[1] - 40 * k);
         });
         g.fillStyle = '#4a5a70'; g.font = '600 32px Pretendard, sans-serif';
         f.doors.forEach(function (d) { g.textAlign = { middle: 'center', end: 'right', start: 'left' }[d[6]]; g.fillText(d[5], d[3], d[4]); });
