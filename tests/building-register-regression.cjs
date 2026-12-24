@@ -35,6 +35,15 @@ async function tests(){
  const parsed=context.parseAddress(address);assert.equal(parsed.bun,'1026');assert.equal(parsed.dongName,'야당동');assert.equal(parsed.ji,'0');
  assert.equal(context.parseAddress('경기도 파주시 와동동 1471-2, 103동 4802호').bun,'1471');
  assert.equal(context.parseAddress('경기도 파주시 와석순환로 61 (야당동)'),null);
+ // 이름에 "산"이 든 동·리(문산읍 문산리, 광탄면 신산리, 산남동)도 정확히 찾고, 읍·면 자체나 비슷한 이름은 고르지 않는다.
+ const normalFetch=context.fetch;
+ context.fetch=async()=>Response.json({StanReginCd:[{}, {row:[
+  {region_cd:'4148025000',locatadd_nm:'경기도 파주시 문산읍'},{region_cd:'4148025021',locatadd_nm:'경기도 파주시 문산읍 문산리'},
+  {region_cd:'4148035021',locatadd_nm:'경기도 파주시 광탄면 신산리'},{region_cd:'4148011200',locatadd_nm:'경기도 파주시 산남동'}]}]});
+ for(const [text,code] of [['파주시 문산읍 문산리 61-35','25021'],['파주시 광탄면 신산리 100','35021'],['파주시 산남동 10','11200']]){
+  const p=context.parseAddress(text);assert.equal((await context.lookupDongCode(p.sigunguName,p.dongName,p.parentName)).bjdongCd,code);
+ }
+ context.fetch=normalFetch;
  let response=await request();assert.equal(response.status,200);let data=await response.json();
  assert.equal(data.queried_lot.bun,'1026');assert.equal(data.building_match_verified,true);assert.equal(data.unit_dong_name,'717동');assert.equal(data.unit_ho_name,'1302호');
  assert.equal(data.exclusive_area_m2,84.95);assert.equal(data.common_area_m2,49.3589);assert.equal(data.supply_area_m2,134.3089);assert.equal(data.unit_floor,'13층');

@@ -41,6 +41,7 @@ function jsonResponse(body: unknown, status = 200) {
 interface ParsedAddress {
   sigunguName: string;
   dongName: string;
+  parentName: string; // 리 주소의 상위 읍·면(예: 탄현면 성동리의 탄현면). 없으면 빈 문자열
   platGbCd: "0" | "1";
   bun: string;
   ji: string;
@@ -66,6 +67,9 @@ function parseAddress(address: string): ParsedAddress | null {
   const dongMatches = [...dongSearchArea.matchAll(/[가-힣]+(?:읍|면|동|리)(?=\s|$)/g)];
   if (dongMatches.length === 0) return null;
   const dongName = dongMatches[dongMatches.length - 1][0];
+  // "탄현면 성동리"처럼 읍·면 아래의 리 주소는 법정동 검색에 읍·면 이름이 필요하다.
+  const prevName = dongMatches.length > 1 ? dongMatches[dongMatches.length - 2][0] : "";
+  const parentName = /리$/.test(dongName) && /(?:읍|면)$/.test(prevName) ? prevName : "";
 
   const afterDong = address.slice(address.lastIndexOf(dongName) + dongName.length);
   const isMountain = /^\s*산/.test(afterDong);
@@ -75,6 +79,7 @@ function parseAddress(address: string): ParsedAddress | null {
   return {
     sigunguName,
     dongName,
+    parentName,
     platGbCd: isMountain ? "1" : "0",
     bun: lotMatch[1],
     ji: lotMatch[2] || "0",
@@ -94,27 +99,40 @@ async function fetchWithRetry(url: string, init?: RequestInit, retries = 2, dela
 }
 
 // 법정동코드 검색 (행정표준코드관리시스템, StanReginCd) → 5자리 시군구코드 + 5자리 법정동코드
-async function lookupDongCode(sigunguName: string, dongName: string): Promise<Codes | null> {
+async function lookupDongCode(sigunguName: string, dongName: string, parentName = ""): Promise<Codes | null> {
   if (!LEGAL_DONG_CODE_API_KEY) {
     throw new Error("LEGAL_DONG_CODE_API_KEY가 설정되지 않았습니다.");
   }
-  const url = `https://apis.data.go.kr/1741000/StanReginCd/getStanReginCdList` +
-    `?serviceKey=${LEGAL_DONG_CODE_API_KEY}` +
-    `&type=json&pageNo=1&numOfRows=20` +
-    `&locatadd_nm=${encodeURIComponent(`${sigunguName} ${dongName}`)}`;
+  // 읍·면 아래 리 주소는 "파주시 탄현면 성동리"처럼 읍·면까지 넣어야 검색된다.
+  // 그래도 못 찾으면 기존처럼 "시군구 + 동/리"로 한 번 더 찾는다.
+  const queries = parentName
+    ? [`${sigunguName} ${parentName} ${dongName}`, `${sigunguName} ${dongName}`]
+    : [`${sigunguName} ${dongName}`];
+  let match: Record<string, unknown> | undefined;
+  for (let qi = 0; qi < queries.length && !match; qi++) {
+    const isLast = qi === queries.length - 1;
+    const url = `https://apis.data.go.kr/1741000/StanReginCd/getStanReginCdList` +
+      `?serviceKey=${LEGAL_DONG_CODE_API_KEY}` +
+      `&type=json&pageNo=1&numOfRows=20` +
+      `&locatadd_nm=${encodeURIComponent(queries[qi])}`;
 
-  const res = await fetchWithRetry(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; hitop-realty-system/1.0)" },
-  });
-  if (!res.ok) {
-    throw new Error(`법정동코드 검색 실패 (${res.status})`);
+    const res = await fetchWithRetry(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; hitop-realty-system/1.0)" },
+    });
+    if (!res.ok) {
+      throw new Error(`법정동코드 검색 실패 (${res.status})`);
+    }
+    const data = await res.json();
+
+    const rows = data?.StanReginCd?.[1]?.row ?? [];
+    // 마지막 이름이 찾는 동/리와 정확히 같은 줄을 고른다. (예전에는 "산"이 들어간 줄을 모두
+    // 걸러서 문산읍 전체, 광탄면 신산리, 산남동 등을 찾지 못했다 — 2026-12-24 수정)
+    match = rows.find((r: Record<string, unknown>) => {
+      if (typeof r.locatadd_nm !== "string") return false;
+      const names = r.locatadd_nm.trim().split(/\s+/);
+      return names[names.length - 1] === dongName && (!parentName || names.includes(parentName));
+    }) ?? (isLast ? rows[0] : undefined);
   }
-  const data = await res.json();
-
-  const rows = data?.StanReginCd?.[1]?.row ?? [];
-  const match = rows.find((r: Record<string, unknown>) =>
-    typeof r.locatadd_nm === "string" && r.locatadd_nm.includes(dongName) && !r.locatadd_nm.includes("산")
-  ) ?? rows[0];
   if (!match?.region_cd) return null;
 
   const code = String(match.region_cd);
@@ -258,7 +276,7 @@ async function queryBuildingRegister(body: any) {
   if (!address || address.length > 500) throw new Error("조회할 지번주소를 입력해주세요.");
   const parsed = parseAddress(address);
   if (!parsed) throw new Error("지번주소에서 동/리와 번지를 확인하지 못했습니다.");
-  const codes = await lookupDongCode(parsed.sigunguName, parsed.dongName);
+  const codes = await lookupDongCode(parsed.sigunguName, parsed.dongName, parsed.parentName);
   if (!codes) throw new Error("주소의 법정동코드를 확인하지 못했습니다.");
   const titles = await readHubRows("getBrTitleInfo", codes, parsed);
   if (body.scope === "complex") {
