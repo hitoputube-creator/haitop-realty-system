@@ -120,13 +120,13 @@
         resetBannerEl.style.display = "block";
       }
 
-      // 로그인 후에는 항상 카테고리별 매물·자료 관리 메인을 연다.
-      // 케이탑 업무센터에서 온 경우만 업무센터로 돌려보낸다. 주소는 여기 적힌 하나뿐이라 다른 곳으로는 보내지 않는다.
+      // 로그인하면 각자 업무센터로 간다(2026-12-25 소장님 요청): 케이탑 -> 케이탑 업무센터, 하이탑 -> 하이탑 업무센터.
+      // 하이탑 관리자가 '케이탑 보기'로 온 경우(admin-switch)만 케이탑 매물관리를 연다. 주소는 여기 적힌 것뿐이다.
       function getRedirectTarget() {
-        if (OfficeConfig.id === "ktop" && new URLSearchParams(location.search).get("redirect") === "ktop-workcenter") {
-          return "https://hitoputube-creator.github.io/hitop-ai-workcenter/ktop.html";
+        if (new URLSearchParams(location.search).get("from") === "admin-switch") {
+          return OfficeConfig.urlFor("property-main.html?category=all&ui=20261006-brand2");
         }
-        return OfficeConfig.urlFor("property-main.html?category=all&ui=20261006-brand2");
+        return "https://hitoputube-creator.github.io/hitop-ai-workcenter/" + (OfficeConfig.id === "ktop" ? "ktop.html" : "index.html");
       }
 
       async function tryLogin() {
