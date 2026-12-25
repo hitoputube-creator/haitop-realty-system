@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function add() {
     if (!document.body || window.top !== window.self || document.documentElement.classList.contains("customer-embedded")) return;
     const links = [...document.querySelectorAll('a[href^="' + CENTER + '"]')];
-    if (links.some(a => !a.hidden)) return;
+    if (links.some(a => !a.hidden && !a.closest('#hitopNav'))) return;
     const hdr = document.querySelector("header.hh-bar, header#commonHeader, header.office-slim-bar, header.an-topbar, body > header, .page > header, main > header");
     if (!hdr) {
       // 상단바가 없는 상가 블록 화면은 '상가 위치도로' 버튼 옆에 둔다

@@ -72,14 +72,14 @@ document.addEventListener('click', function (event) {
   hitopSsoUrl(link.href).then(function (u) { if (w) w.location.href = u; else location.href = u; });
 });
 
-// ===== 하이탑 공통 아래 메뉴 줄 자동 로드 (케이탑 제외) =====
+// ===== 공통 아래 메뉴 줄 자동 로드 (하이탑·케이탑, 케이탑은 케이탑 화면만 나옴) =====
 (function () {
-  if (typeof OfficeConfig === 'undefined' || OfficeConfig.id !== 'hitop') return;
+  if (typeof OfficeConfig === 'undefined') return;
   if (typeof document === 'undefined' || document.getElementById('hitop-assistant-loader')) return;
   if (/(login|reset-password|print-listing|property-print)\.html$/i.test(location.pathname)) return;
   var s = document.createElement('script');
   s.id = 'hitop-assistant-loader';
-  s.src = 'https://hitoputube-creator.github.io/hitop-ai-workcenter/hitop-assistant-widget.js?v=20261211-nav1';
+  s.src = 'https://hitoputube-creator.github.io/hitop-ai-workcenter/hitop-assistant-widget.js?v=20261225-ktop1';
   s.defer = true;
   (document.head || document.documentElement).appendChild(s);
 })();
