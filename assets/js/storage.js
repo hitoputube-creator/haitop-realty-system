@@ -1296,16 +1296,19 @@ const SharedReference = (() => {
         const source=merged.get(key(table,row));
         if(table==='buildings' && source && Array.isArray(source.units)) {
           const unitKey=u=>[u.동 || '',u.호수 || ('floor:'+String(u.층 || ''))].join('|');
-          const sharedFields=['층','호수','분양_m2','분양_평','전용_m2','전용_평','전용률','주용도','층고','아파트명','동','호','평형','타입','분양상태','거래구분','평당가','분양금액','분양_VAT','보증금','월차임','현_매매가격','현_보증금','현_월세','수익률'];
+          const sharedFields=['층','호수','분양_m2','분양_평','전용_m2','전용_평','전용률','주용도','층고','아파트명','동','호','평형','타입','분양상태','거래구분','평당가','분양금액','분양_VAT','보증금','월차임','현_매매가격','현_보증금','현_월세','수익률','공실여부','현업종','비고','가격표비고','내부메모','추가메모','권리금','관리비','용도지역','옵션내역','주차대수','사용승인일','층정보','구분','가격표출처','가격표반영일','가격변경이력','묶음ID','묶음모드','묶음특가'];
           const units=new Map(source.units.map(u=>[unitKey(u),{...u}]));
           for(const unit of (Array.isArray(row.units)?row.units:[])) {
             const shared=units.get(unitKey(unit));
             const combined={...unit};
             if(shared)for(const field of sharedFields) {
               const financial=['보증금','월차임','현_보증금','현_월세'].includes(field);
-              const missing=financial ? (!Object.hasOwn(unit,field)||unit[field]===undefined) : (combined[field]===null||combined[field]===undefined||combined[field]==='');
+              const emptyList=Array.isArray(combined[field])&&!combined[field].length;
+              const missing=emptyList || (financial ? (!Object.hasOwn(unit,field)||unit[field]===undefined) : (combined[field]===null||combined[field]===undefined||combined[field]===''));
               if(missing && Object.hasOwn(shared,field))combined[field]=shared[field];
             }
+            // 임차 상태는 두 사무소 중 나중에 고친 쪽을 보여준다.
+            if(shared?.공실여부 && Date.parse(shared.updated_at)>Date.parse(unit.updated_at)){combined.공실여부=shared.공실여부;combined.현업종=shared.현업종 || '';}
             if(shared?.plan_positions && !combined.plan_positions)combined.plan_positions=shared.plan_positions;
             units.set(unitKey(unit),combined);
           }
