@@ -1307,8 +1307,14 @@ const SharedReference = (() => {
               const missing=emptyList || (financial ? (!Object.hasOwn(unit,field)||unit[field]===undefined) : (combined[field]===null||combined[field]===undefined||combined[field]===''));
               if(missing && Object.hasOwn(shared,field))combined[field]=shared[field];
             }
-            // 임차 상태는 두 사무소 중 나중에 고친 쪽을 보여준다.
-            if(shared?.공실여부 && Date.parse(shared.updated_at)>Date.parse(unit.updated_at)){combined.공실여부=shared.공실여부;combined.현업종=shared.현업종 || '';}
+            // 같은 호실의 값이 서로 다르면 무조건 하이탑 값이 기준이다 (2026-12-25 소장님 결정). 비고·메모만 케이탑이 쓴 글을 남긴다.
+            if(shared)for(const field of sharedFields) {
+              if(['비고','가격표비고','내부메모','추가메모'].includes(field))continue;
+              const value=shared[field];
+              if(value===null||value===undefined||value===''||(Array.isArray(value)&&!value.length))continue;
+              combined[field]=value;
+            }
+            if(shared?.공실여부)combined.현업종=shared.현업종 || '';
             if(shared?.plan_positions && !combined.plan_positions)combined.plan_positions=shared.plan_positions;
             units.set(unitKey(unit),combined);
           }
