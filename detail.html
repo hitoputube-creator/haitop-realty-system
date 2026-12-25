@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="assets/css/pretendard.css?v=20261224-font1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="assets/css/style.css?v=20261223-hitop-all1" />
-<script src="assets/js/storage.js?v=20261208-contacts1"></script>
+<script src="assets/js/storage.js?v=20261225-optmemo1"></script>
 <script src="assets/js/commercial-address-three-columns.js?v=20261203-auto2"></script>
 <script src="assets/js/office-brand.js?v=20261224-center1"></script>
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
@@ -602,17 +602,13 @@ html[data-office-theme] body.property-form-page #editModal .edit-grid-3.commerci
 /* 내부 메모·추가메모 입력창 숨김 (소유주 메모/특이사항만 사용, 저장된 값은 유지) */
 html[data-office-theme] body.property-form-page #editModal .field:has(> #edit_description),html body.property-form-page #editModal #edit_memoBlock{display:none!important}
 
-/* 아파트 폼: 옵션·세입자 비고·비고·추가메모 입력칸 숨김 (소유주 메모 / 특이사항만 사용, 저장된 값은 유지) */
-html[data-office-theme] body.property-form-page #editModal .umfield:has(> #edit_apt_옵션),
+/* 아파트 폼: 세입자 비고·비고·추가메모 입력칸 숨김 (소유주 메모 / 특이사항만 사용, 저장된 값은 유지) */
 html[data-office-theme] body.property-form-page #editModal .umfield:has(> #edit_apt_세입자비고),
 html[data-office-theme] body.property-form-page #editModal .umfield:has(> #edit_apt_비고),
 html[data-office-theme] body.property-form-page #editModal .umfield:has(> #edit_apt_추가메모),
-html[data-office-theme] body.property-form-page #registerPage .umfield:has(> #apt_옵션),
 html[data-office-theme] body.property-form-page #registerPage .umfield:has(> #apt_세입자비고),
 html[data-office-theme] body.property-form-page #registerPage .umfield:has(> #apt_비고),
-html[data-office-theme] body.property-form-page #registerPage .umfield:has(> #apt_추가메모),
-html[data-office-theme] body.property-form-page #editModal .umfield:has(> .umfield:only-child > #edit_apt_옵션),
-html[data-office-theme] body.property-form-page #registerPage .umfield:has(> .umfield:only-child > #apt_옵션){display:none!important}
+html[data-office-theme] body.property-form-page #registerPage .umfield:has(> #apt_추가메모){display:none!important}
 
 /* 아파트 폼 정리: 빈 옵션·비고/추가메모 카드 숨김, 자동입력 안내 문구 삭제, 가격 입력칸 칸폭 채움 */
 html body.property-form-page :is(#registerPage,#editModal) .um-section:has(> .umgrid > .umfield > :is(#apt_비고,#apt_추가메모,#edit_apt_비고,#edit_apt_추가메모)){display:none!important}
@@ -631,6 +627,7 @@ html body .apartment-listing-form .umgrid > .umfield:has(> :is(#apt_평형,#edit
 html body .apartment-listing-form .umgrid > .umfield:has(> :is(#apt_타입,#edit_apt_타입)){order:6}
 html body .apartment-listing-form .umgrid > .umfield:has(:is(#apt_분양_평,#edit_apt_분양_평)){order:7}
 html body .apartment-listing-form .umgrid > .umfield:has(:is(#apt_전용_평,#edit_apt_전용_평)){order:8}
+html body .apartment-listing-form .umgrid > .umfield:has(> :is(#apt_옵션,#edit_apt_옵션)){order:8}
 html body .apartment-listing-form .umgrid > .umfield:has(> :is(#apt_접수일자,#edit_apt_접수일자)){order:9}
 html body .apartment-listing-form .umgrid > :not(.umfield){order:20}
 html body .apartment-listing-form .umgrid > .umfield > div:has(> :is(#aptAddrRoad,#edit_aptAddrRoad)){flex:1 1 0!important;min-width:0!important}
@@ -1229,7 +1226,7 @@ html[data-office-theme] body.property-form-page #editModal#editModal:not(:has(#e
 </div>
 
 <script src="assets/js/ad-required-fields.js?v=20261224-ad1"></script>
-<script src="assets/js/register-picker.js?v=20261112-presale-pick3"></script>
+<script src="assets/js/register-picker.js?v=20261225-optmemo1"></script>
 <script src="assets/js/kakao-config.js"></script>
 <script src="assets/js/road-address.js"></script>
 
@@ -2357,7 +2354,7 @@ function placeEditBuildingName() {
         presaleRows.push(iptRow([["납부 완료 합계", won(u.납부금)]].concat(u.분양권_전환일 ? [["입주 전환일", u.분양권_전환일]] : [])));
       }
       const noteRows = [
-        ...(u.옵션내역 ? [["옵션내역", u.옵션내역]] : []),
+        ...(hasPresale && u.옵션내역 ? [["옵션내역", u.옵션내역]] : []),
         ...apartmentNotes(item)
       ].map(([label, text]) => noteRow(label, text)).join("");
       const rows = [
@@ -2368,6 +2365,7 @@ function placeEditBuildingName() {
         detailMapAddressRow({ ...item, ...addresses }, aptMapAddress),
         iptRow([["매매가", won(u.현_매매가격)], [dealRaw === "전세" ? "전세금" : "보증금", won(u.현_보증금)], ["월세", won(u.현_월세)]]),
         iptRow([["전용면적", formatApartmentArea(u.전용_m2, u.전용_평)], ["공급면적", formatApartmentArea(u.분양_m2, u.분양_평)]]),
+        ...(hasPresale ? [] : [noteRow("옵션메모", u.옵션내역)]),
         ...presaleRows,
         iptRow([["소유주", u.소유주], ["소유주 연락처", u.연락처], ["통신사", u.소유자통신사]]),
         customRow("소유자 확인", '<span class="owner-name-tools"><button type="button" class="apartment-autofill-btn" id="registryOwnerSearchBtn" title="인터넷등기소에서 소유자 표시 확인">대법원 인터넷등기소 확인</button><button type="button" class="apartment-autofill-btn" id="buildingOwnerSearchBtn" title="정부24 건축물대장 원문에서 소유주 확인">건축물대장 확인</button></span>'),

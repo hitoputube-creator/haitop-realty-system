@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>부동산 매물 제안서 — 하이탑부동산</title>
-<script src="assets/js/storage.js?v=20261207-industrial1"></script>
+<script src="assets/js/storage.js?v=20261225-optmemo1"></script>
 <script src="assets/js/office-brand.js?v=20261224-center1"></script>
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -558,6 +558,14 @@ html[data-pt-office='ktop']{--pt-a:#1767d2;--pt-a2:#193860;--pt-soft:#eaf2ff;--p
         </div>
       </div>
 
+      <!-- 아파트 옵션메모 -->
+      <div class="ep-group" id="ep-apt-group">
+        <div class="ep-group-title">아파트 옵션메모</div><div class="ep-hint">매물 상세의 옵션메모가 자동으로 들어옵니다. 여기서 고치면 이 제안서에만 적용됩니다.</div>
+        <div class="ep-field">
+          <textarea id="ep-opt-memo" placeholder="예: 시스템에어컨 3대, 붙박이장, 중문"></textarea>
+        </div>
+      </div>
+
       <!-- 상가/사무실 추가 정보 -->
       <div class="ep-group" id="ep-shop-group">
         <div class="ep-group-title">상가 · 사무실 추가 정보</div>
@@ -1017,6 +1025,8 @@ html[data-pt-office='ktop']{--pt-a:#1767d2;--pt-a2:#193860;--pt-soft:#eaf2ff;--p
     // 제안서에서 직접 작성·확인한 고객용 설명만 출력한다.
     return extra._customerDescription === true ? v(extra._desc) : '';
   }
+  function savedOptMemo() { return String(aptUnit().옵션내역 || '').trim(); }
+  function getOptMemo() { return typeof extra._optMemo === 'string' ? extra._optMemo : savedOptMemo(); }
   function getAreaLabel() {
     const t = getType();
     if (t && t.startsWith('land')) return '토지면적';
@@ -1101,6 +1111,11 @@ html[data-pt-office='ktop']{--pt-a:#1767d2;--pt-a2:#193860;--pt-soft:#eaf2ff;--p
     }
     if ((areaStr || supStr) && !t.startsWith('land'))
       addRow2(tbody, getType() === 'apartment' ? '분양면적 (공급)' : '계약(공급)면적', supStr || '미확인', getAreaLabel(), areaStr || '미확인');
+    /* 아파트 옵션메모: 매물 상세의 「옵션메모」를 면적 바로 아래 한 줄로 보여준다 */
+    if (t === 'apartment' && getOptMemo()) {
+      addRowFull(tbody, '옵션메모', getOptMemo());
+      tbody.lastElementChild.lastElementChild.style.whiteSpace = 'pre-line';
+    }
 
     /* 층 정보: 상세정보에 "지상 26층/지하 1층"처럼 건물 규모가 들어 있으면 해당층이 아니라 건물규모로 표시하고,
        건축물대장 호실 조회로 찾은 층이 있으면 해당층으로 보여준다. */
@@ -1586,6 +1601,10 @@ html[data-pt-office='ktop']{--pt-a:#1767d2;--pt-a2:#193860;--pt-soft:#eaf2ff;--p
     document.getElementById('ep-elevator').value   = v(extra._elevator,  item.shop_elevator, '');
     document.getElementById('ep-hvac').value       = v(extra._hvac,      item.shop_hvac, '');
 
+    /* 아파트 옵션메모 */
+    document.getElementById('ep-apt-group').hidden = getType() !== 'apartment';
+    document.getElementById('ep-opt-memo').value = getOptMemo();
+
     /* 설명 */
     document.getElementById('ep-desc').value = getDescription();
 
@@ -1609,6 +1628,7 @@ html[data-pt-office='ktop']{--pt-a:#1767d2;--pt-a2:#193860;--pt-soft:#eaf2ff;--p
     st.className = ''; st.textContent = '';
 
     /* 입력값 수집 */
+    const optMemo = document.getElementById('ep-opt-memo').value.trim();
     const newExtra = {
       _customerDescription: true,
       _title:      document.getElementById('ep-title').value.trim()      || undefined,
@@ -1633,6 +1653,8 @@ html[data-pt-office='ktop']{--pt-a:#1767d2;--pt-a2:#193860;--pt-soft:#eaf2ff;--p
       _toilet:     document.getElementById('ep-toilet').value.trim()     || undefined,
       _elevator:   document.getElementById('ep-elevator').value.trim()   || undefined,
       _hvac:       document.getElementById('ep-hvac').value.trim()       || undefined,
+      /* 매물에 저장된 옵션메모와 다를 때만 따로 기억해, 매물에서 고친 내용이 계속 반영되게 한다 */
+      _optMemo:    optMemo !== savedOptMemo() ? optMemo : undefined,
       _desc:       document.getElementById('ep-desc').value.trim()       || undefined,
     };
     /* undefined 키 제거 */

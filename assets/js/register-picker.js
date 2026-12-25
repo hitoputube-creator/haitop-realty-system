@@ -367,7 +367,7 @@
   function openExtrasIfFilled() {
     const d = document.querySelector('#' + prefix + 'apartmentListingForm .apt-more');
     if (!d) return;
-    const ids = ['apt_세입자이름', 'apt_세입자연락처', 'apt_세입자비고', 'apt_옵션', 'apt_비고', 'apt_계약시작'];
+    const ids = ['apt_세입자이름', 'apt_세입자연락처', 'apt_세입자비고', 'apt_비고', 'apt_계약시작'];
     const tenant = $('apt_세입자현황');
     if (ids.some(id => $(id) && $(id).value.trim()) || (tenant && tenant.value && tenant.value !== '미확인')) d.open = true;
   }
