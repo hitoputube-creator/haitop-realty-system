@@ -2491,6 +2491,8 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[href]');
   if (!link) return;
   const target = new URL(link.href);
+  // 케이탑 업무센터(ktop.html)만 통과시킨다. 하이탑 업무센터는 계속 막는다. (2026-12-25)
+  if (target.origin === 'https://hitoputube-creator.github.io' && target.pathname === '/hitop-ai-workcenter/ktop.html') return;
   if (target.hostname === 'haitop-realestate-diary.vercel.app' ||
       (target.hostname === 'hitoputube-creator.github.io' && /^\/(hitop-ai-workcenter|hitop-property-platform)\//.test(target.pathname))) {
     event.preventDefault();
