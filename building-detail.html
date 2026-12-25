@@ -1157,7 +1157,7 @@ html body.resources-page #unitModal #unitPresaleSwitch #unitOriginalPrices{backg
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="assets/js/auth.js?v=20261128-sso"></script>
 <script src="assets/js/floor-image.js?v=20261210-fi1"></script>
-<script src="assets/js/clean-plan.js?v=20261225-1"></script>
+<script src="assets/js/clean-plan.js?v=20261225-2"></script>
 <script src="assets/js/unit-row-highlights.js?v=20261116-highlight4"></script>
 <script src="assets/js/resource-rooms.js?v=20260930-category-drag"></script>
 <script src="assets/js/naver-links.js?v=20261006-apartment-base-1"></script>
@@ -1702,6 +1702,13 @@ function loadDriveThumb(img, floor) {
     retry.style.marginLeft = '8px';
     retry.addEventListener('click', () => loadDriveThumb(img, floor));
     note.appendChild(retry);
+    if (FloorImage.isDrive(floor.cloudinary_url)) {
+      const original = document.createElement('a');
+      original.className = 'floor-status-link';
+      original.href = floor.cloudinary_url; original.target = '_blank'; original.rel = 'noopener noreferrer';
+      original.textContent = '드라이브에서 원본 열기';
+      note.appendChild(original);
+    }
     img.after(note);
   });
 }

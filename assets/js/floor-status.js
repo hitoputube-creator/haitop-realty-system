@@ -134,6 +134,8 @@
   }
 
   function sameFloorUnits() {
+    const plan = cleanPlan && window.CleanPlan.floorOf(cleanPlan, floorKey);
+    if (plan && plan.all) return units.filter(u => window.CleanPlan.roomsOf(u).some(r => plan.rooms[r]));
     return units.filter(u => floorOfRoom(u.호수) === floorKey);
   }
 
@@ -624,9 +626,19 @@
       retry.className = 'status-button';
       retry.textContent = '다시 시도';
       retry.addEventListener('click', () => loadPlanImage());
-      box.append(text, retry);
+      const original = document.createElement('a');
+      original.id = 'planErrorLink';
+      original.className = 'status-button';
+      original.target = '_blank'; original.rel = 'noopener noreferrer';
+      original.textContent = '드라이브에서 원본 열기';
+      box.append(text, retry, original);
       const plan = $('planStage').closest('.status-plan') || $('planStage').parentElement;
       plan.prepend(box);
+    }
+    if ($('planErrorLink')) {
+      const drive = FloorImage.isDrive(floor && floor.cloudinary_url);
+      $('planErrorLink').hidden = !drive;
+      if (drive) $('planErrorLink').href = floor.cloudinary_url;
     }
     $('planImage').style.display = 'none';
     $('planErrorText').textContent = '도면을 불러오지 못했습니다' + (reason ? ' · ' + reason : '');

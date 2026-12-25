@@ -773,9 +773,14 @@ async function fetchRows(table, select, token) {
   const rows = [], seen = new Set(); let offset = 0;
   for (;;) {
     const params = new URLSearchParams({ select, order: 'id.asc', limit: '500', offset: String(offset) });
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
     let res;
-    try { res = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?' + params, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token }, signal: ctl.signal }); } finally { clearTimeout(timer); }
+    try {
+      // 상가자료(건물·자료목록)는 하이탑·케이탑이 함께 본다. 매물 등 나머지는 각 사무소 것만 읽는다.
+      const direct = (u, o) => fetch(u, Object.assign({}, o, { signal: ctl.signal })), url = SUPABASE_URL + '/rest/v1/' + table + '?' + params;
+      const opts = { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token } };
+      res = (table === 'buildings' || table === 'drive_resources') && typeof SharedReference !== 'undefined' ? await SharedReference.request(url, opts, direct) : await direct(url, opts);
+    } finally { clearTimeout(timer); }
     if (!res.ok) throw new Error(table);
     const batch = await res.json();
     if (!Array.isArray(batch) || !batch.length) break;
