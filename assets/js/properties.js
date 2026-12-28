@@ -790,7 +790,7 @@ function matchesCategoryFilter(item) {
   if (!currentMajor) return true;
   const cat = normalizeListingCategory(item);
   if (cat.majorKey !== currentMajor) return false;
-  if (currentSub === "!택지") return cat.subCategory !== "택지"; // 토지 탭: 택지를 뺀 일반토지·농지
+  if (currentSub === "!택지") return cat.subCategory !== "택지"; // 토지 탭: 택지를 뺀 일반토지·시행부지·농지
   if (currentSub) return cat.subCategory === currentSub;
   return true;
 }
@@ -1290,9 +1290,9 @@ function renderSubFilterRow() {
     return;
   }
   subFilterRow.style.display = "flex";
-  subFilterRow.innerHTML = [`<button class="filter-btn sub active" data-sub="">전체</button>`]
-    .concat(currentMajor === "토지" ? [`<button class="filter-btn sub" data-sub="!택지">토지·농지(택지 제외)</button>`] : [])
-    .concat(standard.children.map(c => `<button class="filter-btn sub" data-sub="${c}">${c}</button>`))
+  subFilterRow.innerHTML = [`<button class="filter-btn sub active" data-sub="">${currentMajor === "토지" ? "택지 포함 전체" : "전체"}</button>`]
+    .concat(currentMajor === "토지" ? [`<button class="filter-btn sub" data-sub="!택지">토지 전체</button>`] : [])
+    .concat(standard.children.map(c => `<button class="filter-btn sub" data-sub="${c}">${currentMajor === "토지" && c === "토지" ? "일반토지" : c}</button>`))
     .join("");
   subFilterRow.querySelectorAll(".filter-btn.sub").forEach(btn => {
     btn.addEventListener("click", () => {

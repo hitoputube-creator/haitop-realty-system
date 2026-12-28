@@ -1047,6 +1047,7 @@ const PROPERTY_CATEGORY_STANDARD = {
     "label": "토지",
     "children": [
       "토지",
+      "시행부지",
       "농지",
       "택지"
     ]
@@ -1107,6 +1108,7 @@ const CATEGORY_TO_TYPE = {
   "상가사무실|상가": "shop",
   "상가사무실|사무실": "office",
   "토지|토지": "land_single",
+  "토지|시행부지": "land_single",
   "토지|농지": "land_other",
   "토지|택지": "land_dev",
   "주거용|아파트": "apartment",
