@@ -17,6 +17,7 @@ const NAV_TOOLS = [
   { label: "📢 광고관리", href: "ad-manager.html" },
   { label: "🔍 온라인 노출 점검", href: "online-visibility.html" },
   { label: "자료관리",  href: "resources.html" },
+  { label: "🏭 산업단지 상세자료", href: "https://hitoprealty.com/admin-parks.html", external: true, hitopOnly: true },
   { label: "특별 홍보물", href: "special-promos.html" },
   { label: "건물별 추천매물", href: "recommended-units.html" },
   { label: "전체 백업", action: "exportAll" },
@@ -48,7 +49,7 @@ function renderMainNav() {
     return `<a class="${cls}" href="${item.href}"${attrs}>${item.label}</a>`;
   }).join("");
 
-  const toolsHtml = NAV_TOOLS.filter(item => OfficeConfig.id === "ktop" || item.label !== "업무일지").map(original => {
+  const toolsHtml = NAV_TOOLS.filter(item => (OfficeConfig.id === "ktop" ? !item.hitopOnly : item.label !== "업무일지")).map(original => {
     const t = OfficeConfig.id === 'ktop' && original.label === '업무일지' ? {...original,href:OFFICE_DIARY_URL,external:false} : original;
     if (t.action) {
       if (typeof window[t.action] === "function") {
