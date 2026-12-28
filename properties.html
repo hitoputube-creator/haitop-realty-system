@@ -498,30 +498,37 @@ html[data-office-theme="ktop"] body.properties-page .listing-row-card select.lc-
   <div id="globalPropertySearch" class="no-print"></div>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      const keys = ['all', 'shop', 'land', 'home', 'factory', 'industrial', 'other'];
+      const keys = ['all', 'shop', 'land', 'ground', 'home', 'factory', 'industrial', 'other'];
       let category = new URLSearchParams(location.search).get('mainCategory');
       if (!keys.includes(category)) {
         try {
           const state = JSON.parse(OfficeStorage.session.getItem('hitop_properties_filter_state') || '{}') || {};
           const majorToCategory = {'':'all', '상가사무실':'shop', '토지':'land', '주거용':'home', '공장창고':'factory', '지식산업센터':'industrial', '건물빌딩':'other'};
           category = majorToCategory[state.currentMajor];
+          if (category === 'land' && state.currentSub !== '택지') category = 'ground';
         } catch (_) {}
       }
       if (!keys.includes(category)) category = 'all';
       document.getElementById('propertyMainReturn').href = 'property-main.html?category=' + category;
       const mapLink = document.getElementById('propertyKakaoMap');
       const majorToMapCategory = {'':'all', '상가사무실':'shop', '토지':'land', '주거용':'home', '공장창고':'factory', '지식산업센터':'industrial', '건물빌딩':'other'};
+      // 토지는 세부구분이 '택지'면 택지 지도, 그 외에는 토지 지도로 연다.
+      function activeMapCategory() {
+        const active = document.querySelector('#filterRow .filter-btn.active[data-major]');
+        const key = active ? (majorToMapCategory[active.dataset.major] || 'all') : category;
+        if (!active || key !== 'land') return key;
+        const sub = document.querySelector('#subFilterRow .filter-btn.sub.active');
+        return sub && sub.dataset.sub === '택지' ? 'land' : 'ground';
+      }
       function updateMapLink(key) {
         mapLink.href = OfficeConfig.urlFor('listings-kakao.html?category=' + key);
       }
       updateMapLink(category);
       document.addEventListener('click', function (event) {
-        const filter = event.target.closest('#filterRow .filter-btn[data-major]');
-        if (filter) updateMapLink(majorToMapCategory[filter.dataset.major] || 'all');
+        if (event.target.closest('#filterRow .filter-btn[data-major], #subFilterRow .filter-btn')) updateMapLink(activeMapCategory());
       });
       mapLink.addEventListener('click', function () {
-        const active = document.querySelector('#filterRow .filter-btn.active[data-major]');
-        if (active) updateMapLink(majorToMapCategory[active.dataset.major] || 'all');
+        updateMapLink(activeMapCategory());
       });
       document.getElementById('propertyProfitRecommendations').hidden = OfficeConfig.id !== 'hitop';
       document.getElementById('propertyCustomers').href = OfficeConfig.urlFor('customers.html');
@@ -1038,7 +1045,7 @@ html[data-office-theme="ktop"] body.properties-page .listing-row-card select.lc-
 </div>
 
 <script src="assets/js/listings-shared.js?v=20261224-saleprice2"></script>
-<script src="assets/js/properties.js?v=20261208-customer1"></script>
+<script src="assets/js/properties.js?v=20261228-ground1"></script>
 <script>
 /* Reuse the original card controls and handlers; enhance KTOP only. */
 (function () {

@@ -6,7 +6,8 @@
 
   var CATEGORIES = [
     { key: 'shop',    label: '상가·사무실', color: '#2563eb' },
-    { key: 'land',    label: '택지·토지',       color: '#16a34a' },
+    { key: 'land',    label: '택지',       color: '#16a34a' },
+    { key: 'ground',  label: '토지',       color: '#a16207' },
     { key: 'home',    label: '주거',       color: '#d97706' },
     { key: 'factory', label: '공장·창고',   color: '#7c3aed' },
     { key: 'other',   label: '기타·건물',   color: '#6b7686' }
@@ -27,7 +28,10 @@
     var c = root.getCategoryFromListing(item);
     var c1 = CAT1_ALIAS[c.category1] || c.category1;
     var display = root.resolveDisplayCategory1(c1, c.category2);
-    return DISPLAY_TO_KEY[display] || 'other';
+    var key = DISPLAY_TO_KEY[display] || 'other';
+    // 택지(단독택지)와 일반토지·농지는 따로 나눈다.
+    if (key === 'land' && root.normalizeListingCategory(item).subCategory !== '택지') key = 'ground';
+    return key;
   }
   function categoryInfo(key) {
     return CATEGORIES.filter(function (c) { return c.key === key; })[0] || CATEGORIES[CATEGORIES.length - 1];
@@ -95,7 +99,7 @@
     return '';
   }
   function areaText(item, key) {
-    if (key === 'land') return areaPart(item.areaPy || item.land_area_py || item.land_py, item.areaM2 || item.land_area_sqm);
+    if (key === 'land' || key === 'ground') return areaPart(item.areaPy || item.land_area_py || item.land_py, item.areaM2 || item.land_area_sqm);
     if (key === 'shop' || key === 'home') {
       return areaPart(first(item.exclusiveAreaPy, item.shop_area_py, item.officetel_area_py, item.biz_privArea_py), first(item.exclusiveAreaM2, item.shop_area_sqm, item.officetel_area_sqm, item.biz_privArea_sqm));
     }
