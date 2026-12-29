@@ -53,7 +53,7 @@
   on.forEach(function (l) {
     var b = l.b, r = find(l), name = r ? link(r) : (b.n ? '<b>' + esc(b.n) + '</b>' : '<span class="sm">이름 없음</span>') + ' <a class="gs-add" href="#" data-add="' + esc(l.k) + '">자료 등록</a>';
     if (b.c > 1) name += ' <span class="sm">외 ' + (b.c - 1) + '동</span>';
-    add($('ovRows'), l, '<td><b>' + esc(l.k) + '</b></td><td class="addr">' + name + '<br><span class="sm">' + esc(b.u || '') + '</span></td><td>' + (l.a ? py(l.a) : '-') + '</td><td>' + (b.s ? py(b.s) : '-') + '</td><td>' + (b.t ? py(b.t) : '-') + '</td><td>' + (b.f ? '지상 ' + b.f + '층' + (b.d ? '/<br>지하 ' + b.d + '층' : '') : '-') + '</td><td>' + (b.o ? esc(b.o.replace(/-/g, '.')) : '-') + '</td>');
+    add($('ovRows'), l, '<td><b>' + esc(l.k) + '</b></td><td class="addr">' + name + '<br><span class="sm">' + esc(b.u || '') + '</span>' + (l.ck ? '<br><span class="gs-ck">' + esc(l.ck) + '</span>' : '') + '</td><td>' + (l.a ? py(l.a) : '-') + '</td><td>' + (b.s ? py(b.s) : '-') + '</td><td>' + (b.t ? py(b.t) : '-') + '</td><td>' + (b.f ? '지상 ' + b.f + '층' + (b.d ? '/<br>지하 ' + b.d + '층' : '') : '-') + '</td><td>' + (b.o ? esc(b.o.replace(/-/g, '.')) : '-') + '</td>');
   });
   off.forEach(function (l) { add($('lotRows'), l, '<td><b>' + esc(l.k) + '</b></td><td>' + (find(l) ? link(find(l)) + ' 부지' : esc(l.t || '빈 부지')) + '</td><td>' + (l.a ? py(l.a).replace('<br>', ' ') : '-') + '</td>'); });
   $('ovRows').addEventListener('click', function (e) { var a = e.target.closest('[data-add]'); if (!a) return; e.preventDefault(); register(on.find(function (l) { return l.k === a.dataset.add; })); });
@@ -94,7 +94,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mc.classList.contains('big')) $('zBig').click(); });
   HitopBlockZoom.wheel(sc, function () { return z; }, setZ); HitopBlockZoom.pan(sc); sc.style.cursor = 'grab'; sc.style.userSelect = 'none';
   try {
-    var r = await fetch('assets/images/land/blocks/gs/' + B.id + '.svg?v=20261229e'); if (!r.ok) throw new Error(r.status);
+    var r = await fetch('assets/images/land/blocks/gs/' + B.id + '.svg?v=20261230a'); if (!r.ok) throw new Error(r.status);
     st.innerHTML = await r.text();
     setZ(1); window.addEventListener('resize', function () { if (z === 1) setZ(1); });
     st.querySelectorAll('g[data-k]').forEach(function (g) {
