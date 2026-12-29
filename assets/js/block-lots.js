@@ -1,5 +1,5 @@
 // 상가 블록 페이지: '건물 있는 곳' 표 아래에 '건물 없는 부지' 표를 붙인다(해오름마을과 같은 정리 방식).
-// lots: { j: 번지, t: 구분, m: LH 공급공고 또는 소장님이 확인한 면적(㎡), p: 상가배치도 면적(평) } — 면적을 모르면 비워 둔다(추정값을 넣지 않는다).
+// lots: { j: 번지, t: 구분, m: 토지대장 면적(㎡, 2026-12-29 조회), p: 상가배치도 면적(평) } — 면적을 모르면 비워 둔다(추정값을 넣지 않는다).
 (function () {
   'use strict';
   function area(l) {
@@ -11,8 +11,8 @@
     var rows = document.getElementById('ovRows'), wrap = rows.closest('.ovwrap');
     document.getElementById('ovCount').textContent = rows.children.length + '곳';
     var notes = [];
-    if (lots.some(function (l) { return l.p; })) notes.push(lots.some(function (l) { return l.m; }) ? "'약'이 붙은 면적은 상가배치도 기준이고, 나머지는 LH 공급공고 면적입니다." : '면적은 상가배치도 기준입니다.');
-    else if (lots.some(function (l) { return l.m; })) notes.push('면적은 LH 공급공고와 직접 확인한 자료 기준입니다.');
+    if (lots.some(function (l) { return l.p; })) notes.push(lots.some(function (l) { return l.m; }) ? "'약'이 붙은 면적은 상가배치도 기준이고, 나머지는 토지대장 면적입니다." : '면적은 상가배치도 기준입니다.');
+    else if (lots.some(function (l) { return l.m; })) notes.push('면적은 토지대장 기준입니다.');
     if (lots.some(function (l) { return !l.m && !l.p; })) notes.push("'-'는 아직 면적 자료가 없는 부지입니다.");
     var html = '<h2 style="font-size:16px;margin:18px 0 8px">건물 없는 부지 <span class="sub" id="lotCount">' + lots.length + '곳</span></h2>';
     html += lots.length ? '<div class="ovwrap lots"><table class="ov"><thead><tr><th>번지</th><th>구분</th><th>토지면적</th></tr></thead><tbody id="lotRows">' +
