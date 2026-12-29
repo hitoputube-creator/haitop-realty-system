@@ -51,22 +51,24 @@ table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.
 <div class="top"><h1>한울마을 상가 · 이마트 블록</h1><span class="sub" id="count">불러오는 중…</span></div>
 <!-- 케이탑은 12-22 모습 그대로: 상단바 대신 "← 상가 위치도로" 줄 -->
 <script>(function(){if(typeof OfficeConfig==="undefined"||OfficeConfig.id!=="ktop")return;var h=document.getElementById("commonHeader"),b=document.getElementById("backLink"),t=document.querySelector(".wrap .top");if(b&&t){b.className="back";b.textContent="← 상가 위치도로";t.insertBefore(b,t.firstChild);}if(h)h.remove();})();</script>
-<div class="grid"><div class="card" id="mapCard"><div class="mapbar"><div class="hint">건물 이름을 누르면 그 건물 자료 페이지로 이동합니다.</div><button class="zb" id="zOut" title="축소">−</button><button class="zb" id="zVal" title="누르면 100%">100%</button><button class="zb" id="zIn" title="확대">＋</button><button class="zb" id="zBig">크게 보기</button></div><div id="mapScroll" class="us"><div id="station" aria-label="한울마을 이마트 건물 위치도"><p style="margin:0;padding:20px;color:#4c5d58">위치도를 불러오는 중입니다.</p></div></div>
+<div class="grid"><div class="card" id="mapCard"><div class="mapbar"><div class="hint">건물 이름을 누르면 그 건물 자료 페이지로 이동합니다. 마우스 휠로 확대·축소, 끌어서 이동.</div><button class="zb" id="zOut" title="축소">−</button><button class="zb" id="zVal" title="누르면 100%">100%</button><button class="zb" id="zIn" title="확대">＋</button><button class="zb" id="zBig">크게 보기</button></div><div id="mapScroll" class="us"><div id="station" aria-label="한울마을 이마트 건물 위치도"><p style="margin:0;padding:20px;color:#4c5d58">위치도를 불러오는 중입니다.</p></div></div>
 <p class="us-k" id="usKey"><span><i style="background:#f6cdbd"></i>상가</span><span><i style="background:#bfdbe3"></i>대형마트</span><span><i style="background:#e6e9e7"></i>주차장 건물</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #93a19c"></i>건축물대장 없는 땅(점선)</span></p><div class="usbar" id="usBar" hidden><a class="zb" href="assets/files/hanul-buildings-hitop.pdf?v=20261229s" target="_blank" rel="noopener">인쇄용 PDF</a><a class="zb" href="assets/files/hanul-buildings-hitop.png?v=20261229s" download="한울마을 상가 건물 위치도.png">이미지 저장</a></div><div class="legend">자료관리에 등록된 건물만 자료 페이지로 이동합니다.</div></div>
 <div class="card" id="panel"><h2 style="font-size:16px;margin:0 0 8px">건물 기본정보 <span class="sub">15곳</span></h2><div class="ovwrap"><table class="ov"><thead><tr><th>건물명</th><th>주소</th><th>토지면적</th><th>건축면적</th><th>연면적</th><th>층수</th><th>주차</th><th>사용승인일</th></tr></thead><tbody id="ovRows"></tbody></table></div><div class="empty" id="empty" hidden></div></div></div></div>
 <script src="assets/js/unjeong-station-map.js?v=20261229w"></script>
+<script src="assets/js/block-zoom.js?v=20261229a"></script>
 <script>
 (async function(){
   var HS=["신한프라자", "삼융프라자 2차", "케이에스프라자", "우성메디피아", "형성프라자", "현대프라자", "운정스퀘어", "삼성메디컬프라자", "시티타워", "삼우프라자 2차", "삼우프라자 1차", "한울프라자", "동방프라자", "봄1빌딩", "봄2빌딩"]; var $=function(i){return document.getElementById(i)}; var OFF=(typeof OfficeConfig!=='undefined'&&OfficeConfig.id)||(new URLSearchParams(location.search).get('office'))||'hitop'; $('backLink').href='shop-location.html?office='+encodeURIComponent(OFF);
   var z=1,mapCard=$('mapCard');
-  function setZ(n){z=Math.max(1,Math.min(4,Math.round(n*100)/100));$('station').style.width='calc('+z+' * '+(mapCard.classList.contains('big')?'min(100%, 860px)':'max(100%, 540px)')+')';$('zVal').textContent=Math.round(z*100)+'%';}
+  function setZ(n){HitopBlockZoom.keep($('mapScroll'),mapCard,function(){applyZ(n);return z;});}
+  function applyZ(n){z=Math.max(1,Math.min(4,Math.round(n*100)/100));$('station').style.width='calc('+z+' * '+(mapCard.classList.contains('big')?'min(100%, 860px)':'max(100%, 540px)')+')';$('zVal').textContent=Math.round(z*100)+'%';}
   setZ(1);
   $('zIn').onclick=function(){setZ(z+0.25)};$('zOut').onclick=function(){setZ(z-0.25)};$('zVal').onclick=function(){setZ(1)};
   var hintEl=document.querySelector('#mapCard .hint'),hintTxt=hintEl?hintEl.textContent:'',zBefore=1;
-  $('zBig').onclick=function(){var on=mapCard.classList.toggle('big');$('zBig').textContent=on?'닫기 ✕':'크게 보기';document.body.style.overflow=on?'hidden':'';if(on){zBefore=z;if(hintEl)hintEl.textContent='마우스로 끌어서 이동 · Ctrl+휠로 확대/축소 · Esc로 닫기';}else{setZ(zBefore);if(hintEl)hintEl.textContent=hintTxt;}};
+  $('zBig').onclick=function(){var on=mapCard.classList.toggle('big');$('zBig').textContent=on?'닫기 ✕':'크게 보기';document.body.style.overflow=on?'hidden':'';if(on){zBefore=z;if(hintEl)hintEl.textContent='마우스로 끌어서 이동 · 마우스 휠로 확대/축소 · Esc로 닫기';}else{setZ(zBefore);if(hintEl)hintEl.textContent=hintTxt;}};
   $('usBar').hidden=OFF==='ktop';
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mapCard.classList.contains('big'))$('zBig').click();});
-  $('mapScroll').addEventListener('wheel',function(e){if(e.ctrlKey){e.preventDefault();setZ(z+(e.deltaY<0?0.25:-0.25));}},{passive:false});
+  HitopBlockZoom.wheel($('mapScroll'),function(){return z;},setZ);
   (function(){var sc=$('mapScroll'),down=false,moved=false,sx=0,sy=0,l0=0,t0=0;
     sc.style.cursor='grab';sc.style.userSelect='none';
     sc.addEventListener('mousedown',function(e){if(e.button!==0)return;var rc=sc.getBoundingClientRect();if(e.clientX-rc.left>sc.clientWidth||e.clientY-rc.top>sc.clientHeight)return;down=true;moved=false;sx=e.clientX;sy=e.clientY;l0=sc.scrollLeft;t0=sc.scrollTop;});
