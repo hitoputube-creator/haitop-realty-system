@@ -24,7 +24,7 @@
   var svgText = {};
   var norm = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); };
   var css = '.us-wrap{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:18px;align-items:start}.us-wrap>*{min-width:0}' +
-    '.us-wide{margin-bottom:16px!important}.us-wide .us-b{overflow-x:auto;border-radius:9px}.us-wide .us-b svg{min-width:1080px}' +
+    '.us-wide{margin-bottom:16px!important}.us-map .us-b{overflow:auto;border-radius:9px;cursor:grab;user-select:none;-webkit-user-select:none}.us-zg{display:inline-flex;gap:6px}.us-h .us-zb{min-width:36px;justify-content:center;padding:0 9px}.us-h .us-zb[hidden]{display:none}' +
     '.us-map{margin:0;padding:12px;border:1px solid #cbd5d3;border-radius:12px;background:#fff}' +
     '.us-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}.us-h strong{margin-right:auto;font-size:15px;color:#1d2b28}' +
     '.us-h a,.us-h button{display:inline-flex;align-items:center;min-height:36px;padding:0 11px;border:1px solid #b9c7c3;border-radius:8px;background:#fff;color:#1d2b28;font-family:inherit;font-size:13px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer}' +
@@ -61,18 +61,33 @@
   function panel(id, m, list, resources, open) {
     var hitop = typeof OfficeConfig === 'undefined' || OfficeConfig.id !== 'ktop', F = 'assets/files/' + m.file + '.';
     var sec = document.createElement('section'); sec.className = 'us-map' + (m.wide ? ' us-wide' : ''); sec.setAttribute('aria-label', m.title);
-    sec.innerHTML = '<div class="us-h"><strong>' + m.title + '</strong>' + (hitop ? '<a href="' + F + 'pdf?v=' + m.v + '" target="_blank" rel="noopener">인쇄용 PDF</a><a href="' + F + 'png?v=' + m.v + '" download="' + m.save + '.png">이미지 저장</a>' : '') +
-      '<button type="button" aria-expanded="true">접기</button></div><div class="us-b"><p style="margin:0;padding:20px 0;color:#4c5d58">위치도를 불러오는 중입니다.</p></div>' +
-      '<p class="us-k">' + m.legend.map(function (l) { return '<span><i style="background:' + l[0] + '"></i>' + l[1] + '</span>'; }).join('') + '<span>건물을 누르면 자료가 열립니다</span></p>';
+    sec.innerHTML = '<div class="us-h"><strong>' + m.title + '</strong>' + '<span class="us-zg"><button type="button" class="us-zb" title="축소" aria-label="축소">−</button><button type="button" class="us-zb" title="누르면 100%">100%</button><button type="button" class="us-zb" title="확대" aria-label="확대">＋</button></span>' +
+      '<button type="button" class="us-fold" aria-expanded="true">접기</button>' + (hitop ? '<span class="us-zg"><a href="' + F + 'pdf?v=' + m.v + '" target="_blank" rel="noopener">인쇄용 PDF</a><a href="' + F + 'png?v=' + m.v + '" download="' + m.save + '.png">이미지 저장</a></span>' : '') + '</div><div class="us-b"><div class="us-z"><p style="margin:0;padding:20px 0;color:#4c5d58">위치도를 불러오는 중입니다.</p></div></div>' +
+      '<p class="us-k">' + m.legend.map(function (l) { return '<span><i style="background:' + l[0] + '"></i>' + l[1] + '</span>'; }).join('') + '<span>건물을 누르면 자료가 열립니다. 마우스 휠로 확대·축소, 끌어서 이동.</span></p>';
     var wrap = null;
     if (m.wide) list.parentNode.insertBefore(sec, list);
     else if (list.parentNode.classList.contains('us-wrap')) { wrap = list.parentNode; wrap.firstChild.appendChild(sec); }
     else { wrap = document.createElement('div'); wrap.className = 'us-wrap'; var col = document.createElement('div'); col.className = 'us-maps'; list.parentNode.insertBefore(wrap, list); col.appendChild(sec); wrap.appendChild(col); wrap.appendChild(list); }
-    var box = sec.querySelector('.us-b'), key = sec.querySelector('.us-k'), btn = sec.querySelector('button');
-    var set = function (c) { box.hidden = c; key.style.display = c ? 'none' : ''; btn.textContent = c ? '펼치기' : '접기'; btn.setAttribute('aria-expanded', String(!c)); if (wrap) wrap.style.gridTemplateColumns = wrap.querySelector('.us-b:not([hidden])') ? '' : 'minmax(0,1fr)'; };
+    var box = sec.querySelector('.us-b'), key = sec.querySelector('.us-k'), btn = sec.querySelector('.us-fold'), inner = sec.querySelector('.us-z'), zb = sec.querySelectorAll('.us-zb'), Z = window.HitopBlockZoom, z = 1;
+    if (m.wide) inner.style.minWidth = '1080px';
+    var set = function (c) { box.hidden = c; zb.forEach(function (b) { b.hidden = c || !Z; }); key.style.display = c ? 'none' : ''; btn.textContent = c ? '펼치기' : '접기'; btn.setAttribute('aria-expanded', String(!c)); if (wrap) wrap.style.gridTemplateColumns = wrap.querySelector('.us-b:not([hidden])') ? '' : 'minmax(0,1fr)'; };
     set(closed(m.key));
     btn.addEventListener('click', function () { var c = !box.hidden; set(c); try { localStorage.setItem(m.key, c ? '1' : '0'); } catch (e) {} });
-    load(box, resources, open, { map: id });
+    if (Z) {
+      var setZ = function (n) {
+        if (!inner.querySelector('svg')) return;
+        Z.keep(box, sec, function () {
+          z = Math.max(1, Math.min(4, Math.round(n * 100) / 100));
+          inner.style.width = z * 100 + '%'; if (m.wide) inner.style.minWidth = z * 1080 + 'px';
+          zb[1].textContent = Math.round(z * 100) + '%'; return z;
+        });
+      };
+      zb[0].addEventListener('click', function () { setZ(z - 0.25); });
+      zb[1].addEventListener('click', function () { setZ(1); });
+      zb[2].addEventListener('click', function () { setZ(z + 0.25); });
+      Z.wheel(box, function () { return z; }, setZ); Z.pan(box);
+    }
+    load(inner, resources, open, { map: id });
   }
   function load(box, resources, open, opt) {
     var m = MAPS[opt.map];
