@@ -1,6 +1,6 @@
 // 상가자료 '운정역 상가'와 '위치도 모음' 폴더에 건물 위치도를 기본으로 보여준다. 건물을 누르면 그 건물 자료로 간다.
 // 도면: assets/images/land/blocks/unjeong-station-buildings.svg (건물 이름은 data-name, 번지는 data-jibun)
-// 상가 위치도의 블록 페이지(shop-block-f1.html, shop-block-haeoreum.html)도 block()으로 같은 도면을 쓴다. 해오름마을은 opt.map='haeoreum'.
+// 상가 위치도의 블록 페이지(shop-block-f1.html, shop-block-haeoreum.html, shop-block-yadang.html)도 block()으로 같은 도면을 쓴다. 해오름마을은 opt.map='haeoreum', 야당역은 'yadang'.
 // 도면을 더할 때는 MAPS에 한 줄을 넣고 svg·인쇄용 파일을 같은 이름 규칙으로 올린다.
 // 인쇄용 PDF·이미지에는 하이탑 상호가 있어 케이탑에서는 내려받기 버튼을 보이지 않는다.
 (function () {
@@ -9,9 +9,11 @@
     haeoreum: { folders: ['해오름마을상가(f3,f7)', '위치도모음'], v: '20261229k', key: 'haeoreumMapClosed', wide: true, title: '해오름마을 건물 위치도', svg: 'haeoreum-buildings', file: 'haeoreum-buildings-hitop', save: '해오름마을 상가 건물 위치도',
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#f3e3b0', '이름은 있으나 아직 건물 없음'], ['#e6e9e7', '건축물대장 없는 땅·주차장 부지']] },
     station: { folders: ['운정역상가', '위치도모음'], v: '20261229a', key: 'unjeongStationMapClosed', title: '운정역 건물 위치도', svg: 'unjeong-station-buildings', file: 'unjeong-station-buildings-hitop', save: '운정역 중심상업지 건물 위치도',
-      legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#f3e3b0', '공사 중']] }
+      legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#f3e3b0', '공사 중']] },
+    yadang: { folders: ['야당역상가(f4,f5-1,f5-2)', '위치도모음'], v: '20261229m', key: 'yadangStationMapClosed', title: '야당역 건물 위치도', svg: 'yadang-station-buildings', file: 'yadang-station-buildings-hitop', save: '야당역 상업지 건물 위치도',
+      legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#dccfec', '숙박시설 상가'], ['#e6e9e7', '확인이 필요한 땅']] }
   };
-  var ALIAS = { '브릿지10': '브릿지(bridge)10', '운정스파': '이타워4', '이타워1차': '이타워3' };
+  var ALIAS = { '브릿지10': '브릿지(bridge)10', '운정스파': '이타워4', '이타워1차': '이타워3', '삼융프라자1차': '삼융프라자1' };
   var svgText = {};
   var norm = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); };
   var css = '.us-wrap{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:18px;align-items:start}.us-wrap>*{min-width:0}' +
@@ -21,7 +23,7 @@
     '.us-h a,.us-h button{display:inline-flex;align-items:center;min-height:36px;padding:0 11px;border:1px solid #b9c7c3;border-radius:8px;background:#fff;color:#1d2b28;font-family:inherit;font-size:13px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer}' +
     '.us-b svg{display:block;width:100%;height:auto;background:#f3f5f1;border-radius:9px}.us-b[hidden]{display:none}' +
     '.us-b polygon,.us-b path.g{stroke:#fff;stroke-width:2.2;stroke-linejoin:round}.us-b path.g{stroke:none}' +
-    '.us-b .g{fill:#cfe0c4}.us-b .shop{fill:#f6cdbd}.us-b .offi{fill:#bfdbe3}.us-b .none{fill:#e6e9e7}.us-b .plan{fill:#f3e3b0}' +
+    '.us-b .g{fill:#cfe0c4}.us-b .shop{fill:#f6cdbd}.us-b .offi{fill:#bfdbe3}.us-b .none{fill:#e6e9e7}.us-b .plan{fill:#f3e3b0}.us-b .stay{fill:#dccfec}.us-b .riv{fill:#cfe6f1;stroke:none}.us-b .rail{fill:none;stroke:#aab4b1;stroke-width:7}.us-b .rail2{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:14 14}.us-b .stn circle{fill:#fff;stroke:#1f7a8c;stroke-width:5}.us-b .bk{font-weight:800;fill:#c2452d}.us-maps{display:grid;gap:14px}' +
     '.us-b text{text-anchor:middle;font-family:inherit;fill:#1d2b28}.us-b .nm{font-weight:800;letter-spacing:-.4px}.us-b .no{font-size:9px;font-weight:500;fill:#3f4e49}.us-b .ns{font-size:8px;fill:#5b6965}.us-b .rd{font-size:12px;font-weight:600;fill:#5b6965}.us-b .st{font-size:14px;font-weight:800}' +
     '.us-b g.go{cursor:pointer;outline:none}.us-b g.go:hover polygon,.us-b g.go:focus-visible polygon,.us-b g.go.sel polygon{stroke:#1d2b28;stroke-width:2.6;filter:brightness(.94)}' +
     '.us-k{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:13px;color:#4c5d58}.us-k i{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:3px;vertical-align:-1px}' +
@@ -57,9 +59,10 @@
       '<p class="us-k">' + m.legend.map(function (l) { return '<span><i style="background:' + l[0] + '"></i>' + l[1] + '</span>'; }).join('') + '<span>건물을 누르면 자료가 열립니다</span></p>';
     var wrap = null;
     if (m.wide) list.parentNode.insertBefore(sec, list);
-    else { wrap = document.createElement('div'); wrap.className = 'us-wrap'; list.parentNode.insertBefore(wrap, list); wrap.appendChild(sec); wrap.appendChild(list); }
+    else if (list.parentNode.classList.contains('us-wrap')) { wrap = list.parentNode; wrap.firstChild.appendChild(sec); }
+    else { wrap = document.createElement('div'); wrap.className = 'us-wrap'; var col = document.createElement('div'); col.className = 'us-maps'; list.parentNode.insertBefore(wrap, list); col.appendChild(sec); wrap.appendChild(col); wrap.appendChild(list); }
     var box = sec.querySelector('.us-b'), key = sec.querySelector('.us-k'), btn = sec.querySelector('button');
-    var set = function (c) { box.hidden = c; key.style.display = c ? 'none' : ''; btn.textContent = c ? '펼치기' : '접기'; btn.setAttribute('aria-expanded', String(!c)); if (wrap) wrap.style.gridTemplateColumns = c ? 'minmax(0,1fr)' : ''; };
+    var set = function (c) { box.hidden = c; key.style.display = c ? 'none' : ''; btn.textContent = c ? '펼치기' : '접기'; btn.setAttribute('aria-expanded', String(!c)); if (wrap) wrap.style.gridTemplateColumns = wrap.querySelector('.us-b:not([hidden])') ? '' : 'minmax(0,1fr)'; };
     set(closed(m.key));
     btn.addEventListener('click', function () { var c = !box.hidden; set(c); try { localStorage.setItem(m.key, c ? '1' : '0'); } catch (e) {} });
     load(box, resources, open, { map: id });
