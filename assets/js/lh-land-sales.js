@@ -33,7 +33,7 @@
 
   function noticeDistricts(t) { var s = String(t || ''), out = []; if (/운정3/.test(s)) out.push('운정3'); if (/운정(?!3)|운정신도시|운정지구/.test(s.replace(/운정3/g, ''))) out.push('운정'); return out; }
   function nearestImgNotice(p) {
-    var base = Date.parse(lastH(p)[0].replace(/\./g, '-')), best = null, bestD = Infinity;
+    var base = Date.parse(lastH(p)[0].replace(/\./g, '-')) || 0, best = null, bestD = Infinity;
     var word = /중심상업/.test(p.u) ? '중심상업' : /일반상업/.test(p.u) ? '일반상업' : /근린상업/.test(p.u) ? '근린상업' : grp(p.u) === '근생' ? '근린생활' : '업무';
     Object.keys(N).forEach(function (id) {
       var n = N[id]; if (!n.imgs || !n.imgs.length || noticeDistricts(n.t).indexOf(p.d) < 0) return;
@@ -76,7 +76,7 @@
         '<td><span class="lhs-tag ' + g + '">' + esc(p.u) + '</span></td>' +
         '<td><b>' + esc(p.k) + '</b></td>' +
         '<td class="num">' + p.a.toLocaleString('ko-KR') + '㎡<br><span class="lhs-none">' + Math.round(py).toLocaleString('ko-KR') + '평</span></td>' +
-        '<td>' + esc(p.h[0][0]) + '</td>' +
+        '<td>' + (esc(p.h[0][0]) || '<span class="lhs-none">미확인</span>') + '</td>' +
         '<td class="num">' + won(last[2]) + '</td>' +
         '<td class="num">' + (last[2] && py ? Math.round(last[2] / py / 1e4).toLocaleString('ko-KR') + '만' : '') + '</td>' +
         '<td><span class="lhs-cnt' + (p.h.length > 2 ? ' many' : '') + '">' + p.h.length + '회</span></td>' +
@@ -86,7 +86,7 @@
         '<td>' + (G[p.k] ? '<span class="lhs-tag">지도</span>' : (G[p.k] === 0 ? '<span class="lhs-none">예정지번</span>' : '')) + '</td></tr>';
       if (open === p.k) {
         var h = '<div class="lhs-hist"><div class="h">공고일</div><div class="h">공고</div><div class="h" style="text-align:right">예정가</div>';
-        p.h.forEach(function (x) { var n = N[x[1]] || {}; h += '<div>' + esc(x[0]) + '</div><div><a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.t || x[1]) + '</a></div><div style="text-align:right">' + won(x[2]) + '</div>'; });
+        p.h.forEach(function (x) { var n = N[x[1]] || {}; h += '<div>' + (esc(x[0]) || '미확인') + '</div><div>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.t || x[1]) + '</a>' : esc(n.t || x[1])) + '</div><div style="text-align:right">' + won(x[2]) + '</div>'; });
         if (p.bp) h += '<div class="lhs-bid">낙찰</div><div>' + esc(p.bs || '') + (p.br ? ' · 경쟁률 ' + esc(p.br) : '') + '</div><div class="lhs-bid" style="text-align:right">' + won(p.bp) + '</div>';
         h += '</div>';
         var fl = (N[last[1]] || {}).files || [];
