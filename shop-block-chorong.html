@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<title>상가 블록 | 초롱꽃마을 F5·F6·근생</title>
+<link rel="stylesheet" as="style" crossorigin href="assets/css/pretendard.css?v=20261224-font1">
+<link rel="stylesheet" href="assets/css/hitop-bar.css?v=20261224-kt1">
+<script src="assets/js/storage.js?v=20261228-site1"></script>
+<script src="assets/js/office-brand.js?v=20261224-center1"></script>
+<script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/js/auth.js?v=20261128-sso"></script>
+<script src="assets/js/resource-rooms.js?v=20261006-residential-maps-1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;font-family:Pretendard,system-ui,sans-serif;color:#1a2a3d}
+.wrap{max-width:1400px;margin:0 auto;padding:16px}.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.back{border:1px solid #c9d3e0;border-radius:8px;padding:7px 12px;background:#fff;color:#334;text-decoration:none;font-size:13px}
+h1{margin:0;font-size:22px;color:#12395f}.sub{font-size:12.5px;color:#6b7a8c}
+.notice{background:#fff7e0;border:1px solid #f0d98a;color:#7a5b00;border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:600px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}.grid>*{min-width:0}
+.card{background:#fff;border:1px solid #d5deea;border-radius:14px;padding:12px}
+.hint{font-size:12px;color:#6b7a8c;margin-bottom:6px}
+#stage{position:relative;line-height:0;width:100%}#stage img{width:100%;display:block;border-radius:8px}
+.hs{position:absolute;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:.12s}
+.hs.ok{border-color:rgba(20,160,90,.0)}.hs.ok:hover{background:rgba(255,153,0,.25);border-color:#ff9900}
+.hs.no{cursor:help}.hs.no:hover{background:rgba(120,120,120,.25);border-color:#888;border-style:dashed}
+.hs.sel{background:rgba(255,153,0,.28);border-color:#ff8a00}
+.legend{font-size:12px;color:#4a5a6e;margin-top:8px;line-height:1.5}
+h2{margin:0 0 6px;font-size:20px}.info{font-size:13px;color:#4a5a6e;line-height:1.7}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:#eef4fb;color:#1f4d7a}.chip.v{background:#fdecec;color:#b42318}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.tiles a{border:1px solid #c9d3e0;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;color:#1a2a3d;text-decoration:none;background:#fff}.tiles a.p{background:#1a6fe0;border-color:#1a6fe0;color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e6ecf3;padding:6px 8px;text-align:left}th{background:#f4f8fc;color:#4a5a6e;font-weight:700;position:sticky;top:0}
+.vac{color:#b42318;font-weight:700}.scroll{max-height:430px;overflow:auto;border:1px solid #e6ecf3;border-radius:8px}
+.empty{color:#8892a2;font-size:14px;padding:30px 6px;text-align:center}
+.ovwrap{max-height:560px;overflow:auto;border:1px solid #e6ecf3;border-radius:8px;margin-bottom:12px}
+table.ov th,table.ov td{white-space:nowrap;font-size:12.5px;padding:6px 8px}
+table.ov td.addr{white-space:normal;min-width:130px}
+table.ov tbody tr{cursor:pointer}table.ov tbody tr:hover{background:#f3f8ff}
+table.ov tbody tr.sel{background:#fff3df}
+table.ov a.bn{color:#12395f;text-decoration:none}table.ov a.bn:hover{text-decoration:underline}
+table.ov tr.no td{color:#9aa5b5;cursor:default}
+table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.ov th,table.ov td{padding:5px 6px}
+.mapbar{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}.mapbar .hint{flex:1;margin:0;min-width:160px}
+.zb{border:1px solid #c9d3e0;background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#1a2a3d}.zb:hover{background:#f3f8ff}
+#zVal{min-width:52px}
+#mapScroll{overflow:auto;max-height:78vh;border-radius:8px}
+.card.big{position:fixed;inset:0;z-index:100000;border-radius:0;overflow:hidden;display:flex;flex-direction:column;padding:14px}.card.big #mapScroll{max-height:none;flex:1}
+#station{max-width:none;margin:0 auto}#mapCard:not(.big) #mapScroll.us{max-height:none}#station svg{display:block}#station g.miss{cursor:help}#station[hidden],#stage[hidden]{display:none}
+.usbar[hidden]{display:none!important}@media(min-width:981px){.ovwrap{max-height:1080px}}.usbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.usbar a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none;font-weight:600}
+@media(min-width:981px){#panel{position:sticky;top:70px}#panel .ovwrap{max-height:calc(100vh - 230px)}}
+</style>  <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
+</head><body><header class="hh-bar" id="commonHeader"><div class="hh-brand"><span class="hh-mark" aria-hidden="true"></span><span class="hh-text"><span class="hh-name">초롱꽃마을 상가 · F5 · F6 · 근생</span><span class="hh-sub">하이탑부동산 상가 블록</span></span></div><nav class="hh-actions" aria-label="페이지 이동"><a class="hh-btn" id="backLink" href="shop-location.html">상가 위치도</a><a class="hh-btn" href="shop-analysis.html">상권분석</a><a class="hh-btn" href="resources.html">상가 자료관리</a><a class="hh-btn" href="property-main.html?category=shop">매물관리 홈</a><button type="button" class="hh-btn" onclick="hitopAdminLogout()">로그아웃</button></nav></header><div class="wrap">
+<div class="top"><h1>초롱꽃마을 상가 · F5 · F6 · 근생</h1><span class="sub" id="count">불러오는 중…</span></div>
+<!-- 케이탑은 12-22 모습 그대로: 상단바 대신 "← 상가 위치도로" 줄 -->
+<script>(function(){if(typeof OfficeConfig==="undefined"||OfficeConfig.id!=="ktop")return;var h=document.getElementById("commonHeader"),b=document.getElementById("backLink"),t=document.querySelector(".wrap .top");if(b&&t){b.className="back";b.textContent="← 상가 위치도로";t.insertBefore(b,t.firstChild);}if(h)h.remove();})();</script>
+<div class="grid"><div class="card" id="mapCard"><div class="mapbar"><div class="hint">건물 이름을 누르면 그 건물 자료 페이지로 이동합니다.</div><button class="zb" id="mapSwap" type="button">원본 지도</button><button class="zb" id="zOut" title="축소">−</button><button class="zb" id="zVal" title="누르면 100%">100%</button><button class="zb" id="zIn" title="확대">＋</button><button class="zb" id="zBig">크게 보기</button></div><div id="mapScroll" class="us"><div id="station" aria-label="초롱꽃마을 건물 위치도"><p style="margin:0;padding:20px;color:#4c5d58">위치도를 불러오는 중입니다.</p></div><div id="stage" hidden><img src="assets/images/land/blocks/chorong-map.jpg" alt="초롱꽃마을 F5·F6·근생 원본 지도"></div></div>
+<p class="us-k" id="usKey"><span><i style="background:#f6cdbd"></i>상가</span><span><i style="background:#f3e3b0"></i>준공 전</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #93a19c"></i>건축물대장 없는 부지(점선)</span><span><i style="background:#e6e9e7"></i>주차장·공공청사</span></p><div class="usbar" id="usBar" hidden><a class="zb" href="assets/files/chorong-buildings-hitop.pdf?v=20261229t" target="_blank" rel="noopener">인쇄용 PDF</a><a class="zb" href="assets/files/chorong-buildings-hitop.png?v=20261229t" download="초롱꽃마을 상가 건물 위치도.png">이미지 저장</a></div><div class="legend">자료관리에 등록된 건물만 자료 페이지로 이동합니다.</div></div>
+<div class="card" id="panel"><h2 style="font-size:16px;margin:0 0 8px">건물 기본정보</h2><div class="ovwrap"><table class="ov"><thead><tr><th>건물명</th><th>주소</th><th>토지면적</th><th>건축면적</th><th>연면적</th><th>층수</th><th>주차</th><th>사용승인일</th></tr></thead><tbody id="ovRows"></tbody></table></div><div class="hint" style="margin-top:6px">회색(미등록) 건물은 자료관리에 등록하면 자동으로 이어집니다.</div><div class="empty" id="empty" hidden></div></div></div></div>
+<script src="assets/js/unjeong-station-map.js?v=20261229t"></script>
+<script>
+(async function(){
+  var HS=[{"k":"동보빌딩","x":101,"y":204,"w":64,"h":46},{"k":"아르젠 라스퀘어1차","x":204,"y":195,"w":64,"h":46},{"k":"아르젠 라스퀘어 2차","x":519,"y":200,"w":64,"h":46},{"k":"서래메디컬프라자","x":139,"y":322,"w":64,"h":46},{"k":"팜스타워","x":345,"y":300,"w":64,"h":46},{"k":"운정퍼스트타워","x":767,"y":277,"w":64,"h":46},{"k":"더지음스퀘어","x":918,"y":134,"w":64,"h":46},{"k":"스타타워 A동","x":913,"y":261,"w":64,"h":46},{"k":"스타타워 B동","x":978,"y":251,"w":64,"h":46},{"k":"반석프라자","x":1048,"y":244,"w":64,"h":46},{"k":"에비뉴엘","x":1154,"y":73,"w":64,"h":46},{"k":"JL프라자","x":1150,"y":917,"w":64,"h":46},{"k":"초롱프라자","x":1227,"y":921,"w":64,"h":46},{"k":"예스프라자","x":1306,"y":924,"w":64,"h":46},{"k":"신화프라자","x":1391,"y":920,"w":64,"h":46},{"k":"진영프라자","x":1441,"y":914,"w":64,"h":46},{"k":"대방프라자","x":1490,"y":903,"w":64,"h":46},{"k":"SB타워","x":1567,"y":887,"w":64,"h":46}], W=1660, H=980; var $=function(i){return document.getElementById(i)}; var OFF=(typeof OfficeConfig!=='undefined'&&OfficeConfig.id)||(new URLSearchParams(location.search).get('office'))||'hitop'; $('backLink').href='shop-location.html?office='+encodeURIComponent(OFF);
+  var z=1,mapCard=$('mapCard');
+  function setZ(n){z=Math.max(1,Math.min(4,Math.round(n*100)/100));$('stage').style.width=(z*100)+'%';$('station').style.width='calc('+z+' * min(100%, 760px))';$('zVal').textContent=Math.round(z*100)+'%';}
+  $('zIn').onclick=function(){setZ(z+0.25)};$('zOut').onclick=function(){setZ(z-0.25)};$('zVal').onclick=function(){setZ(1)};
+  var hintEl=document.querySelector('#mapCard .hint'),hintTxt=hintEl?hintEl.textContent:'',zBefore=1;
+  $('zBig').onclick=function(){var on=mapCard.classList.toggle('big');$('zBig').textContent=on?'닫기 ✕':'크게 보기';document.body.style.overflow=on?'hidden':'';if(on){zBefore=z;if(z<2&&!$('stage').hidden)setZ(2);if(hintEl)hintEl.textContent='마우스로 끌어서 이동 · Ctrl+휠로 확대/축소 · Esc로 닫기';}else{setZ(zBefore);if(hintEl)hintEl.textContent=hintTxt;}};
+  $('usBar').hidden=OFF==='ktop';
+  $('mapSwap').onclick=function(){var lh=$('stage').hidden;$('stage').hidden=!lh;$('station').hidden=lh;$('usKey').hidden=lh;$('usKey').style.display=lh?'none':'';$('usBar').hidden=lh||OFF==='ktop';this.textContent=lh?'새 위치도':'원본 지도';$('mapScroll').classList.toggle('us',!lh);setZ(lh&&mapCard.classList.contains('big')?2:1);$('mapScroll').scrollTo(0,0);};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mapCard.classList.contains('big'))$('zBig').click();});
+  $('mapScroll').addEventListener('wheel',function(e){if(e.ctrlKey){e.preventDefault();setZ(z+(e.deltaY<0?0.25:-0.25));}},{passive:false});
+  (function(){var sc=$('mapScroll'),down=false,moved=false,sx=0,sy=0,l0=0,t0=0;
+    sc.style.cursor='grab';sc.style.userSelect='none';
+    sc.addEventListener('mousedown',function(e){if(e.button!==0)return;var rc=sc.getBoundingClientRect();if(e.clientX-rc.left>sc.clientWidth||e.clientY-rc.top>sc.clientHeight)return;down=true;moved=false;sx=e.clientX;sy=e.clientY;l0=sc.scrollLeft;t0=sc.scrollTop;});
+    window.addEventListener('mousemove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)>5){moved=true;sc.style.cursor='grabbing';}if(moved){sc.scrollLeft=l0-dx;sc.scrollTop=t0-dy;e.preventDefault();}});
+    window.addEventListener('mouseup',function(){if(down){down=false;sc.style.cursor='grab';}});
+    sc.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+    sc.addEventListener('dragstart',function(e){e.preventDefault();});
+  })();
+  var buildings=[];
+  var s=await hitopAuthClient.auth.getSession(); if(s.error||!s.data.session){hitopRedirectToLogin();return;} hitopApplyAuthHeader(s.data.session);
+  var res=await Promise.all([getDriveResources(),fetchWithTimeout(SUPABASE_URL+'/rest/v1/buildings?select=local_id,name,units',{headers})]);
+  var recs=res[1].ok?await res[1].json():[];
+  buildings=HitopResourceRooms.visible(res[0],'commercial').filter(function(r){return /상가/.test(String(r.category||''))}).map(function(r){var rec=recs.find(function(x){return x.local_id===r.id})||recs.find(function(x){return x.name===r.name})||null;return{id:r.id,name:r.name,memo:r.memo,rec:rec}});
+  function norm(t){return String(t||'').replace(/\s+/g,'')}
+  var ALIAS={};
+  function find(k){var key=norm(ALIAS[k]||k);return buildings.find(function(b){return norm(b.name)===norm(k)})||buildings.find(function(b){return norm(b.name)===key})||buildings.find(function(b){return norm(b.name).indexOf(key)===0})||null}
+  function mf(memo,label){var ls=String(memo||'').split('\n');for(var i=0;i<ls.length;i++){var c=ls[i].indexOf(':');if(c>0&&ls[i].slice(0,c).trim()===label)return ls[i].slice(c+1).trim();}return '';}
+  function esc2(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  var rowEls={},hsEls={},gEls={};
+  var matched=0,stage=$('stage');
+  function urlOf(b){return HitopResourceRooms.detailUrl('building-detail.html',b.id,'commercial');}
+  function note(k){var e=$('empty');e.hidden=false;e.innerHTML='<b>'+esc2(k)+'</b>은(는) 자료관리에 아직 등록되어 있지 않습니다.<br>건물을 등록하면 이름을 눌러 자료 페이지로 갈 수 있습니다.';}
+  function go(b,k){if(!b){note(k);return;}location.href=urlOf(b);}
+  function rowShow(r){var w=r.closest('.ovwrap'),a=r.getBoundingClientRect(),c=w.getBoundingClientRect();if(a.top<c.top+34)w.scrollTop-=c.top+34-a.top;else if(a.bottom>c.bottom)w.scrollTop+=a.bottom-c.bottom;}
+  function hl(id,on){var h=hsEls[id];if(h)h.classList.toggle('sel',on);var g=gEls[id];if(g)g.classList.toggle('sel',on);var r=rowEls[id];if(r)r.classList.toggle('sel',on);}
+  HS.forEach(function(h){
+    var b=find(h.k); if(b)matched++;
+    var d=document.createElement('div'); d.className='hs '+(b?'ok':'no');
+    d.style.left=((h.x-h.w/2)/W*100)+'%';d.style.top=((h.y-h.h/2)/H*100)+'%';d.style.width=(h.w/W*100)+'%';d.style.height=(h.h/H*100)+'%';
+    d.title=b?(b.name+' 자료 보기'):(h.k+' (자료관리에 아직 없음)');
+    if(b&&!hsEls[b.id])hsEls[b.id]=d;
+    d.addEventListener('click',function(){go(b,h.k);});
+    if(b){d.addEventListener('mouseenter',function(){hl(b.id,true);if(rowEls[b.id])rowShow(rowEls[b.id]);});d.addEventListener('mouseleave',function(){hl(b.id,false);});}
+    stage.appendChild(d);
+  });
+  $('count').textContent='';
+  HitopUnjeongMap.block($('station'),buildings,function(b){go(b,b.name);},{map:'chorong',
+    each:function(b,g){gEls[b.id]=g;$('count').textContent='위치도에서 자료로 연결된 건물 '+Object.keys(gEls).length+'곳';
+      g.addEventListener('mouseenter',function(){hl(b.id,true);if(rowEls[b.id])rowShow(rowEls[b.id]);});g.addEventListener('mouseleave',function(){hl(b.id,false);});},
+    miss:function(n,j){if(n)note(n+' ('+j+')');}
+  });
+  HS.forEach(function(h){
+    if(h.k==='법조타운')return;
+    var b=find(h.k); var tr=document.createElement('tr'); if(!b)tr.className='no';
+    function cell(v){v=String(v==null?'':v).trim(); if(/^평$/.test(v))v=''; if(/^\d+$/.test(v))v+='대'; if(!v)return '<td>-</td>'; var q=esc2(v).replace('/','/<br>').replace(' (','<br><span class="sm">(').replace(/\)$/,')</span>'); return '<td>'+q+'</td>'}
+    var nameCell=b?'<td><a class="bn" href="'+esc2(urlOf(b))+'"><b>'+esc2(b.name)+'</b></a></td>':'<td><b>'+esc2(h.k+' (미등록)')+'</b></td>';
+    tr.innerHTML=nameCell+'<td class="addr">'+(b&&mf(b.memo,'주소')?esc2(mf(b.memo,'주소')):'-')+'</td>'+(b?cell(mf(b.memo,'토지면적'))+cell(mf(b.memo,'건축면적'))+cell(mf(b.memo,'연면적'))+cell(mf(b.memo,'규모'))+cell(mf(b.memo,'주차대수'))+cell(mf(b.memo,'사용승인일')):'<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>');
+    tr.addEventListener('click',function(ev){ if(ev.target.closest('a'))return; go(b,h.k); });
+    if(b){rowEls[b.id]=tr; tr.addEventListener('mouseenter',function(){hl(b.id,true);}); tr.addEventListener('mouseleave',function(){hl(b.id,false);});}
+    $('ovRows').appendChild(tr);
+  });
+})();
+</script></body></html>

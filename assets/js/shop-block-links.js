@@ -10,7 +10,10 @@
     { name: '법조타운 블록', href: 'shop-block-beopjo.html', x: 63.3, y: 41.35, w: 2.2, h: 4.23, side: 'left' },
     { name: '야당역 F4·F5 블록', href: 'shop-block-yadang.html', x: 64.06, y: 64.31, w: 3.6, h: 17.5, side: 'left' },
     { name: '해오름마을 F7·F3 블록', href: 'shop-block-haeoreum.html', x: 35.8, y: 31.18, w: 2.98, h: 2.44 },
-    { name: '해오름마을 F7·F3 블록', href: 'shop-block-haeoreum.html', x: 32.71, y: 33.54, w: 2.93, h: 5.37, nolabel: true }
+    { name: '해오름마을 F7·F3 블록', href: 'shop-block-haeoreum.html', x: 32.71, y: 33.54, w: 2.93, h: 5.37, nolabel: true },
+    { name: '초롱꽃마을 F5 블록', label: '초롱꽃마을 상가 상세 위치도', href: 'shop-block-chorong.html', x: 20.2, y: 70.8, w: 3.3, h: 2.3, side: 'left' },
+    { name: '초롱꽃마을 F6·F8 블록', href: 'shop-block-chorong.html', x: 24.1, y: 70.0, w: 3.95, h: 2.5, nolabel: true },
+    { name: '초롱꽃마을 근생상가', href: 'shop-block-chorong.html', x: 26.3, y: 76.6, w: 3.0, h: 1.05 }
   ];
   var style = document.createElement('style');
   style.textContent = '.block-hotspot{position:absolute;z-index:3;display:block;border:2px dashed #d6247f;background:rgba(214,36,127,.12);border-radius:6px;line-height:1;text-decoration:none}' +
