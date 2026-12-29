@@ -11,8 +11,8 @@
     haeoreumV: { folders: [], v: '20261229r', svg: 'haeoreum-buildings-v' },  // 블록 페이지용 세로 도면(F3 위, F7 아래로 이어짐)
     station: { folders: ['운정역상가', '위치도모음'], v: '20261229a', key: 'unjeongStationMapClosed', title: '운정역 건물 위치도', svg: 'unjeong-station-buildings', file: 'unjeong-station-buildings-hitop', save: '운정역 중심상업지 건물 위치도',
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#f3e3b0', '공사 중']] },
-    yadang: { folders: ['야당역상가(f4,f5-1,f5-2)', '위치도모음'], v: '20261229m', key: 'yadangStationMapClosed', title: '야당역 건물 위치도', svg: 'yadang-station-buildings', file: 'yadang-station-buildings-hitop', save: '야당역 상업지 건물 위치도',
-      legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#dccfec', '숙박시설 상가'], ['#e6e9e7', '확인이 필요한 땅']] }
+    yadang: { folders: ['야당역상가(f4,f5-1,f5-2)', '위치도모음'], v: '20261229q', key: 'yadangStationMapClosed', title: '야당역 건물 위치도', svg: 'yadang-station-buildings', file: 'yadang-station-buildings-hitop', save: '야당역 상업지 건물 위치도',
+      legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#dccfec', '숙박시설 상가'], ['#e6e9e7', '나대지']] }
   };
   var ALIAS = { '브릿지10': '브릿지(bridge)10', '운정스파': '이타워4', '이타워1차': '이타워3', '삼융프라자1차': '삼융프라자1' };
   var svgText = {};
