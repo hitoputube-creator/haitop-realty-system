@@ -17,10 +17,10 @@
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '대형마트'], ['#e6e9e7', '주차장 건물'], ['#fff;box-shadow:inset 0 0 0 1px #93a19c', '건축물대장 없는 땅(점선)']] },
     yadang: { folders: ['야당역상가(f4,f5-1,f5-2)', '위치도모음'], v: '20261229q', key: 'yadangStationMapClosed', title: '야당역 건물 위치도', svg: 'yadang-station-buildings', file: 'yadang-station-buildings-hitop', save: '야당역 상업지 건물 위치도',
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#dccfec', '숙박시설 상가'], ['#e6e9e7', '나대지']] },
-    chorong: { folders: ['초롱꽃마을일반상가(f5,f6)', '초롱꽃마을근생상가', '위치도모음'], v: '20261229t', key: 'chorongMapClosed', title: '초롱꽃마을 건물 위치도', svg: 'chorong-buildings', file: 'chorong-buildings-hitop', save: '초롱꽃마을 상가 건물 위치도',
-      legend: [['#f6cdbd', '상가'], ['#f3e3b0', '준공 전'], ['#fff;box-shadow:inset 0 0 0 1px #93a19c', '건축물대장 없는 부지(점선)'], ['#e6e9e7', '주차장·공공청사']] }
+    chorong: { folders: ['초롱꽃마을일반상가(f5,f6)', '초롱꽃마을근생상가', '위치도모음'], v: '20261229w', key: 'chorongMapClosed', title: '초롱꽃마을 건물 위치도', svg: 'chorong-buildings', file: 'chorong-buildings-hitop', save: '초롱꽃마을 상가 건물 위치도',
+      legend: [['#f6cdbd', '상가'], ['#fff;box-shadow:inset 0 0 0 1px #93a19c', '건축물대장 없는 부지(점선)'], ['#e6e9e7', '주차장·공공청사']] }
   };
-  var ALIAS = { '브릿지10': '브릿지(bridge)10', '운정스파': '이타워4', '이타워1차': '이타워3', '삼융프라자1차': '삼융프라자1' };
+  var ALIAS = { '브릿지10': '브릿지(bridge)10', '운정스파': '이타워4', '이타워1차': '이타워3', '삼융프라자1차': '삼융프라자1', '동보타워': '동보빌딩' };
   var svgText = {};
   var norm = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); };
   var css = '.us-wrap{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:18px;align-items:start}.us-wrap>*{min-width:0}' +
