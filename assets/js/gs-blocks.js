@@ -54,7 +54,7 @@
       map = new kakao.maps.Map($('gsMap'), { center: new kakao.maps.LatLng(B.c[1], B.c[0]), level: 3 });
       P.forEach(function (l) {
         var pos = new kakao.maps.LatLng(l.p[1], l.p[0]), el = document.createElement('div'); bd.extend(pos);
-        el.className = 'gs-pin' + (l.b ? '' : ' no'); el.innerHTML = esc(l.k.split(' ')[1]) + '<small>' + (l.a ? Math.round(l.a / 3.305785).toLocaleString('ko-KR') + '평' : '') + '</small>';
+        el.className = 'gs-pin' + (l.b ? '' : ' no'); el.innerHTML = esc(l.k.replace(/^\S+ /, '')) + '<small>' + (l.a ? Math.round(l.a / 3.305785).toLocaleString('ko-KR') + '평' : '') + '</small>';
         el.title = l.k + (l.b ? ' · ' + (l.b.n || '건물 있음') : ' · 빈 부지'); el.addEventListener('click', function () { sel(l.k, true); }); pins[l.k] = el;
         new kakao.maps.CustomOverlay({ map: map, position: pos, content: el, yAnchor: 0.5, clickable: true });
       });

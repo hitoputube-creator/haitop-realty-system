@@ -21,7 +21,7 @@
   style.textContent = '.block-hotspot{position:absolute;z-index:3;display:block;border:2px dashed #d6247f;background:rgba(214,36,127,.12);border-radius:6px;line-height:1;text-decoration:none}' +
     '.block-hotspot:hover,.block-hotspot:focus-visible{background:rgba(255,153,0,.28);border-color:#ff8a00}' +
     '.block-hotspot span{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:8px;white-space:nowrap;background:#12395f;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:6px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}' +
-    '.gs-hotspot{border:2px solid #b35c00;background:rgba(255,170,0,.14);border-radius:4px}.gs-hotspot span{display:none;z-index:5;background:#7a3f00}.gs-hotspot:hover,.gs-hotspot:focus-visible{z-index:6}.gs-hotspot:hover span,.gs-hotspot:focus-visible span{display:block}' +
+    '.gs-hotspot{z-index:2;border:2px solid #b35c00;background:rgba(255,170,0,.14);border-radius:4px}.gs-hotspot span{display:none;z-index:5;background:#7a3f00}.gs-hotspot:hover,.gs-hotspot:focus-visible{z-index:6}.gs-hotspot:hover span,.gs-hotspot:focus-visible span{display:block}' +
     '.map-stage.editing .block-hotspot{pointer-events:none;opacity:.3}';
   document.head.appendChild(style);
   BLOCKS.forEach(function (b) {
