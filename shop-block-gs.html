@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<title>상가 블록 | 근생 블록</title>
+<link rel="stylesheet" as="style" crossorigin href="assets/css/pretendard.css?v=20261224-font1">
+<link rel="stylesheet" href="assets/css/hitop-bar.css?v=20261224-kt1">
+<script src="assets/js/storage.js?v=20261228-site1"></script>
+<script src="assets/js/office-brand.js?v=20261224-center1"></script>
+<script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/js/auth.js?v=20261128-sso"></script>
+<script src="assets/js/resource-rooms.js?v=20261006-residential-maps-1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;font-family:Pretendard,system-ui,sans-serif;color:#1a2a3d}
+.wrap{max-width:1400px;margin:0 auto;padding:16px}.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.back{border:1px solid #c9d3e0;border-radius:8px;padding:7px 12px;background:#fff;color:#334;text-decoration:none;font-size:13px}
+h1{margin:0;font-size:22px;color:#12395f}.sub{font-size:12.5px;color:#6b7a8c}
+.notice{background:#fff7e0;border:1px solid #f0d98a;color:#7a5b00;border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:600px minmax(0,1fr);gap:14px;align-items:start}@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}.grid>*{min-width:0}
+.card{background:#fff;border:1px solid #d5deea;border-radius:14px;padding:12px}
+.hint{font-size:12px;color:#6b7a8c;margin-bottom:6px}
+#stage{position:relative;line-height:0;width:100%}#stage img{width:100%;display:block;border-radius:8px}
+.hs{position:absolute;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:.12s}
+.hs.ok{border-color:rgba(20,160,90,.0)}.hs.ok:hover{background:rgba(255,153,0,.25);border-color:#ff9900}
+.hs.no{cursor:help}.hs.no:hover{background:rgba(120,120,120,.25);border-color:#888;border-style:dashed}
+.hs.sel{background:rgba(255,153,0,.28);border-color:#ff8a00}
+.legend{font-size:12px;color:#4a5a6e;margin-top:8px;line-height:1.5}
+h2{margin:0 0 6px;font-size:20px}.info{font-size:13px;color:#4a5a6e;line-height:1.7}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:#eef4fb;color:#1f4d7a}.chip.v{background:#fdecec;color:#b42318}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.tiles a{border:1px solid #c9d3e0;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;color:#1a2a3d;text-decoration:none;background:#fff}.tiles a.p{background:#1a6fe0;border-color:#1a6fe0;color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e6ecf3;padding:6px 8px;text-align:left}th{background:#f4f8fc;color:#4a5a6e;font-weight:700;position:sticky;top:0}
+.vac{color:#b42318;font-weight:700}.scroll{max-height:430px;overflow:auto;border:1px solid #e6ecf3;border-radius:8px}
+.empty{color:#8892a2;font-size:14px;padding:30px 6px;text-align:center}
+.ovwrap{max-height:560px;overflow:auto;border:1px solid #e6ecf3;border-radius:8px;margin-bottom:12px}
+table.ov th,table.ov td{white-space:nowrap;font-size:12.5px;padding:6px 8px}
+table.ov td.addr{white-space:normal;min-width:130px}
+table.ov tbody tr{cursor:pointer}table.ov tbody tr:hover{background:#f3f8ff}
+table.ov tbody tr.sel{background:#fff3df}
+table.ov a.bn{color:#12395f;text-decoration:none}table.ov a.bn:hover{text-decoration:underline}
+table.ov tr.no td{color:#9aa5b5;cursor:default}
+table.ov tbody tr.lot{cursor:default}table.ov tr.lot td{color:#5b6b7e}table.ov tbody tr.lot:hover{background:none}
+table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.ov th,table.ov td{padding:5px 6px}
+.mapbar{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}.mapbar .hint{flex:1;margin:0;min-width:160px}
+.zb{border:1px solid #c9d3e0;background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#1a2a3d}.zb:hover{background:#f3f8ff}
+#zVal{min-width:52px}
+#mapScroll{overflow:auto;max-height:78vh;border-radius:8px}
+.card.big{position:fixed;inset:0;z-index:100000;border-radius:0;overflow:hidden;display:flex;flex-direction:column;padding:14px}.card.big #mapScroll{max-height:none;flex:1}
+#station{max-width:none;margin:0 auto}#mapCard:not(.big) #mapScroll.us{max-height:none}#station svg{display:block}#station g.miss{cursor:help}#station[hidden],#stage[hidden]{display:none}
+.usbar[hidden]{display:none!important}@media(min-width:981px){.ovwrap{max-height:1080px}}.usbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.usbar a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none;font-weight:600}
+@media(min-width:981px){#panel .ovwrap{max-height:none}}
+
+#gsMap{width:100%;height:560px;border-radius:8px;background:#f3f5f1}.card.big #gsMap{height:auto;flex:1}
+.gs-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.gs-pick b{font-size:12.5px;color:#4a5a6e;width:92px;flex:none}
+.gs-pick a{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border:1px solid #c9d3e0;border-radius:8px;background:#fff;color:#1a2a3d;font-size:13px;font-weight:600;text-decoration:none}.gs-pick a:hover{background:#f3f8ff}
+.gs-pick a[aria-current="page"]{background:#12395f;border-color:#12395f;color:#fff}.gs-pick a i{font-style:normal;font-weight:500;opacity:.75;margin-left:5px;font-size:12px}
+.gs-pin{padding:3px 7px;border-radius:6px;background:#f6cdbd;border:1.5px solid #c2664a;color:#3a1a10;font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;cursor:pointer;text-align:center}.gs-pin small{display:block;font-size:10.5px;font-weight:500}
+.gs-pin.no{background:#fff;border:1.5px dashed #6b7a8c;color:#1a2a3d}.gs-pin.sel{background:#ffd98f;border-color:#a35b00;color:#3a2200}
+.zb[aria-pressed="true"]{background:#12395f;color:#fff;border-color:#12395f}
+@media(max-width:980px){#gsMap{height:380px}.gs-pick b{width:100%}}
+</style>  <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
+</head><body><header class="hh-bar" id="commonHeader"><div class="hh-brand"><span class="hh-mark" aria-hidden="true"></span><span class="hh-text"><span class="hh-name">운정 근생 블록</span><span class="hh-sub">하이탑부동산 상가 블록</span></span></div><nav class="hh-actions" aria-label="페이지 이동"><a class="hh-btn" id="backLink" href="shop-location.html">상가 위치도</a><a class="hh-btn" href="shop-analysis.html">상권분석</a><a class="hh-btn" href="resources.html">상가 자료관리</a><a class="hh-btn" href="property-main.html?category=shop">매물관리 홈</a><button type="button" class="hh-btn" onclick="hitopAdminLogout()">로그아웃</button></nav></header><div class="wrap">
+<div class="top"><h1>운정 근생 블록</h1><span class="sub" id="count">불러오는 중…</span></div>
+<!-- 케이탑은 12-22 모습 그대로: 상단바 대신 "← 상가 위치도로" 줄 -->
+<script>(function(){if(typeof OfficeConfig==="undefined"||OfficeConfig.id!=="ktop")return;var h=document.getElementById("commonHeader"),b=document.getElementById("backLink"),t=document.querySelector(".wrap .top");if(b&&t){b.className="back";b.textContent="← 상가 위치도로";t.insertBefore(b,t.firstChild);}if(h)h.remove();})();</script>
+<div class="card" style="margin-bottom:14px" id="gsPick"></div>
+<div class="grid"><div class="card" id="mapCard"><div class="mapbar"><div class="hint">번지를 누르면 오른쪽 표에서 그 필지를 보여 줍니다. 휠로 확대·축소, 끌어서 이동.</div><button class="zb" type="button" data-t="road" aria-pressed="true">일반</button><button class="zb" type="button" data-t="sky" aria-pressed="false">위성</button><button class="zb" type="button" data-t="lot" aria-pressed="false">지적도</button><button class="zb" id="zBig" type="button">크게 보기</button></div><div id="gsMap" aria-label="근생 블록 지도"></div>
+<p class="us-k" style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 0;font-size:13px;color:#4c5d58"><span><i style="display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:3px;vertical-align:-1px;background:#f6cdbd;border:1px solid #c2664a"></i>건물 있는 곳</span><span><i style="display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:3px;vertical-align:-1px;background:#fff;border:1px dashed #6b7a8c"></i>건물 없는 부지</span></p></div>
+<div class="card" id="panel"><div id="gsNote" class="notice" hidden></div><div id="gsOn"><h2 style="font-size:16px;margin:0 0 8px">건물 있는 곳 <span class="sub" id="ovCount"></span></h2><div class="ovwrap"><table class="ov"><thead><tr><th>번지</th><th>건물명</th><th>토지면적</th><th>건축면적</th><th>연면적</th><th>층수</th><th>사용승인일</th></tr></thead><tbody id="ovRows"></tbody></table></div></div>
+<div id="gsOff"><h2 style="font-size:16px;margin:18px 0 8px">건물 없는 부지 <span class="sub" id="lotCount"></span></h2><div class="ovwrap lots"><table class="ov"><thead><tr><th>번지</th><th>구분</th><th>토지면적</th></tr></thead><tbody id="lotRows"></tbody></table></div></div>
+<div class="hint" style="margin-top:6px" id="gsSrc"></div></div></div></div>
+<script src="assets/js/kakao-config.js"></script>
+<script src="assets/js/gs-blocks-data.js?v=20261229a"></script>
+<script src="assets/js/gs-blocks.js?v=20261229a"></script>
+</body></html>
