@@ -11,6 +11,10 @@
     haeoreumV: { folders: [], v: '20261229r', svg: 'haeoreum-buildings-v' },  // 블록 페이지용 세로 도면(F3 위, F7 아래로 이어짐)
     station: { folders: ['운정역상가', '위치도모음'], v: '20261229a', key: 'unjeongStationMapClosed', title: '운정역 건물 위치도', svg: 'unjeong-station-buildings', file: 'unjeong-station-buildings-hitop', save: '운정역 중심상업지 건물 위치도',
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#f3e3b0', '공사 중']] },
+    sannae: { folders: ['산내마을상가(홈플러스)', '위치도모음'], v: '20261229s', key: 'sannaeMapClosed', title: '산내마을 건물 위치도', svg: 'sannae-buildings', file: 'sannae-buildings-hitop', save: '산내마을 상가 건물 위치도',
+      legend: [['#f6cdbd', '상가'], ['#bfdbe3', '대형마트'], ['#e6e9e7', '주차장 건물']] },
+    hanul: { folders: ['한울마을상가(이마트)', '위치도모음'], v: '20261229s', key: 'hanulMapClosed', title: '한울마을 건물 위치도', svg: 'hanul-buildings', file: 'hanul-buildings-hitop', save: '한울마을 상가 건물 위치도',
+      legend: [['#f6cdbd', '상가'], ['#bfdbe3', '대형마트'], ['#e6e9e7', '주차장 건물'], ['#fff;box-shadow:inset 0 0 0 1px #93a19c', '건축물대장 없는 땅(점선)']] },
     yadang: { folders: ['야당역상가(f4,f5-1,f5-2)', '위치도모음'], v: '20261229q', key: 'yadangStationMapClosed', title: '야당역 건물 위치도', svg: 'yadang-station-buildings', file: 'yadang-station-buildings-hitop', save: '야당역 상업지 건물 위치도',
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#dccfec', '숙박시설 상가'], ['#e6e9e7', '나대지']] },
     chorong: { folders: ['초롱꽃마을일반상가(f5,f6)', '초롱꽃마을근생상가', '위치도모음'], v: '20261229t', key: 'chorongMapClosed', title: '초롱꽃마을 건물 위치도', svg: 'chorong-buildings', file: 'chorong-buildings-hitop', save: '초롱꽃마을 상가 건물 위치도',
