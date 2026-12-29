@@ -57,7 +57,7 @@ table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.
 <div class="card" id="panel"><h2 style="font-size:16px;margin:0 0 8px">건물 있는 곳 <span class="sub" id="ovCount"></span></h2><div class="ovwrap"><table class="ov"><thead><tr><th>건물명</th><th>주소</th><th>토지면적</th><th>건축면적</th><th>연면적</th><th>층수</th><th>주차</th><th>사용승인일</th></tr></thead><tbody id="ovRows"></tbody></table></div><div class="empty" id="empty" hidden></div></div></div></div>
 <script src="assets/js/unjeong-station-map.js?v=20261229av"></script>
 <script src="assets/js/block-zoom.js?v=20261229a"></script>
-<script src="assets/js/block-lots.js?v=20261229a"></script>
+<script src="assets/js/block-lots.js?v=20261229b"></script>
 <script>
 (async function(){
   var HS=["신한프라자", "삼융프라자 2차", "케이에스프라자", "우성메디피아", "형성프라자", "현대프라자", "운정스퀘어", "삼성메디컬프라자", "시티타워", "삼우프라자 2차", "삼우프라자 1차", "한울프라자", "동방프라자", "봄1빌딩", "봄2빌딩"]; var $=function(i){return document.getElementById(i)}; var OFF=(typeof OfficeConfig!=='undefined'&&OfficeConfig.id)||(new URLSearchParams(location.search).get('office'))||'hitop'; $('backLink').href='shop-location.html?office='+encodeURIComponent(OFF);
@@ -111,6 +111,6 @@ table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.
     $('ovRows').appendChild(tr);
   });
   // 빈 부지는 건물 표 아래로 따로 모은다. 건물이 들어서면 여기서 빼고 HS에 넣는다.
-  HitopBlockLots.render([{j:'1758-2'}]);
+  HitopBlockLots.render([{j:'1758-2',m:876}]);
 })();
 </script></body></html>

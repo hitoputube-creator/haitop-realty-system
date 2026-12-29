@@ -56,7 +56,7 @@ table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.
 <div class="card" id="panel"><h2 style="font-size:16px;margin:0 0 8px">건물 있는 곳 <span class="sub" id="ovCount"></span></h2><div class="ovwrap"><table class="ov"><thead><tr><th>건물명</th><th>주소</th><th>토지면적</th><th>건축면적</th><th>연면적</th><th>층수</th><th>주차</th><th>사용승인일</th></tr></thead><tbody id="ovRows"></tbody></table></div><div class="empty" id="empty" hidden></div></div></div></div>
 <script src="assets/js/unjeong-station-map.js?v=20261229av"></script>
 <script src="assets/js/block-zoom.js?v=20261229a"></script>
-<script src="assets/js/block-lots.js?v=20261229a"></script>
+<script src="assets/js/block-lots.js?v=20261229b"></script>
 <script>
 (async function(){
   var HS=[{"k":"엠버418","x":360,"y":322,"w":80,"h":36},{"k":"유은8차","x":360,"y":382,"w":80,"h":34},{"k":"클래스원","x":360,"y":430,"w":80,"h":34},{"k":"디에이블","x":455,"y":282,"w":92,"h":40},{"k":"월드스퀘어","x":528,"y":292,"w":62,"h":50},{"k":"해품가","x":581,"y":296,"w":52,"h":40},{"k":"아름터","x":631,"y":297,"w":54,"h":40},{"k":"월드15차","x":465,"y":348,"w":100,"h":36},{"k":"유은9차","x":432,"y":402,"w":68,"h":34},{"k":"브릭스","x":519,"y":406,"w":56,"h":32},{"k":"현해","x":516,"y":453,"w":52,"h":34},{"k":"명품3차","x":614,"y":376,"w":66,"h":32},{"k":"한미","x":572,"y":436,"w":40,"h":34},{"k":"프라임타워","x":618,"y":449,"w":52,"h":34},{"k":"센트럴하이뷰","x":362,"y":516,"w":72,"h":48},{"k":"레이크필드위버젠","x":366,"y":586,"w":76,"h":40},{"k":"송림로데오","x":437,"y":522,"w":66,"h":44},{"k":"더운정퍼스트","x":511,"y":522,"w":60,"h":44},{"k":"월드로데오","x":437,"y":586,"w":66,"h":40},{"k":"홍원","x":510,"y":582,"w":48,"h":34},{"k":"세안파크","x":588,"y":533,"w":66,"h":36},{"k":"송림","x":570,"y":622,"w":56,"h":52},{"k":"남광하우스토리","x":376,"y":692,"w":76,"h":40},{"k":"월드12차","x":379,"y":768,"w":62,"h":34},{"k":"월드플러스","x":441,"y":705,"w":56,"h":40},{"k":"브릿지10","x":503,"y":708,"w":50,"h":40},{"k":"트윈타워 1차","x":441,"y":762,"w":50,"h":34},{"k":"트윈타워 2차","x":495,"y":762,"w":50,"h":34},{"k":"월드11차","x":388,"y":858,"w":64,"h":40},{"k":"월드10차","x":387,"y":912,"w":66,"h":34},{"k":"아주빌딩","x":488,"y":882,"w":56,"h":40},{"k":"월드9차","x":421,"y":982,"w":62,"h":34},{"k":"덕진","x":482,"y":988,"w":40,"h":34},{"k":"법조타운","x":222,"y":383,"w":64,"h":34}], W=1202, H=1309; var $=function(i){return document.getElementById(i)}; var OFF=(typeof OfficeConfig!=='undefined'&&OfficeConfig.id)||(new URLSearchParams(location.search).get('office'))||'hitop'; $('backLink').href='shop-location.html?office='+encodeURIComponent(OFF);
@@ -122,6 +122,6 @@ table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.
     $('ovRows').appendChild(tr);
   });
   // 빈 부지는 건물 표 아래로 따로 모은다. 건물이 들어서면 여기서 빼고 HS에 넣는다.
-  HitopBlockLots.render([{j:'1446',t:'LH 오피스텔 (공사 중)',m:971.4},{j:'1448',t:'LH 오피스텔 (공사 중)',m:1356.2},{j:'1450',t:'LH 오피스텔 (공사 중)',m:1104.4},{j:'1456',t:'LH 오피스텔 (공사 중)',m:2407.2},{j:'1460-1',m:958.6},{j:'1463',t:'주차장 부지'},{j:'1466',t:'LH 오피스텔 (공사 중)',m:962.4}]);
+  HitopBlockLots.render([{j:'1446',t:'LH 오피스텔 (공사 중)',m:971.4},{j:'1448',t:'LH 오피스텔 (공사 중)',m:1356.2},{j:'1450',t:'LH 오피스텔 (공사 중)',m:1104.4},{j:'1456',t:'LH 오피스텔 (공사 중)',m:2407.2},{j:'1460-1',m:958.6},{j:'1463',t:'주차장 부지',m:1937},{j:'1466',t:'LH 오피스텔 (공사 중)',m:962.4}]);
 })();
 </script></body></html>

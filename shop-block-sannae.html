@@ -57,7 +57,7 @@ table.ov td .sm{color:#8892a2;font-size:11px}table.ov td{line-height:1.35}table.
 <div class="card" id="panel"><h2 style="font-size:16px;margin:0 0 8px">건물 있는 곳 <span class="sub" id="ovCount"></span></h2><div class="ovwrap"><table class="ov"><thead><tr><th>건물명</th><th>주소</th><th>토지면적</th><th>건축면적</th><th>연면적</th><th>층수</th><th>주차</th><th>사용승인일</th></tr></thead><tbody id="ovRows"></tbody></table></div><div class="empty" id="empty" hidden></div></div></div></div>
 <script src="assets/js/unjeong-station-map.js?v=20261229av"></script>
 <script src="assets/js/block-zoom.js?v=20261229a"></script>
-<script src="assets/js/block-lots.js?v=20261229a"></script>
+<script src="assets/js/block-lots.js?v=20261229b"></script>
 <script>
 (async function(){
   var HS=["뚱갈프라자", "라온프라자", "현대메디컬프라자", "신우메디컬프라자", "스타타워", "명품1차", "운정블루", "J타워", "월드5차", "베스트프라자", "아이온프라자", "코키아빌딩", "명품2차", "포인트프라자", "산호프라자", "산내프라자", "월드2차", "센트럴프라자", "월드3차", "동광위너스프라자", "삼성프라자", "장은프라자", "M타워", "신운정프라자3", "혜인프라자", "엠디프라자"]; var $=function(i){return document.getElementById(i)}; var OFF=(typeof OfficeConfig!=='undefined'&&OfficeConfig.id)||(new URLSearchParams(location.search).get('office'))||'hitop'; $('backLink').href='shop-location.html?office='+encodeURIComponent(OFF);
