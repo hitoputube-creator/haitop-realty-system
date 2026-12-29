@@ -65,7 +65,29 @@
 
   // 위치도(assets/images/land/blocks/gs/블록.svg): 필지 모양은 지적도 기준
   var z = 1, mc = $('mapCard'), sc = $('mapScroll'), st = $('station');
-  function setZ(n) { HitopBlockZoom.keep(sc, mc, function () { z = Math.max(1, Math.min(4, Math.round(n * 100) / 100)); st.style.width = 'calc(' + z + ' * max(100%, ' + (B.w ? Math.min(B.vw, 1100) : 420) + 'px))'; $('zVal').textContent = Math.round(z * 100) + '%'; return z; }); }
+  // 100%일 때 도면 전체가 화면 높이에 들어오게 맞춘다(세로로 긴 블록이 화면을 넘지 않게). 줄어든 만큼 글자는 키워 읽히게 한다. 휴대폰은 예전처럼 폭에 맞춘다.
+  function fitH() {
+    var big = mc.classList.contains('big'), sv = st.querySelector('svg'); if (!sv || (!big && innerWidth <= 980)) return 0;
+    var v = sv.viewBox.baseVal, w = sc.clientWidth, key = document.querySelector('#mapCard .us-k');
+    var room = big ? sc.clientHeight : innerHeight - (sc.getBoundingClientRect().top + scrollY) - (key ? key.offsetHeight + 8 : 0) - 86; // 86: 카드 여백과 하단 메뉴
+    return Math.round(Math.min(w * v.height / v.width, Math.max(420, room)));
+  }
+  function textScale(h) {
+    var sv = st.querySelector('svg'); if (!sv) return;
+    var v = sv.viewBox.baseVal, s = h ? h / v.height : 1, k = h ? Math.max(1, Math.min(1.9, 0.86 / s)) : 1;
+    sv.querySelectorAll('g[data-k],svg > text,svg > g[transform]').forEach(function (g) {
+      if (g.dataset.t == null) g.dataset.t = g.getAttribute('transform') || '';
+      if (g.dataset.t) { g.setAttribute('transform', g.dataset.t + (k > 1.02 ? ' scale(' + Math.min(k, g.tagName === 'g' ? 1.4 : 9).toFixed(3) + ')' : '')); return; } // 도로명·방위표: 자기 자리에서 키운다
+      var ts = g.tagName === 'text' ? [g] : [].slice.call(g.querySelectorAll('text')); if (!ts.length) return;
+      var cx = 0, cy = 0; ts.forEach(function (t) { cx += +t.getAttribute('x') / ts.length; cy += (+t.getAttribute('y') - 4) / ts.length; });
+      ts.forEach(function (t) { if (t.dataset.t == null) t.dataset.t = t.getAttribute('transform') || ''; if (t.dataset.t) return; if (k > 1.02) t.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(' + k.toFixed(3) + ') translate(' + -cx + ' ' + -cy + ')'); else t.removeAttribute('transform'); });
+    });
+  }
+  function setZ(n) { HitopBlockZoom.keep(sc, mc, function () {
+    z = Math.max(1, Math.min(4, Math.round(n * 100) / 100)); var sv = st.querySelector('svg'), h = fitH();
+    st.style.width = h ? z * 100 + '%' : 'calc(' + z + ' * max(100%, ' + (B.w ? Math.min(B.vw, 1100) : 420) + 'px))';
+    if (sv) sv.style.height = h ? h * z + 'px' : ''; if (z === 1) textScale(h);
+    $('zVal').textContent = Math.round(z * 100) + '%'; return z; }); }
   setZ(1);
   $('zIn').onclick = function () { setZ(z + 0.25); }; $('zOut').onclick = function () { setZ(z - 0.25); }; $('zVal').onclick = function () { setZ(1); };
   $('zBig').onclick = function () { var o = mc.classList.toggle('big'); this.textContent = o ? '닫기 ✕' : '크게 보기'; document.body.style.overflow = o ? 'hidden' : ''; setZ(1); };
@@ -74,6 +96,7 @@
   try {
     var r = await fetch('assets/images/land/blocks/gs/' + B.id + '.svg?v=20261229d'); if (!r.ok) throw new Error(r.status);
     st.innerHTML = await r.text();
+    setZ(1); window.addEventListener('resize', function () { if (z === 1) setZ(1); });
     st.querySelectorAll('g[data-k]').forEach(function (g) {
       var k = g.dataset.k; if (!k) return; pins[k] = g; g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', k);
       g.addEventListener('mouseenter', function () { sel(k); });
