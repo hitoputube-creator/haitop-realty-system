@@ -94,7 +94,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mc.classList.contains('big')) $('zBig').click(); });
   HitopBlockZoom.wheel(sc, function () { return z; }, setZ); HitopBlockZoom.pan(sc); sc.style.cursor = 'grab'; sc.style.userSelect = 'none';
   try {
-    var r = await fetch('assets/images/land/blocks/gs/' + B.id + '.svg?v=20261229d'); if (!r.ok) throw new Error(r.status);
+    var r = await fetch('assets/images/land/blocks/gs/' + B.id + '.svg?v=20261229e'); if (!r.ok) throw new Error(r.status);
     st.innerHTML = await r.text();
     setZ(1); window.addEventListener('resize', function () { if (z === 1) setZ(1); });
     st.querySelectorAll('g[data-k]').forEach(function (g) {
