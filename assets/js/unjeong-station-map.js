@@ -6,12 +6,12 @@
 (function () {
   'use strict';
   var MAPS = {
-    haeoreum: { folders: ['해오름마을상가(f3,f7)', '위치도모음'], v: '20261229h', key: 'haeoreumMapClosed', wide: true, title: '해오름마을 건물 위치도', svg: 'haeoreum-buildings', file: 'haeoreum-buildings-hitop', save: '해오름마을 상가 건물 위치도',
+    haeoreum: { folders: ['해오름마을상가(f3,f7)', '위치도모음'], v: '20261229j', key: 'haeoreumMapClosed', wide: true, title: '해오름마을 건물 위치도', svg: 'haeoreum-buildings', file: 'haeoreum-buildings-hitop', save: '해오름마을 상가 건물 위치도',
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#f3e3b0', '이름은 있으나 건축물대장 없음'], ['#e6e9e7', '건축물대장 없는 땅·주차장 부지']] },
     station: { folders: ['운정역상가', '위치도모음'], v: '20261229a', key: 'unjeongStationMapClosed', title: '운정역 건물 위치도', svg: 'unjeong-station-buildings', file: 'unjeong-station-buildings-hitop', save: '운정역 중심상업지 건물 위치도',
       legend: [['#f6cdbd', '상가'], ['#bfdbe3', '오피스텔 상가'], ['#f3e3b0', '공사 중']] }
   };
-  var ALIAS = { '브릿지10': '브릿지(bridge)10' };
+  var ALIAS = { '브릿지10': '브릿지(bridge)10', '운정스파': '이타워4', '이타워1차': '이타워3' };
   var svgText = {};
   var norm = function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); };
   var css = '.us-wrap{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:18px;align-items:start}.us-wrap>*{min-width:0}' +
