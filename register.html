@@ -1260,7 +1260,7 @@ html[data-office-theme] body.property-form-page :is(#registerPage,#editModal) .a
         if (statusEl) statusEl.textContent = '';
         let msg;
         if (err && err.status === 404) {
-          msg = '건축물대장 정보를 찾을 수 없습니다';
+          msg = err.message || '건축물대장 정보를 찾을 수 없습니다';
         } else if (err && (err.status === 502 || err.status === undefined)) {
           // 502(국토부 API 오류)나 타임아웃은 대부분 data.go.kr 게이트웨이의
           // 일시적인 장애다 — 서버에서 이미 재시도했는데도 실패한 경우이므로

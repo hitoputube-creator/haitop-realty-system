@@ -270,6 +270,9 @@ function selectRecap(rows: any[], title: any): any {
   const matching = name ? unique.filter(row => String(row.bldNm || "").replace(/\s+/g,"") === name) : [];
   return matching.length === 1 ? matching[0] : null;
 }
+// 표제부가 한 건도 없는 지번(빈 땅·준공 전·잘못된 지번)은 404로 알린다. "여러 건물"과 구분한다.
+class NoRegisterError extends Error {}
+const NO_REGISTER = "이 지번에 등록된 건축물대장이 없습니다. 빈 땅이거나 준공 전일 수 있으니 지번과 현장을 확인해주세요.";
 async function queryBuildingRegister(body: any) {
   const address = String(body.address || "").trim();
   const ho = normalizedUnit(body.hoNm, "호"), dong = normalizedUnit(body.dongNm, "동");
@@ -282,6 +285,7 @@ async function queryBuildingRegister(body: any) {
   if (body.scope === "complex") {
     if (ho || dong) throw new Error("단지 기본정보 조회에는 동·호수를 입력하지 않습니다.");
     const recap = selectRecap(await readHubRows("getBrRecapTitleInfo",codes,parsed),{bldNm:body.buildingName || ""});
+    if (!recap && !titles.length) throw new NoRegisterError(NO_REGISTER);
     if (!recap) throw new Error("해당 주소의 총괄표제부를 하나로 확인하지 못했습니다. 단지명과 지번주소를 확인해주세요.");
     const buildings = [...new Map(uniqueRows(titles).map(row=>[String(row.mgmBldrgstPk || JSON.stringify(row)),row])).values()];
     const residential = buildings.filter(row=>/아파트|공동주택/.test(String(row.mainPurpsCdNm || "")+String(row.etcPurps || "")));
@@ -307,6 +311,7 @@ async function queryBuildingRegister(body: any) {
       exclusive_area_m2:null,common_area_m2:null,supply_area_m2:null,unit_area_warning:false,
       queried_lot:{sigungu:parsed.sigunguName,dong:parsed.dongName,bun:parsed.bun,ji:parsed.ji},lookup_version:"20261007-exact-building"};
   }
+  if (!titles.length) throw new NoRegisterError(NO_REGISTER);
   const title = selectTitle(titles, dong);
   if (!title) throw new Error(dong ? dong + "동의 표제부를 확인하지 못했습니다. 주소와 동을 확인해주세요." : "같은 지번에 여러 건물이 있습니다. 동을 입력해주세요.");
   const unit = ho ? await lookupExclusiveArea(codes, parsed, ho, dong || rowDong(title)) : null;
@@ -352,6 +357,6 @@ Deno.serve(async (req: Request) => {
   catch (error) {
     const message = error instanceof Error ? error.message : "건축물대장 조회에 실패했습니다.";
     console.error("[lookup-building-register] " + message);
-    return jsonResponse({error:message},422);
+    return jsonResponse({error:message},error instanceof NoRegisterError ? 404 : 422);
   }
 });

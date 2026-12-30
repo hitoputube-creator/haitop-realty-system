@@ -2036,7 +2036,7 @@ function placeEditBuildingName() {
         if (statusEl) statusEl.textContent = '';
         let msg;
         if (err && err.status === 404) {
-          msg = '건축물대장 정보를 찾을 수 없습니다';
+          msg = err.message || '건축물대장 정보를 찾을 수 없습니다';
         } else if (err && (err.status === 502 || err.status === undefined)) {
           msg = ((err && err.message) || String(err)) + ' — 국토부 API 일시 장애일 수 있습니다. 잠시 후 다시 시도해주세요.';
         } else {
