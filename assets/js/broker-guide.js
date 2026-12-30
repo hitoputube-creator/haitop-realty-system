@@ -75,8 +75,31 @@
   function linesOf(it) { return String(it.body || '').split('\n').filter(function (l) { return /^\s*☐/.test(l); }).map(function (l) { return l.replace(/^\s*☐\s*/, '').trim(); }); }
   function isChecklist(it) { return linesOf(it).length > 0; }
   // 하이탑: 체크 상태를 broker_checklist_states 표에 매물 이름별로 저장(어느 기기에서나 보임, 2026-12-30 소장님 선택).
-  // 케이탑: 케이탑 서버에는 이 표가 없어 지금처럼 이 기기에만 저장한다.
-  var SERVER = !IS_KTOP, serverCache = {};
+  // 케이탑: 하이탑 서버 안 케이탑 전용 표(ktop_checklist_states)에 서버 함수 ktop-checklist로 저장한다.
+  //   케이탑 로그인만 통과하고, 하이탑 체크와는 서로 안 보인다.
+  var SERVER = true, serverCache = {};
+  var KTOP_FN = 'https://xaxbkdnrzsghsabkdvzj.supabase.co/functions/v1/ktop-checklist';
+  var HITOP_PUB = 'sb_publishable_gqNFRMHb6yYKvqFnQurPKQ_7gGhURVd';
+  async function ktopCall(method, body) {
+    var s = await hitopAuthClient.auth.getSession();
+    if (!s.data || !s.data.session) throw new Error('login');
+    var r = await fetch(KTOP_FN + (method === 'GET' ? '?room=' + scope : ''), {
+      method: method, headers: { apikey: HITOP_PUB, Authorization: 'Bearer ' + s.data.session.access_token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000)
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }
+  function saveRow(name, checks) {
+    if (IS_KTOP) return ktopCall('POST', { room: scope, name: name, checks: checks || {} }).then(function () { return {}; }, function () { return { error: true }; });
+    return checks && Object.keys(checks).length
+      ? hitopAuthClient.from('broker_checklist_states').upsert({ room: scope, name: name, checks: checks, updated_at: new Date().toISOString() }, { onConflict: 'room,name' })
+      : hitopAuthClient.from('broker_checklist_states').delete().eq('room', scope).eq('name', name);
+  }
+  async function listRows() {
+    if (IS_KTOP) { try { return { data: await ktopCall('GET') }; } catch (e) { return { error: e }; } }
+    return hitopAuthClient.from('broker_checklist_states').select('name,checks').eq('room', scope);
+  }
   function readLocal() { try { return JSON.parse((typeof OfficeStorage !== 'undefined' ? OfficeStorage.local.getItem(STORE) : localStorage.getItem(STORE)) || '{}') || {}; } catch (e) { return {}; } }
   function writeLocal(v) { try { var t = JSON.stringify(v); if (typeof OfficeStorage !== 'undefined') OfficeStorage.local.setItem(STORE, t); else localStorage.setItem(STORE, t); return true; } catch (e) { return false; } }
   function readStore() { return SERVER ? serverCache : readLocal(); }
@@ -88,16 +111,13 @@
   function persist(name) {
     var checks = serverCache[name];
     var run = (saving[name] || Promise.resolve()).then(function () {
-      var q = checks && Object.keys(checks).length
-        ? hitopAuthClient.from('broker_checklist_states').upsert({ room: scope, name: name, checks: checks, updated_at: new Date().toISOString() }, { onConflict: 'room,name' })
-        : hitopAuthClient.from('broker_checklist_states').delete().eq('room', scope).eq('name', name);
-      return q.then(function (r) { if (r && r.error) toast('체크를 서버에 저장하지 못했어요. 다시 눌러 주세요.'); });
+      return Promise.resolve(saveRow(name, checks)).then(function (r) { if (r && r.error) toast('체크를 서버에 저장하지 못했어요. 다시 눌러 주세요.'); });
     }).catch(function () { toast('체크를 서버에 저장하지 못했어요. 다시 눌러 주세요.'); });
     saving[name] = run; return run;
   }
   async function loadServerChecks() {
     if (!SERVER) return;
-    var r = await hitopAuthClient.from('broker_checklist_states').select('name,checks').eq('room', scope);
+    var r = await listRows();
     if (r.error) { SERVER = false; toast('서버 체크를 불러오지 못해 이 기기에 저장해요.'); return; }
     serverCache = {}; (r.data || []).forEach(function (x) { serverCache[x.name] = x.checks || {}; });
     // 이 기기에 먼저 저장해 둔 체크가 있으면 서버로 합치고 기기 쪽은 비운다.
@@ -106,7 +126,7 @@
     var ok = true;
     for (var i = 0; i < names.length; i++) {
       var n = names[i]; serverCache[n] = Object.assign({}, serverCache[n] || {}, local[n] || {});
-      var w = await hitopAuthClient.from('broker_checklist_states').upsert({ room: scope, name: n, checks: serverCache[n], updated_at: new Date().toISOString() }, { onConflict: 'room,name' });
+      var w = await saveRow(n, serverCache[n]);
       if (w.error) ok = false;
     }
     if (ok) { try { (typeof OfficeStorage !== 'undefined' ? OfficeStorage.local : localStorage).removeItem(STORE); } catch (e) {} }
@@ -119,7 +139,7 @@
       '<div class="bgd-ckbar"><input type="text" id="bgdCkName" list="bgdCkNames" placeholder="매물 이름 (예: 월롱면 ○○공장)" aria-label="체크할 매물 이름" autocomplete="off">' +
       '<datalist id="bgdCkNames">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
       '<span class="bgd-prog" id="bgdCkProg"></span><button type="button" class="bgd-btn" data-bgd-reset>처음부터</button><button type="button" class="bgd-btn" data-bgd-print>인쇄용 A4</button></div>' +
-      '<p class="bgd-note" style="margin:0 0 10px 16px">매물 이름을 넣고 체크하면 매물마다 따로 남아요. ' + (SERVER ? '체크는 하이탑 서버에 저장돼 다른 컴퓨터·휴대폰에서도 보여요.' : '체크는 이 컴퓨터(브라우저)에만 저장돼요.') + '</p>' +
+      '<p class="bgd-note" style="margin:0 0 10px 16px">매물 이름을 넣고 체크하면 매물마다 따로 남아요. ' + (SERVER ? '체크는 ' + (IS_KTOP ? '케이탑' : '하이탑') + ' 전용 저장 칸에 저장돼 다른 컴퓨터·휴대폰에서도 보여요.' : '체크는 이 컴퓨터(브라우저)에만 저장돼요.') + '</p>' +
       s.list.map(function (it) {
         var ls = linesOf(it);
         if (!ls.length) return '<details class="bgd-it"><summary class="bgd-it-h" style="cursor:pointer"><b>' + esc(it.title) + '</b><small>펼치기</small></summary><p class="bgd-tx">' + esc(it.body) + '</p></details>';
