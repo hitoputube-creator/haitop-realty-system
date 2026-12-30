@@ -66,6 +66,9 @@ html body.resources-page #driveResourceResults .listing-card .btn:hover{border-c
 html body.resources-page #driveResourceResults .listing-card .btn-primary{background:var(--rp-accent)!important;border-color:var(--rp-accent)!important;color:#fff!important}
 html body.resources-page #driveResourceResults .listing-card .btn-primary:hover{color:#fff!important;filter:brightness(.92)}
 html body.resources-page #driveResourceResults .listing-card .btn[onclick*="deleteDriveItem"]{background:#fff0ee!important;border-color:#efcbc5!important;color:#b42318!important}
+/* 위치도 옆처럼 목록 칸이 좁을 때: 건물명·메모는 위에 가로로, 버튼은 아래 한 줄로 */
+html body.resources-page #driveResourceResults{container-type:inline-size}
+@container (max-width:720px){html body.resources-page #driveResourceResults .listing-card{flex-direction:column;align-items:stretch;gap:8px;padding:11px 14px!important}html body.resources-page #driveResourceResults .listing-card>div:first-child{flex:none;word-break:keep-all;overflow-wrap:anywhere}html body.resources-page #driveResourceResults .listing-card>div:last-child{flex-wrap:wrap!important;justify-content:flex-start!important}html body.resources-page #driveResourceResults .listing-card .btn{padding:0 10px!important}}
 @media(max-width:720px){html body.resources-page #driveResourceResults .listing-card{flex-direction:column;align-items:stretch}html body.resources-page #driveResourceResults .listing-card>div:last-child{flex-wrap:wrap!important}}
 </style>
   <script src="assets/js/storage.js?v=20261228-site1"></script><script src="assets/js/ktop-shared-view.js?v=20261107-ksv2"></script>
