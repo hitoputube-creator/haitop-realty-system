@@ -44,7 +44,17 @@
     '.bgd-it-h b{color:#13294b;font-size:.92rem;margin-right:auto}',
     '.bgd-btn{min-height:30px;padding:0 10px;border:1px solid #c9d6e6;border-radius:7px;background:#fff;color:#13294b;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}',
     '.bgd-tx{white-space:pre-wrap;font-size:.88rem;line-height:1.65;color:#1f2a37;margin:0}',
-    '.bgd-note{font-size:.82rem;color:#5d6b7c;margin:4px 0 0}'
+    '.bgd-note{font-size:.82rem;color:#5d6b7c;margin:4px 0 0}',
+    '.bgd-ckbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px 16px}',
+    '.bgd-ckbar input[type=text]{min-height:34px;min-width:220px;padding:0 10px;border:1px solid #c9d6e6;border-radius:8px;font:inherit;font-size:.88rem}',
+    '.bgd-ckbar .bgd-prog{font-size:.85rem;font-weight:800;color:#157a52}',
+    '.bgd-cl{list-style:none;margin:0;padding:0}',
+    '.bgd-cl li{margin:2px 0}',
+    '.bgd-cl label{display:flex;gap:8px;align-items:flex-start;padding:5px 4px;border-radius:6px;cursor:pointer;font-size:.88rem;line-height:1.5;color:#1f2a37}',
+    '.bgd-cl label:hover{background:#eef4fa}',
+    '.bgd-cl input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#157a52}',
+    '.bgd-cl input:checked+span{color:#7b8794;text-decoration:line-through}',
+    '.bgd-it-h small{font-weight:700;color:#5d6b7c}'
   ].join('');
   document.head.appendChild(css);
 
@@ -58,6 +68,65 @@
   target.parentNode.insertBefore(box, target);
 
   var items = [];
+
+  // ── 확인 체크리스트: 화면에서 체크(매물별로 이 기기에 저장) + A4 인쇄용
+  var CHECK_SECTION = '확인 체크리스트';
+  var STORE = 'brokerChecklist:' + scope;
+  function linesOf(it) { return String(it.body || '').split('\n').filter(function (l) { return /^\s*☐/.test(l); }).map(function (l) { return l.replace(/^\s*☐\s*/, '').trim(); }); }
+  function isChecklist(it) { return linesOf(it).length > 0; }
+  function readStore() { try { return JSON.parse((typeof OfficeStorage !== 'undefined' ? OfficeStorage.local.getItem(STORE) : localStorage.getItem(STORE)) || '{}') || {}; } catch (e) { return {}; } }
+  function writeStore(v) { try { var t = JSON.stringify(v); if (typeof OfficeStorage !== 'undefined') OfficeStorage.local.setItem(STORE, t); else localStorage.setItem(STORE, t); return true; } catch (e) { return false; } }
+  function curName() { var el = box.querySelector('#bgdCkName'); return (el && el.value.trim()) || '이름 없는 매물'; }
+  function ckKey(it, i) { return it.title + '|' + i; }
+  function checklistHtml(s) {
+    var store = readStore(), names = Object.keys(store).filter(function (n) { return n !== '이름 없는 매물'; }).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    return '<details class="bgd-sec" data-bgd-checklist open><summary>' + esc(s.name) + '<small>' + s.list.length + '개</small></summary>' +
+      '<div class="bgd-ckbar"><input type="text" id="bgdCkName" list="bgdCkNames" placeholder="매물 이름 (예: 월롱면 ○○공장)" aria-label="체크할 매물 이름" autocomplete="off">' +
+      '<datalist id="bgdCkNames">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      '<span class="bgd-prog" id="bgdCkProg"></span><button type="button" class="bgd-btn" data-bgd-reset>처음부터</button><button type="button" class="bgd-btn" data-bgd-print>인쇄용 A4</button></div>' +
+      '<p class="bgd-note" style="margin:0 0 10px 16px">매물 이름을 넣고 체크하면 매물마다 따로 남아요. 체크는 이 컴퓨터(브라우저)에만 저장돼요.</p>' +
+      s.list.map(function (it) {
+        var ls = linesOf(it);
+        if (!ls.length) return '<details class="bgd-it"><summary class="bgd-it-h" style="cursor:pointer"><b>' + esc(it.title) + '</b><small>펼치기</small></summary><p class="bgd-tx">' + esc(it.body) + '</p></details>';
+        return '<div class="bgd-it"><div class="bgd-it-h"><b>' + esc(it.title) + '</b><small data-bgd-cnt="' + esc(it.title) + '"></small></div><ul class="bgd-cl">' +
+          ls.map(function (l, i) { return '<li><label><input type="checkbox" data-bgd-ck="' + esc(ckKey(it, i)) + '"><span>' + esc(l) + '</span></label></li>'; }).join('') + '</ul></div>';
+      }).join('') + '</details>';
+  }
+  function refreshChecks() {
+    var wrap = box.querySelector('[data-bgd-checklist]'); if (!wrap) return;
+    var saved = readStore()[curName()] || {}, boxes = wrap.querySelectorAll('[data-bgd-ck]'), done = 0;
+    boxes.forEach(function (c) { c.checked = !!saved[c.dataset.bgdCk]; if (c.checked) done++; });
+    wrap.querySelector('#bgdCkProg').textContent = '체크 ' + done + ' / ' + boxes.length;
+    wrap.querySelectorAll('[data-bgd-cnt]').forEach(function (el) {
+      var t = el.dataset.bgdCnt, cs = Array.prototype.filter.call(boxes, function (c) { return c.dataset.bgdCk.indexOf(t + '|') === 0; });
+      el.textContent = cs.filter(function (c) { return c.checked; }).length + ' / ' + cs.length;
+    });
+  }
+  function printChecklist() {
+    var list = items.filter(function (it) { return it.section === CHECK_SECTION && isChecklist(it); });
+    var nameEl = box.querySelector('#bgdCkName'), name = nameEl ? nameEl.value.trim() : '';
+    var brand = OfficeConfig.id === 'hitop' ? '하이탑부동산 031-949-8969' : (OfficeConfig.label || '');
+    var title = scope === 'factory' ? '공장·창고 중개 확인 체크리스트' : '상가 중개 확인 체크리스트';
+    var w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 인쇄 화면을 열지 못했어요. 팝업 허용 뒤 다시 눌러 주세요.'); return; }
+    w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
+      '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:"Pretendard","Malgun Gothic",sans-serif;color:#111;margin:0;font-size:9.6pt}' +
+      'h1{font-size:15pt;margin:0 0 6px}.meta{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:0 0 8px}.meta div{border-bottom:1px solid #333;padding:4px 0;font-size:9.6pt}' +
+      '.cols{columns:2;column-gap:8mm}.st{break-inside:avoid;margin:0 0 6px}.st h2{font-size:10.5pt;margin:0 0 3px;padding:2px 6px;background:#eef2f7;border-left:3px solid #13294b}' +
+      'ul{list-style:none;margin:0;padding:0}li{display:flex;gap:5px;line-height:1.35;margin:0 0 2.5px}li i{flex:none;width:10px;height:10px;border:1.2px solid #222;margin-top:2px}' +
+      '.memo{border:1px solid #999;height:20mm;margin-top:6px;padding:4px;font-size:8.5pt;color:#666}.ft{margin-top:6px;border-top:1.5px solid #13294b;padding-top:4px;text-align:center;font-weight:700;font-size:10pt}' +
+      '.bar{margin:0 0 10px}.bar button{font:inherit;padding:6px 14px}@media print{.bar{display:none}}</style></head><body>' +
+      '<div class="bar"><button onclick="print()">인쇄하기</button></div>' +
+      '<h1>' + esc(title) + '</h1><div class="meta"><div>매물명: ' + esc(name) + '</div><div>날짜:</div><div>담당:</div></div><div class="cols">' +
+      list.map(function (it) { return '<div class="st"><h2>' + esc(it.title) + '</h2><ul>' + linesOf(it).map(function (l) { return '<li><i></i><span>' + esc(l) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') +
+      '</div><div class="memo">메모</div><div class="ft">' + esc(brand) + '</div></body></html>');
+    w.document.close();
+  }
+  box.addEventListener('change', function (e) {
+    var c = e.target.closest('[data-bgd-ck]');
+    if (c) { var st = readStore(), n = curName(); st[n] = st[n] || {}; if (c.checked) st[n][c.dataset.bgdCk] = true; else delete st[n][c.dataset.bgdCk]; if (!Object.keys(st[n]).length) delete st[n]; if (!writeStore(st)) toast('체크를 저장하지 못했어요.'); refreshChecks(); return; }
+    if (e.target.id === 'bgdCkName') refreshChecks();
+  });
+  box.addEventListener('input', function (e) { if (e.target.id === 'bgdCkName') refreshChecks(); });
   async function load() {
     var s = await hitopAuthClient.auth.getSession();
     if (!s.data || !s.data.session) { box.querySelector('.bgd-note').textContent = '로그인 후 볼 수 있어요.'; return; }
@@ -79,6 +148,7 @@
     var sections = [];
     items.forEach(function (it) { var s = sections.find(function (x) { return x.name === it.section; }); if (!s) sections.push(s = { name: it.section, list: [] }); s.list.push(it); });
     var html = sections.map(function (s) {
+      if (s.name === CHECK_SECTION && s.list.some(isChecklist)) return checklistHtml(s);
       return '<details class="bgd-sec"><summary>' + esc(s.name) + '<small>' + s.list.length + '개</small></summary>' + s.list.map(function (it) {
         return '<div class="bgd-it"><div class="bgd-it-h"><b>' + esc(it.title) + '</b>' +
           '<button type="button" class="bgd-btn" data-bgd-copy="' + it.id + '">복사</button>' +
@@ -87,6 +157,7 @@
       }).join('') + '</details>';
     }).join('');
     box.querySelector('.bgd-note').outerHTML = html || '<p class="bgd-note">아직 정리된 가이드가 없어요.</p>';
+    refreshChecks();
     // 매물관리 메인의 '중개 가이드' 버튼으로 들어오면 첫 묶음을 펼치고 가이드 칸으로 이동한다.
     if (location.hash === '#broker-guide') {
       var first = box.querySelector('.bgd-sec'); if (first) first.open = true;
@@ -94,6 +165,8 @@
     }
   }
   box.addEventListener('click', function (e) {
+    if (e.target.closest('[data-bgd-print]')) { printChecklist(); return; }
+    if (e.target.closest('[data-bgd-reset]')) { var n = curName(); if (!confirm("'" + n + "' 체크를 모두 지우고 처음부터 할까요?")) return; var st = readStore(); delete st[n]; writeStore(st); refreshChecks(); toast('처음부터 다시 체크할 수 있어요.'); return; }
     var b = e.target.closest('[data-bgd-copy]'); if (!b) return;
     var it = items.find(function (x) { return String(x.id) === b.dataset.bgdCopy; }); if (!it) return;
     copyText(it.title + '\n' + it.body).then(function () { toast('복사했어요.'); b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500); }, function () { toast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.'); });
