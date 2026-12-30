@@ -74,8 +74,43 @@
   var STORE = 'brokerChecklist:' + scope;
   function linesOf(it) { return String(it.body || '').split('\n').filter(function (l) { return /^\s*☐/.test(l); }).map(function (l) { return l.replace(/^\s*☐\s*/, '').trim(); }); }
   function isChecklist(it) { return linesOf(it).length > 0; }
-  function readStore() { try { return JSON.parse((typeof OfficeStorage !== 'undefined' ? OfficeStorage.local.getItem(STORE) : localStorage.getItem(STORE)) || '{}') || {}; } catch (e) { return {}; } }
-  function writeStore(v) { try { var t = JSON.stringify(v); if (typeof OfficeStorage !== 'undefined') OfficeStorage.local.setItem(STORE, t); else localStorage.setItem(STORE, t); return true; } catch (e) { return false; } }
+  // 하이탑: 체크 상태를 broker_checklist_states 표에 매물 이름별로 저장(어느 기기에서나 보임, 2026-12-30 소장님 선택).
+  // 케이탑: 케이탑 서버에는 이 표가 없어 지금처럼 이 기기에만 저장한다.
+  var SERVER = !IS_KTOP, serverCache = {};
+  function readLocal() { try { return JSON.parse((typeof OfficeStorage !== 'undefined' ? OfficeStorage.local.getItem(STORE) : localStorage.getItem(STORE)) || '{}') || {}; } catch (e) { return {}; } }
+  function writeLocal(v) { try { var t = JSON.stringify(v); if (typeof OfficeStorage !== 'undefined') OfficeStorage.local.setItem(STORE, t); else localStorage.setItem(STORE, t); return true; } catch (e) { return false; } }
+  function readStore() { return SERVER ? serverCache : readLocal(); }
+  function writeStore(v, name) {
+    if (!SERVER) return writeLocal(v);
+    serverCache = v; persist(name); return true;
+  }
+  var saving = {};
+  function persist(name) {
+    var checks = serverCache[name];
+    var run = (saving[name] || Promise.resolve()).then(function () {
+      var q = checks && Object.keys(checks).length
+        ? hitopAuthClient.from('broker_checklist_states').upsert({ room: scope, name: name, checks: checks, updated_at: new Date().toISOString() }, { onConflict: 'room,name' })
+        : hitopAuthClient.from('broker_checklist_states').delete().eq('room', scope).eq('name', name);
+      return q.then(function (r) { if (r && r.error) toast('체크를 서버에 저장하지 못했어요. 다시 눌러 주세요.'); });
+    }).catch(function () { toast('체크를 서버에 저장하지 못했어요. 다시 눌러 주세요.'); });
+    saving[name] = run; return run;
+  }
+  async function loadServerChecks() {
+    if (!SERVER) return;
+    var r = await hitopAuthClient.from('broker_checklist_states').select('name,checks').eq('room', scope);
+    if (r.error) { SERVER = false; toast('서버 체크를 불러오지 못해 이 기기에 저장해요.'); return; }
+    serverCache = {}; (r.data || []).forEach(function (x) { serverCache[x.name] = x.checks || {}; });
+    // 이 기기에 먼저 저장해 둔 체크가 있으면 서버로 합치고 기기 쪽은 비운다.
+    var local = readLocal(), names = Object.keys(local);
+    if (!names.length) return;
+    var ok = true;
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i]; serverCache[n] = Object.assign({}, serverCache[n] || {}, local[n] || {});
+      var w = await hitopAuthClient.from('broker_checklist_states').upsert({ room: scope, name: n, checks: serverCache[n], updated_at: new Date().toISOString() }, { onConflict: 'room,name' });
+      if (w.error) ok = false;
+    }
+    if (ok) { try { (typeof OfficeStorage !== 'undefined' ? OfficeStorage.local : localStorage).removeItem(STORE); } catch (e) {} }
+  }
   function curName() { var el = box.querySelector('#bgdCkName'); return (el && el.value.trim()) || '이름 없는 매물'; }
   function ckKey(it, i) { return it.title + '|' + i; }
   function checklistHtml(s) {
@@ -84,7 +119,7 @@
       '<div class="bgd-ckbar"><input type="text" id="bgdCkName" list="bgdCkNames" placeholder="매물 이름 (예: 월롱면 ○○공장)" aria-label="체크할 매물 이름" autocomplete="off">' +
       '<datalist id="bgdCkNames">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
       '<span class="bgd-prog" id="bgdCkProg"></span><button type="button" class="bgd-btn" data-bgd-reset>처음부터</button><button type="button" class="bgd-btn" data-bgd-print>인쇄용 A4</button></div>' +
-      '<p class="bgd-note" style="margin:0 0 10px 16px">매물 이름을 넣고 체크하면 매물마다 따로 남아요. 체크는 이 컴퓨터(브라우저)에만 저장돼요.</p>' +
+      '<p class="bgd-note" style="margin:0 0 10px 16px">매물 이름을 넣고 체크하면 매물마다 따로 남아요. ' + (SERVER ? '체크는 하이탑 서버에 저장돼 다른 컴퓨터·휴대폰에서도 보여요.' : '체크는 이 컴퓨터(브라우저)에만 저장돼요.') + '</p>' +
       s.list.map(function (it) {
         var ls = linesOf(it);
         if (!ls.length) return '<details class="bgd-it"><summary class="bgd-it-h" style="cursor:pointer"><b>' + esc(it.title) + '</b><small>펼치기</small></summary><p class="bgd-tx">' + esc(it.body) + '</p></details>';
@@ -123,7 +158,7 @@
   }
   box.addEventListener('change', function (e) {
     var c = e.target.closest('[data-bgd-ck]');
-    if (c) { var st = readStore(), n = curName(); st[n] = st[n] || {}; if (c.checked) st[n][c.dataset.bgdCk] = true; else delete st[n][c.dataset.bgdCk]; if (!Object.keys(st[n]).length) delete st[n]; if (!writeStore(st)) toast('체크를 저장하지 못했어요.'); refreshChecks(); return; }
+    if (c) { var st = readStore(), n = curName(); st[n] = st[n] || {}; if (c.checked) st[n][c.dataset.bgdCk] = true; else delete st[n][c.dataset.bgdCk]; if (!Object.keys(st[n]).length) delete st[n]; if (!writeStore(st, n)) toast('체크를 저장하지 못했어요.'); refreshChecks(); return; }
     if (e.target.id === 'bgdCkName') refreshChecks();
   });
   box.addEventListener('input', function (e) { if (e.target.id === 'bgdCkName') refreshChecks(); });
@@ -145,6 +180,7 @@
       if (res.error) { box.querySelector('.bgd-note').textContent = '중개 가이드를 불러오지 못했어요. 새로고침해 주세요.'; return; }
       items = res.data || [];
     }
+    if (items.some(function (it) { return it.section === CHECK_SECTION; })) await loadServerChecks();
     var sections = [];
     items.forEach(function (it) { var s = sections.find(function (x) { return x.name === it.section; }); if (!s) sections.push(s = { name: it.section, list: [] }); s.list.push(it); });
     var html = sections.map(function (s) {
@@ -166,7 +202,7 @@
   }
   box.addEventListener('click', function (e) {
     if (e.target.closest('[data-bgd-print]')) { printChecklist(); return; }
-    if (e.target.closest('[data-bgd-reset]')) { var n = curName(); if (!confirm("'" + n + "' 체크를 모두 지우고 처음부터 할까요?")) return; var st = readStore(); delete st[n]; writeStore(st); refreshChecks(); toast('처음부터 다시 체크할 수 있어요.'); return; }
+    if (e.target.closest('[data-bgd-reset]')) { var n = curName(); if (!confirm("'" + n + "' 체크를 모두 지우고 처음부터 할까요?")) return; var st = readStore(); delete st[n]; writeStore(st, n); refreshChecks(); toast('처음부터 다시 체크할 수 있어요.'); return; }
     var b = e.target.closest('[data-bgd-copy]'); if (!b) return;
     var it = items.find(function (x) { return String(x.id) === b.dataset.bgdCopy; }); if (!it) return;
     copyText(it.title + '\n' + it.body).then(function () { toast('복사했어요.'); b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500); }, function () { toast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.'); });
