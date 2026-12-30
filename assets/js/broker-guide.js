@@ -66,6 +66,14 @@
     (scope === 'factory' && !IS_KTOP ? '<a class="bgd-link" href="' + FACTORY_LIST_URL + '" target="_blank" rel="noopener">산업단지 밖 등록공장 목록 보기</a>' : '') +
     '</div><p class="bgd-note">불러오는 중입니다.</p>';
   target.parentNode.insertBefore(box, target);
+  // 상가 자료: 위쪽 버튼줄의 '중개 가이드' 버튼으로 열고 닫는다(2026-12-30 소장님 요청). 공장·창고 자료는 그대로 펼쳐 둔다.
+  var toggle = document.getElementById('brokerGuideBtn'), bar = toggle && toggle.closest('.resource-toolbar');
+  function showGuide(on) { if (!toggle) return; box.style.display = on ? '' : 'none'; toggle.setAttribute('aria-expanded', String(on)); }
+  if (bar) {
+    bar.parentNode.insertBefore(box, bar.nextSibling);
+    toggle.addEventListener('click', function () { showGuide(box.style.display === 'none'); });
+    showGuide(location.hash === '#broker-guide');
+  }
 
   var items = [];
 

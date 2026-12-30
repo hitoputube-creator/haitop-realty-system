@@ -411,6 +411,8 @@ function buildVillageGroupsHtml(items, category) {
 }
 
 function renderDriveTab() {
+  const mapStrip = document.getElementById('buildingMapStrip');
+  if (mapStrip && window.HitopUnjeongMap) HitopUnjeongMap.strip(mapStrip, () => allDriveResources, r => openDriveBuilding('building-detail.html', r.id));
   const container = document.getElementById("driveContent");
   const visibleResources = visibleDriveResources();
   if (container.hasAttribute('data-land-documents')) {
@@ -493,7 +495,7 @@ function renderDriveTab() {
     <span id="residentialSearchCount" class="drive-section-count">${shown.length} / ${items.length}개</span>` : `<span class="drive-section-count">${items.length}개 · 이름순</span>`;
   const resultsHtml = shown.length
     ? (isApartment ? buildVillageGroupsHtml(shown, cat) : buildDriveResourceResults(shown, cat))
-    : `<div class="loading">${driveResourceScope === 'residential' && residentialSearch ? '검색 결과가 없습니다.' : '표시할 자료가 없습니다.'}</div>`;
+    : `<div class="loading">${driveResourceScope === 'residential' && residentialSearch ? '검색 결과가 없습니다.' : cat === '위치도 모음' ? '건물 위치도는 화면 위쪽 ‘건물 위치도’ 버튼에서 볼 수 있습니다.' : '표시할 자료가 없습니다.'}</div>`;
   const addResourceLabel = driveResourceScope === 'commercial' ? '+ 빌딩 추가' : (driveResourceScope === 'residential' ? '+ 단지 추가' : '+ 자료 추가');
   const sectionHtml = `
     <div class="drive-section">
