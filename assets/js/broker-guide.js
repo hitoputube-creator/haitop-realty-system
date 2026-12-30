@@ -50,6 +50,7 @@
 
   var box = document.createElement('section');
   box.className = 'bgd no-print';
+  box.id = 'broker-guide';
   box.setAttribute('aria-label', '중개 가이드');
   box.innerHTML = '<div class="bgd-h"><strong>중개 가이드</strong>' +
     (scope === 'factory' && !IS_KTOP ? '<a class="bgd-link" href="' + FACTORY_LIST_URL + '" target="_blank" rel="noopener">산업단지 밖 등록공장 목록 보기</a>' : '') +
@@ -86,6 +87,11 @@
       }).join('') + '</details>';
     }).join('');
     box.querySelector('.bgd-note').outerHTML = html || '<p class="bgd-note">아직 정리된 가이드가 없어요.</p>';
+    // 매물관리 메인의 '중개 가이드' 버튼으로 들어오면 첫 묶음을 펼치고 가이드 칸으로 이동한다.
+    if (location.hash === '#broker-guide') {
+      var first = box.querySelector('.bgd-sec'); if (first) first.open = true;
+      box.scrollIntoView({ block: 'start' });
+    }
   }
   box.addEventListener('click', function (e) {
     var b = e.target.closest('[data-bgd-copy]'); if (!b) return;
