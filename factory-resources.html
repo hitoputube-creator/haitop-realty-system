@@ -348,7 +348,7 @@
   $('wr-next').onclick=()=>{if(filters&&(page+1)*size<total)void search(page+1,filters);};
   panel.addEventListener('toggle',()=>{if(panel.open&&activeUser&&!filters&&!loading)submit();});
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(activeUser&&session?.user?.id!==activeUser))lock();});
-  (async()=>{const token=epoch;try{const user=await verify();if(token!==epoch||!user)return;activeUser=user;panel.hidden=false;if(location.hash==='#warehouse-registry'){panel.open=true;panel.scrollIntoView({block:'start'});}}catch(_){lock();}})();
+  (async()=>{const token=epoch;try{const user=await verify();if(token!==epoch||!user)return;activeUser=user;panel.hidden=false;if(location.hash==='#warehouse-registry'||new URLSearchParams(location.search).get('warehouse')==='1'){panel.open=true;panel.scrollIntoView({block:'start'});}}catch(_){lock();}})();
 })();
 </script>
 </body>
