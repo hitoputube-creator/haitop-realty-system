@@ -50,7 +50,8 @@ function areaFields(m2,py){const m=number(m2),p=number(py);return m>0?area(m):p>
 function renderFacts(){
  const b=target(),l=listing(),u=room();if(!b)return;
  const candidate=clean(l?.room)||clean(u?.room);const titleRoom=candidate.length<=30&&!/\d{2,3}[- ]?\d{3,4}[- ]?\d{4}/.test(candidate)?candidate:'';
- $('sbTitle').textContent=b.name+(titleRoom?' '+titleRoom:'');
+ const displayedRoom=/^\d+$/.test(titleRoom)?titleRoom+'호':titleRoom;
+ $('sbTitle').textContent=b.name+(displayedRoom?' '+displayedRoom:'');
  $('sbAddress').textContent='경기도 파주시 와동동 '+b.lot+' (기존 상권분석 지도 기준)';
  $('sbDate').textContent='브리핑 작성일 '+dateLabel();
  const facts=[];
