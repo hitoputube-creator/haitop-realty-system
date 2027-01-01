@@ -35,6 +35,9 @@
     #warehouse-registry .wr-row p{font-size:.84rem;margin:3px 0;color:#42546b}
     #warehouse-registry .wr-row .wr-address{font-weight:650;color:#172c49}
     #warehouse-registry .wr-maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    #warehouse-registry .wr-group-count{font-weight:700;color:#183657;background:#f0f5fa;padding:8px;border-radius:6px;margin:9px 0}
+    #warehouse-registry .wr-building{border-top:1px solid #dce5ef;padding:9px 0 3px;min-width:0}
+    #warehouse-registry .wr-building h4{font-size:.86rem;margin:0 0 4px;color:#172c49;overflow-wrap:anywhere}
     #warehouse-registry .wr-pages{justify-content:center}
     @media(max-width:600px){#warehouse-registry .wr-results{grid-template-columns:1fr}#warehouse-registry .wr-body{padding:12px}#warehouse-registry .wr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#warehouse-registry .wr-actions{gap:6px}#warehouse-registry .wr-actions a{white-space:normal}}
   </style>
@@ -110,7 +113,7 @@
           <a id="wr-listings" href="properties.html?mainCategory=factory&amp;office=hitop">실제 공장·창고 매물 목록 →</a>
         </div>
       </form>
-      <p class="wr-muted">읍·면·동 및 주용도는 대장 표기와 정확히 일치하는 값으로 검색합니다. 입력한 높이·사용승인연도 조건이 있으면 확인 가능한 값만 표시합니다.</p>
+      <p class="wr-muted">읍·면·동 및 주용도는 대장 표기와 정확히 일치하는 값으로 검색합니다. 입력한 높이·사용승인연도 조건이 있으면 확인 가능한 값만 표시합니다. 같은 지번의 검색조건에 맞는 건물을 한 주소로 묶고, 연면적 합계는 검색된 동의 합계입니다.</p>
       <p id="wr-status" class="wr-muted" role="status" aria-live="polite">검색 조건을 선택해 주세요.</p>
       <div id="wr-results" class="wr-results"></div>
       <div class="wr-pages" id="wr-pages" hidden><button type="button" id="wr-prev">이전</button><span id="wr-page"></span><button type="button" id="wr-next">다음</button></div>
@@ -264,12 +267,12 @@
   'use strict';
   const $=id=>document.getElementById(id), panel=$('warehouse-registry');
   if(!panel||OfficeConfig.id!=='hitop')return;
-  const client=hitopAuthClient, size=24, nf=new Intl.NumberFormat('ko-KR');
-  let epoch=0, activeUser=null, page=0, total=0, filters=null, loading=false;
+  const client=hitopAuthClient, size=12, batch=500, nf=new Intl.NumberFormat('ko-KR');
+  let epoch=0, activeUser=null, page=0, total=0, groups=[], filters=null, loading=false;
   const fields=['city','region','purpose','min','max','hmin','hmax','ymin','ymax'];
   const status=text=>{$('wr-status').textContent=text;};
   function lock(){
-    epoch++;activeUser=null;filters=null;page=0;total=0;loading=false;
+    epoch++;activeUser=null;filters=null;page=0;total=0;groups=[];loading=false;
     $('wr-results').replaceChildren();$('wr-pages').hidden=true;panel.open=false;panel.hidden=true;
   }
   async function verify(){
@@ -291,8 +294,9 @@
     for(const n of ['ymin','ymax'])if(f[n]!==null&&(!Number.isInteger(f[n])||f[n]<1800||f[n]>2100))throw Error('사용승인연도를 확인해 주세요.');
     return f;
   }
-  function query(f,p){
-    let q=client.from('warehouses').select('pk,city,region,jibun_address,road_address,name,dong_name,main_purpose,total_m2,height_m,approved_on',{count:'exact'});
+  function query(f,offset){
+    const columns='pk,city,region,bjdong_cd,plat_gb,bun,ji,jibun_address,road_address,name,dong_name,main_purpose,total_m2,height_m,approved_on';
+    let q=client.from('warehouses').select(columns,offset===0?{count:'exact'}:{});
     if(f.city)q=q.eq('city',f.city);
     else q=q.in('city',['파주','김포']);
     if(f.region)q=q.eq('region',f.region);
@@ -302,50 +306,95 @@
     if(f.hmin!==null||f.hmax!==null){q=q.gt('height_m',0);if(f.hmin!==null)q=q.gte('height_m',f.hmin);if(f.hmax!==null)q=q.lte('height_m',f.hmax);}
     if(f.ymin!==null)q=q.gte('approved_on',String(f.ymin)+'0101');
     if(f.ymax!==null)q=q.lte('approved_on',String(f.ymax)+'1231');
-    return q.order('city').order('region').order('pk').range(p*size,p*size+size-1);
+    return q.order('city').order('region').order('pk').range(offset,offset+batch-1);
   }
   function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
   function known(v){return v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0;}
   function displayDate(v){return typeof v==='string'&&/^\d{8}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8):'미확인';}
   function mapLink(kind,address){const a=el('a',kind);a.href=(kind==='카카오맵'?'https://map.kakao.com/link/search/':'https://map.naver.com/p/search/')+encodeURIComponent(address);a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;}
-  function result(row){
-    const box=el('article','','wr-row');
-    box.append(el('h3',[row.name,row.dong_name].filter(Boolean).join(' · ')||[row.city,row.region,row.main_purpose].filter(Boolean).join(' ')));
-    const addr=row.jibun_address||row.road_address||'주소 미확인';
-    box.append(el('p',addr,'wr-address'));
-    if(row.road_address&&row.road_address!==addr)box.append(el('p',row.road_address));
-    const area=known(row.total_m2)?nf.format(Number(row.total_m2))+'㎡ / '+nf.format(Math.round(Number(row.total_m2)*121/40)/10)+'평':'미확인';
-    box.append(el('p','주용도: '+(row.main_purpose||'미확인')+' · 연면적: '+area));
-    box.append(el('p','높이(건축물대장): '+(known(row.height_m)?nf.format(Number(row.height_m))+'m':'미확인')+' · 사용승인일: '+displayDate(row.approved_on)));
-    if(row.jibun_address||row.road_address){const maps=el('div','','wr-maps');maps.append(mapLink('카카오맵',addr),mapLink('네이버지도',addr));box.append(maps);}
+  function norm(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ');}
+  function parcelKey(row){
+    const city=norm(row.city),code=norm(row.bjdong_cd),plat=norm(row.plat_gb),bun=norm(row.bun),ji=norm(row.ji);
+    if(city&&/^\d{5}(?:\d{5})?$/.test(code)&&/^\d+$/.test(plat)&&/^\d{1,4}$/.test(bun)&&/^\d{1,4}$/.test(ji)&&Number(bun)>0){
+      return JSON.stringify(['parcel',city,code,String(Number(plat)),String(Number(bun)),String(Number(ji))]);
+    }
+    const jibun=norm(row.jibun_address),road=norm(row.road_address);
+    if(jibun)return JSON.stringify(['jibun',city,jibun]);
+    if(road)return JSON.stringify(['road',city,road]);
+    return JSON.stringify(['pk',city,String(row.pk)]);
+  }
+  function groupRows(rows){
+    const byKey=new Map();
+    for(const row of rows){const key=parcelKey(row);if(!byKey.has(key))byKey.set(key,[]);byKey.get(key).push(row);}
+    return Array.from(byKey.values(),rows=>({rows,addr:rows.map(r=>norm(r.jibun_address)).find(Boolean)||rows.map(r=>norm(r.road_address)).find(Boolean)||'',roads:[...new Set(rows.map(r=>norm(r.road_address)).filter(Boolean))]}));
+  }
+  function areaText(m2){return nf.format(m2)+'㎡ / '+nf.format(Math.round(m2*121/40)/10)+'평';}
+  function result(group){
+    const box=el('article','','wr-row'), addr=group.addr;
+    box.append(el('h3',addr||'주소 미확인','wr-address'));
+    const roads=group.roads.filter(r=>r!==addr);
+    if(roads.length)box.append(el('p',roads.join(' · ')));
+    const areas=group.rows.filter(r=>known(r.total_m2)),sum=areas.reduce((n,r)=>n+Number(r.total_m2),0);
+    const sumText=areas.length?(areas.length===group.rows.length?'연면적 합계: ':'확인 가능한 '+areas.length+'동 연면적 합계: ')+areaText(sum):'연면적 합계 미확인';
+    box.append(el('p','검색조건에 맞는 '+nf.format(group.rows.length)+'동 · '+sumText,'wr-group-count'));
+    for(const [i,row] of group.rows.entries()){
+      const building=el('section','','wr-building'),name=[norm(row.name),norm(row.dong_name)].filter(Boolean).join(' · ');
+      building.append(el('h4',(i+1)+'. '+(name||'동명 미기재')+(!norm(row.dong_name)&&norm(row.name)?' · 동명 미기재':'')));
+      building.append(el('p','주용도: '+(row.main_purpose||'미확인')+' · 연면적: '+(known(row.total_m2)?areaText(Number(row.total_m2)):'미확인')));
+      building.append(el('p','높이(건축물대장): '+(known(row.height_m)?nf.format(Number(row.height_m))+'m':'미확인')+' · 사용승인일: '+displayDate(row.approved_on)));
+      box.append(building);
+    }
+    if(addr){const maps=el('div','','wr-maps');maps.append(mapLink('카카오맵',addr),mapLink('네이버지도',addr));box.append(maps);}
     return box;
   }
+  function render(){
+    $('wr-results').replaceChildren();
+    for(const group of groups.slice(page*size,(page+1)*size))$('wr-results').append(result(group));
+    status('검색 결과 '+nf.format(total)+'동 · 주소 '+nf.format(groups.length)+'곳'+(groups.length?' · 주소 '+nf.format(page*size+1)+'–'+nf.format(Math.min((page+1)*size,groups.length))+'곳 표시':' · 해당 자료 없음'));
+    $('wr-page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(groups.length/size))+' (주소 기준)';
+    $('wr-pages').hidden=groups.length<=size;
+  }
   function buttons(){
-    for(const node of $('wr-form').querySelectorAll('input,select,button'))node.disabled=loading;$('wr-prev').disabled=loading||page===0;$('wr-next').disabled=loading||(page+1)*size>=total;
+    for(const node of $('wr-form').querySelectorAll('input,select,button'))node.disabled=loading;$('wr-prev').disabled=loading||page===0;$('wr-next').disabled=loading||(page+1)*size>=groups.length;
   }
   async function search(p,f){
     if(!activeUser||loading||!panel.open)return;
     const token=++epoch;
-    loading=true;buttons();$('wr-results').replaceChildren();$('wr-pages').hidden=true;status('검색 중…');
+    loading=true;groups=[];total=0;filters=null;page=0;buttons();$('wr-results').replaceChildren();$('wr-pages').hidden=true;status('주소별로 검색 중…');
     try{
       const user=await verify();if(token!==epoch)return;
       if(!user||user!==activeUser){lock();return;}
-      const {data,error,count}=await query(f,p);if(token!==epoch)return;
-      if(error)throw error;
-      filters=f;page=p;total=count??0;
-      for(const row of data||[])$('wr-results').append(result(row));
-      status('검색 결과 '+nf.format(total)+'동'+(total?' · '+nf.format(p*size+1)+'–'+nf.format(Math.min((p+1)*size,total))+'동 표시':' · 해당 자료 없음'));
-      $('wr-page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/size));
-      $('wr-pages').hidden=total<=size;
-    }catch(_){if(token===epoch){filters=null;status('자료 조회에 실패했습니다. 관리자 권한 및 연결 상태를 확인하고 다시 검색해 주세요.');}}
+      const rows=[],seen=new Set();let expected=null;
+      for(let offset=0;;){
+        if(token!==epoch)return;
+        const {data,error,count}=await query(f,offset);if(token!==epoch)return;
+        if(error||!Array.isArray(data))throw error||Error('결과 확인 실패');
+        if(offset===0){if(!Number.isInteger(count)||count<0)throw Error('건수 확인 실패');expected=count;}
+        for(const row of data){if(!row.pk||seen.has(row.pk))throw Error('자료 변경 확인');seen.add(row.pk);rows.push(row);}
+        if(rows.length===expected)break;
+        if(!data.length||rows.length>expected)throw Error('자료 변경 확인');
+        offset+=data.length;
+      }
+      filters=f;page=p;total=rows.length;groups=groupRows(rows);render();
+    }catch(_){if(token===epoch){filters=null;groups=[];total=0;page=0;$('wr-results').replaceChildren();$('wr-pages').hidden=true;status('자료 조회에 실패했습니다. 관리자 권한 및 연결 상태를 확인하고 다시 검색해 주세요.');}}
+    finally{if(token===epoch){loading=false;buttons();}}
+  }
+  async function goPage(p){
+    if(!activeUser||loading||!panel.open||!filters||p<0||p*size>=groups.length)return;
+    const token=++epoch;loading=true;buttons();$('wr-results').replaceChildren();status('접근권한 확인 중…');
+    try{
+      const user=await verify();if(token!==epoch)return;
+      if(!user||user!==activeUser){lock();return;}
+      page=p;render();
+    }catch(_){if(token===epoch){lock();}}
     finally{if(token===epoch){loading=false;buttons();}}
   }
   function submit(){try{const f=readFilters();void search(0,f);}catch(e){status(e.message);}}
   $('wr-form').addEventListener('submit',e=>{e.preventDefault();submit();});
   $('wr-preset').onclick=()=>{$('wr-min').value='100';$('wr-max').value='';submit();};
   $('wr-reset').onclick=()=>{$('wr-form').reset();submit();};
-  $('wr-prev').onclick=()=>{if(filters&&page>0)void search(page-1,filters);};
-  $('wr-next').onclick=()=>{if(filters&&(page+1)*size<total)void search(page+1,filters);};
+  $('wr-prev').onclick=()=>{if(filters&&page>0)void goPage(page-1);};
+  $('wr-next').onclick=()=>{if(filters&&(page+1)*size<groups.length)void goPage(page+1);};
   panel.addEventListener('toggle',()=>{if(panel.open&&activeUser&&!filters&&!loading)submit();});
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(activeUser&&session?.user?.id!==activeUser))lock();});
   (async()=>{const token=epoch;try{const user=await verify();if(token!==epoch||!user)return;activeUser=user;panel.hidden=false;if(location.hash==='#warehouse-registry'||new URLSearchParams(location.search).get('warehouse')==='1'){panel.open=true;panel.scrollIntoView({block:'start'});}}catch(_){lock();}})();
