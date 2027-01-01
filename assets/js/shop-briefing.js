@@ -142,7 +142,7 @@ async function loadCached(){
  for(const raw of data){if(clean(raw.fetched_at)>latest)latest=clean(raw.fetched_at);const row=normalizeCached(raw);if(row)rows.push(row);}
  offset+=data.length;if(offset===expected)break;if(!data.length||offset>expected)throw Error('자료 건수 변경');
  }
- dealData={want,missing,rows,checked:latest.slice(0,10)||dateLabel(),source:'국토교통부 공식 CSV 저장자료(2025–2026)',fallback:[]};$('sbFetchStatus').textContent=missing.length?'저장 자료 범위 밖 계약월이 있습니다. 새 실거래 조회로 확인하세요.':'국토부 공식 저장자료를 불러왔습니다.';renderDeals();
+ dealData={want,missing,rows,checked:latest.slice(0,10)||dateLabel(),source:'국토교통부 공식 CSV 저장자료(2025–2026)',fallback:[]};$('sbFetchStatus').textContent=missing.length?'저장 자료 범위 밖 계약월이 있습니다. 새 실거래 조회로 확인하세요.':'';renderDeals();
  }catch(_){if(token===epoch){dealData=null;$('sbFetchStatus').textContent='저장된 공식자료 조회 실패. 새 실거래 조회를 이용해 주세요.';renderDeals();}}
  finally{if(token===epoch){fetching=false;$('sbFetch').disabled=false;$('sbMonths').disabled=false;}}
 }
@@ -156,7 +156,7 @@ async function lookupDeals(){
  const rows=[];for(const m of got){if(missing.includes(m))continue;for(const raw of data.months[m]){const row=normalizeDeal(raw,m);if(row)rows.push(row);}}
  if(missing.length===want.length)throw Error('전체 조회 실패');
  const fallback=previous&&JSON.stringify(previous.want)===JSON.stringify(want)?missing.filter(m=>!previous.missing.includes(m)):[];for(const row of previous?.rows||[])if(fallback.includes(row.month))rows.push(row);
- const stillMissing=missing.filter(m=>!fallback.includes(m));dealData={want,missing:stillMissing,rows,checked:dateLabel(),source:'국토교통부 실거래 OpenAPI'+(fallback.length?' + 이전 공식자료':''),fallback};$('sbFetchStatus').textContent=missing.length?'일부 계약월 새 조회 실패. 이전 확인 자료가 있으면 보완했습니다.':'공식 자료를 불러왔습니다.';renderDeals();
+ const stillMissing=missing.filter(m=>!fallback.includes(m));dealData={want,missing:stillMissing,rows,checked:dateLabel(),source:'국토교통부 실거래 OpenAPI'+(fallback.length?' + 이전 공식자료':''),fallback};$('sbFetchStatus').textContent=missing.length?'일부 계약월 새 조회 실패. 이전 확인 자료가 있으면 보완했습니다.':'';renderDeals();
  }catch(_){if(token===epoch){dealData=previous;$('sbFetchStatus').textContent=previous?'새 실거래 조회 실패. 이전에 확인한 공식자료를 유지합니다.':'공식 자료 조회 실패. 기존 상가 조사·자료실 또는 실거래 공개시스템에서 확인해 주세요.';renderDeals();if(!previous)$('sbDealNote').textContent='공식 자료 조회 실패: 확인 가능한 실거래가 없습니다. 자료 없음으로 단정하지 않습니다.';}}
  finally{if(token===epoch){fetching=false;$('sbFetch').disabled=false;$('sbMonths').disabled=false;}}
 }
