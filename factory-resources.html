@@ -17,7 +17,7 @@
     .resource-toolbar .floor-status-entry { margin-left:0; }
     .resource-toolbar .resource-location-entry { margin-left:auto; }
 
-    #warehouse-registry[hidden],#warehouse-registry [hidden]{display:none!important}
+    #warehouse-registry[hidden],#warehouse-registry [hidden],#regionalStatsFactoryLink[hidden]{display:none!important}
     #warehouse-registry{margin:14px 0 20px;border:1px solid #d4deeb;border-radius:12px;background:#fff;overflow:hidden;color:#172c49}
     #warehouse-registry summary{cursor:pointer;padding:15px 16px;background:#f0f5fa;font-weight:750;font-size:1rem}
     #warehouse-registry .wr-body{padding:14px 16px}
@@ -98,6 +98,8 @@
     <div class="resource-scope-title">공장·창고 자료</div>
     <button class="btn btn-primary" id="driveRegisterToggleBtn">📁 자료 등록</button>
     <button class="btn btn-ghost" id="driveCategoryAddBtn">+ 카테고리 추가</button>
+    <a class="btn floor-status-entry" id="regionalStatsFactoryLink" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/regional-statistics-guide.html" target="_blank" rel="noopener noreferrer" hidden title="파주·경기 공공통계와 활용 방법">파주·경기 통계자료실</a>
+    <script>(function(){var link=document.getElementById("regionalStatsFactoryLink");if(link&&typeof OfficeConfig!=="undefined"&&OfficeConfig.id==="hitop")link.hidden=false;})();</script>
 
   </div>
 
