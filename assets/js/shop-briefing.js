@@ -47,6 +47,11 @@ function targetArea(){
 }
 function targetFloor(){const manual=number($('sbFloorManual').value);if(manual!==null&&Number.isInteger(manual))return manual;const l=listing(),u=room(),lf=floor(l?.floor_info);return lf!==null?lf:floor(u?.floor);}
 function areaFields(m2,py){const m=number(m2),p=number(py);return m>0?area(m):p>0?area(p*400/121):'미확인';}
+const rateFormat=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
+function areaInPy(m2,py){const m=number(m2),p=number(py);return m>0?m*121/400:p>0?p:null;}
+function ratePerPy(priceManwon,m2,py){const v=number(priceManwon),a=areaInPy(m2,py);return v>0&&a>0?rateFormat.format(v/a)+'만원/평':'—';}
+function priceBasisRates(source,saleManwon,rentManwon,caption){return [[caption+' 매매 분양평단가',ratePerPy(saleManwon,source?.supply_area_m2,source?.supply_area_py)],[caption+' 매매 전용평단가',ratePerPy(saleManwon,source?.exclusive_area_m2,source?.exclusive_area_py)],[caption+' 월세 분양평단가',ratePerPy(rentManwon,source?.supply_area_m2,source?.supply_area_py)],[caption+' 월세 전용평단가',ratePerPy(rentManwon,source?.exclusive_area_m2,source?.exclusive_area_py)]];}
+function wonToManwon(v){const n=number(v);return n===null?null:n/10000;}
 function renderFacts(){
  const b=target(),l=listing(),u=room();if(!b)return;
  const areaInput=$('sbAreaManual');if(!areaInput.value){const automaticArea=targetArea();areaInput.placeholder=automaticArea>0?'자동: '+(automaticArea*121/400).toFixed(2)+'평':'전용면적 직접 입력';}
@@ -56,8 +61,8 @@ function renderFacts(){
  $('sbAddress').textContent='경기도 파주시 와동동 '+b.lot+' (기존 상권분석 지도 기준)';
  $('sbDate').textContent='브리핑 작성일 '+dateLabel();
  const facts=[];
- if(l){facts.push(['거래 유형',clean(l.deal_type)||'미확인'],['매물 등록 상태',clean(l.status)||'미확인'],['등록 매매가(호가)',moneyWon(l.sale_price_won)],['등록 보증금 / 월세',moneyWon(l.deposit_won)+' / '+moneyWon(l.monthly_rent_won)],['등록 전용면적',areaFields(l.exclusive_area_m2,l.exclusive_area_py)],['등록 공급면적',areaFields(l.supply_area_m2,l.supply_area_py)],['등록 층수',floorText(floor(l.floor_info))]);}
- if(u){facts.push(['자료실 전용면적',areaFields(u.exclusive_area_m2,u.exclusive_area_py)],['자료실 공급면적',areaFields(u.supply_area_m2,u.supply_area_py)],['자료실 층수',floorText(floor(u.floor))]);}
+ if(l){facts.push(['거래 유형',clean(l.deal_type)||'미확인'],['매물 등록 상태',clean(l.status)||'미확인'],['등록 매매가(호가)',moneyWon(l.sale_price_won)],['등록 보증금 / 월세',moneyWon(l.deposit_won)+' / '+moneyWon(l.monthly_rent_won)],['등록 전용면적',areaFields(l.exclusive_area_m2,l.exclusive_area_py)],['등록 분양(공급)면적',areaFields(l.supply_area_m2,l.supply_area_py)],['등록 층수',floorText(floor(l.floor_info))],...priceBasisRates(l,wonToManwon(l.sale_price_won),wonToManwon(l.monthly_rent_won),'등록'));}
+ if(u){facts.push(['자료실 전용면적',areaFields(u.exclusive_area_m2,u.exclusive_area_py)],['자료실 분양(공급)면적',areaFields(u.supply_area_m2,u.supply_area_py)],['자료실 층수',floorText(floor(u.floor))]);}
  if(!facts.length)facts.push(['매물·호실 조건','대기 / 선택 없음']);
  showStats('sbFacts',facts);
  $('sbFactNote').textContent=(l?'매물관리 등록자료(실제 체결가격 아님) · 최종 확인일 '+(clean(l.last_verified_at).slice(0,10)||'미확인')+'. ':'')+(u?'호실 자료 등록·수정일 '+(clean(u.updated_at).slice(0,10)||'미확인')+'. ':'')+(l&&u?'연결 ID가 동일한 호실 자료입니다.':'')+(l&&!u?'자료실 호실 연결은 확인되지 않았습니다.':'')+(number($('sbAreaManual').value)>0?' 비교 면적 직접 입력: '+area(targetArea())+'.':'')+(number($('sbFloorManual').value)!==null&&Number.isInteger(number($('sbFloorManual').value))?' 비교 층 직접 입력: '+floorText(targetFloor())+'.':'');
@@ -100,8 +105,9 @@ function renderOccupancy(){
 }
 function renderYield(){
  const p=number($('sbBuy').value),d=number($('sbDeposit').value),r=number($('sbRent').value);
- if(p===null||d===null||r===null||p<=d||d<0||r<0){showStats('sbYield',[['예상 수익률','금액 입력 후 자동 계산']]);return;}
- showStats('sbYield',[['입력 매입가',money(p)],['입력 보증금 / 월세',money(d)+' / '+money(r)],['예상 실투자금',money(p-d)],['예상 연 임대료',money(r*12)],['예상 단순수익률',(r*12/(p-d)*100).toFixed(2)+'%']]);
+ const source=listing()||room(),rates=p>0||r>0?priceBasisRates(source,p,r,'입력'):[];
+ if(p===null||d===null||r===null||p<=d||d<0||r<0){showStats('sbYield',[['예상 수익률','금액 입력 후 자동 계산'],...rates]);return;}
+ showStats('sbYield',[['입력 매입가',money(p)],['입력 보증금 / 월세',money(d)+' / '+money(r)],['예상 실투자금',money(p-d)],['예상 연 임대료',money(r*12)],['예상 단순수익률',(r*12/(p-d)*100).toFixed(2)+'%'],...rates]);
 }
 function completeMonths(n){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric'}).formatToParts(new Date());let y=Number(parts.find(x=>x.type==='year').value),m=Number(parts.find(x=>x.type==='month').value);const out=[];for(let i=0;i<n;i++){if(--m===0){m=12;y--;}out.push(String(y)+String(m).padStart(2,'0'));}return out;}
 function normalizeDeal(x,m){
