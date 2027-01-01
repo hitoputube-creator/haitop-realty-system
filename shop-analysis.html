@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="assets/css/white-navy-workspace.css?v=20261108-btn-match1">
 <script>(function(){var office=typeof OfficeConfig!=='undefined'?OfficeConfig.id:(new URLSearchParams(location.search).get('office')||sessionStorage.getItem('realty_selected_office')||'hitop');document.documentElement.dataset.officeTheme=office;if(office!=='ktop'){var link=document.querySelector('link[href*="white-navy-workspace.css"]');if(link)link.disabled=false;}})();</script>
   <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
+<style>#shopBriefingEntry[hidden]{display:none!important}</style>
 </head>
 <body>
 <header class="shop-header an-topbar">
@@ -31,6 +32,7 @@
     <a class="shop-btn" href="shop-kakao.html">상가 카카오맵</a>
     <a class="shop-btn" href="shop-location.html">상가 위치도</a>
     <a class="shop-btn" href="resources.html">상가 자료관리</a>
+    <a class="shop-btn" id="shopBriefingEntry" href="shop-briefing.html?office=hitop" hidden>상가 실거래·입지 브리핑</a>
     <a class="shop-btn" href="property-main.html?category=shop">매물관리 홈</a>
     <button type="button" class="shop-btn" onclick="hitopAdminLogout()">로그아웃</button>
   </nav>
@@ -109,5 +111,12 @@
 </dialog>
 <script src="assets/js/kakao-config.js"></script>
 <script src="assets/js/shop-analysis.js?v=20261223-hitop-navy1"></script>
+<script>
+(function(){
+ const link=document.getElementById('shopBriefingEntry');
+ if(!link||OfficeConfig.id!=='hitop')return;
+ (async()=>{try{if(!await window.hitopAuthReady)return;const {data,error}=await hitopAuthClient.auth.getUser();if(error||!data?.user)return;const [a,b]=await Promise.all([hitopAuthClient.rpc('is_admin'),hitopAuthClient.rpc('is_hitop_approved_staff')]);if(a.error||b.error||a.data!==true||b.data!==true)return;link.hidden=false;hitopAuthClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user?.id!==data.user.id)link.hidden=true;});}catch(_){link.hidden=true;}})();
+})();
+</script>
 </body>
 </html>
