@@ -16,6 +16,27 @@
     .resource-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
     .resource-toolbar .floor-status-entry { margin-left:0; }
     .resource-toolbar .resource-location-entry { margin-left:auto; }
+
+    #warehouse-registry[hidden],#warehouse-registry [hidden]{display:none!important}
+    #warehouse-registry{margin:14px 0 20px;border:1px solid #d4deeb;border-radius:12px;background:#fff;overflow:hidden;color:#172c49}
+    #warehouse-registry summary{cursor:pointer;padding:15px 16px;background:#f0f5fa;font-weight:750;font-size:1rem}
+    #warehouse-registry .wr-body{padding:14px 16px}
+    #warehouse-registry .wr-muted{font-size:.84rem;color:#4b6078;line-height:1.5;margin:6px 0 12px}
+    #warehouse-registry .wr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+    #warehouse-registry .wr-field{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.83rem;font-weight:650}
+    #warehouse-registry input,#warehouse-registry select{box-sizing:border-box;width:100%;min-width:0;min-height:40px;border:1px solid #bac8d8;border-radius:7px;padding:6px 8px;background:white;font:inherit;color:#172c49}
+    #warehouse-registry .wr-actions,#warehouse-registry .wr-pages{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+    #warehouse-registry .wr-actions a,#warehouse-registry .wr-actions button,#warehouse-registry .wr-pages button,#warehouse-registry .wr-row a{border:1px solid #bac8d8;color:#183657;background:#fff;padding:7px 10px;border-radius:7px;font:inherit;font-size:.85rem;font-weight:650;text-decoration:none;min-height:38px;display:inline-flex;align-items:center;cursor:pointer;box-sizing:border-box}
+    #warehouse-registry .wr-actions button[type=submit]{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+    #warehouse-registry button:disabled{opacity:.5;cursor:default}
+    #warehouse-registry .wr-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    #warehouse-registry .wr-row{min-width:0;border:1px solid #dce5ef;border-radius:9px;padding:12px;background:#fff;overflow-wrap:anywhere}
+    #warehouse-registry .wr-row h3{font-size:.95rem;margin:0 0 5px}
+    #warehouse-registry .wr-row p{font-size:.84rem;margin:3px 0;color:#42546b}
+    #warehouse-registry .wr-row .wr-address{font-weight:650;color:#172c49}
+    #warehouse-registry .wr-maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    #warehouse-registry .wr-pages{justify-content:center}
+    @media(max-width:600px){#warehouse-registry .wr-results{grid-template-columns:1fr}#warehouse-registry .wr-body{padding:12px}#warehouse-registry .wr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#warehouse-registry .wr-actions{gap:6px}#warehouse-registry .wr-actions a{white-space:normal}}
   </style>
   <script src="assets/js/storage.js?v=20261228-site1"></script><script src="assets/js/ktop-shared-view.js?v=20261107-ksv2"></script>
 <script src="assets/js/office-brand.js?v=20261224-center1"></script>
@@ -65,6 +86,36 @@
     <button class="btn btn-ghost" id="driveCategoryAddBtn">+ 카테고리 추가</button>
 
   </div>
+
+
+  <!-- 하이탑 승인 관리자 전용: 원본은 서버에서 조회하며 이 페이지에는 포함하지 않는다. -->
+  <details id="warehouse-registry" hidden>
+    <summary>창고 건축물대장 검색 · 관리자 전용</summary>
+    <div class="wr-body">
+      <p class="wr-muted">건축HUB 2026년 11월 표제부 기준입니다. 기존 자료 수집일과 제공 기준일은 다릅니다. 이 자료는 매매·임대 매물 목록이 아닙니다. 높이는 대장상 건물 높이이며 실제 층고·출입구 높이는 현장 확인이 필요합니다.</p>
+      <form id="wr-form">
+        <div class="wr-grid">
+          <label class="wr-field">지역<select id="wr-city"><option value="파주">파주</option><option value="김포">김포</option><option value="">전체</option></select></label>
+          <label class="wr-field">읍·면·동<input id="wr-region" maxlength="40" placeholder="예: 탄현면" autocomplete="off"></label>
+          <label class="wr-field">주용도<input id="wr-purpose" maxlength="80" value="창고시설" placeholder="빈칸: 전체" autocomplete="off"></label>
+          <label class="wr-field">연면적 최소(평)<input id="wr-min" type="number" min="0" step="any" value="100"></label>
+          <label class="wr-field">연면적 최대(평)<input id="wr-max" type="number" min="0" step="any" placeholder="제한 없음"></label>
+          <label class="wr-field">높이 최소(m)<input id="wr-hmin" type="number" min="0" step="any" placeholder="대장상 건물 높이"></label>
+          <label class="wr-field">높이 최대(m)<input id="wr-hmax" type="number" min="0" step="any" placeholder="제한 없음"></label>
+          <label class="wr-field">사용승인연도 시작<input id="wr-ymin" type="number" min="1800" max="2100" step="1" placeholder="예: 2010"></label>
+          <label class="wr-field">사용승인연도 끝<input id="wr-ymax" type="number" min="1800" max="2100" step="1" placeholder="예: 2026"></label>
+        </div>
+        <div class="wr-actions">
+          <button type="submit" id="wr-search">검색</button><button type="button" id="wr-preset">100평 이상</button><button type="button" id="wr-reset">초기화</button>
+          <a id="wr-listings" href="properties.html?mainCategory=factory&amp;office=hitop">실제 공장·창고 매물 목록 →</a>
+        </div>
+      </form>
+      <p class="wr-muted">읍·면·동 및 주용도는 대장 표기와 정확히 일치하는 값으로 검색합니다. 입력한 높이·사용승인연도 조건이 있으면 확인 가능한 값만 표시합니다.</p>
+      <p id="wr-status" class="wr-muted" role="status" aria-live="polite">검색 조건을 선택해 주세요.</p>
+      <div id="wr-results" class="wr-results"></div>
+      <div class="wr-pages" id="wr-pages" hidden><button type="button" id="wr-prev">이전</button><span id="wr-page"></span><button type="button" id="wr-next">다음</button></div>
+    </div>
+  </details>
 
   <!-- ===== 자료 등록 ===== -->
   <div class="quick-card" id="driveRegisterCard" style="display:none;">
@@ -207,5 +258,98 @@
 <script src="assets/js/global-property-search-core.js?v=20261009-closed"></script>
 <script src="assets/js/global-property-search.js?v=20261008-status-portfolio"></script>
 <script src="assets/js/resource-switch.js?v=20261120-switch1"></script>
+
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id), panel=$('warehouse-registry');
+  if(!panel||OfficeConfig.id!=='hitop')return;
+  const client=hitopAuthClient, size=24, nf=new Intl.NumberFormat('ko-KR');
+  let epoch=0, activeUser=null, page=0, total=0, filters=null, loading=false;
+  const fields=['city','region','purpose','min','max','hmin','hmax','ymin','ymax'];
+  const status=text=>{$('wr-status').textContent=text;};
+  function lock(){
+    epoch++;activeUser=null;filters=null;page=0;total=0;loading=false;
+    $('wr-results').replaceChildren();$('wr-pages').hidden=true;panel.open=false;panel.hidden=true;
+  }
+  async function verify(){
+    if(OfficeConfig.id!=='hitop'||!await window.hitopAuthReady)return null;
+    const {data:auth,error}=await client.auth.getUser();
+    if(error||!auth?.user)return null;
+    const [a,b]=await Promise.all([client.rpc('is_admin'),client.rpc('is_hitop_approved_staff')]);
+    if(a.error||b.error||a.data!==true||b.data!==true)return null;
+    return auth.user.id;
+  }
+  function val(n){return $('wr-'+n).value.trim();}
+  function numeric(n){const v=val(n);if(v==='')return null;const x=Number(v);if(!Number.isFinite(x)||x<0)throw Error('숫자 조건을 확인해 주세요.');return x;}
+  function readFilters(){
+    if(!$('wr-form').checkValidity())throw Error('입력 조건을 확인해 주세요.');
+    const f={city:val('city'),region:val('region'),purpose:val('purpose')};
+    if(f.city&&!['파주','김포'].includes(f.city))throw Error('지역을 확인해 주세요.');
+    for(const n of ['min','max','hmin','hmax','ymin','ymax'])f[n]=numeric(n);
+    for(const [lo,hi] of [['min','max'],['hmin','hmax'],['ymin','ymax']])if(f[lo]!==null&&f[hi]!==null&&f[lo]>f[hi])throw Error('최소 조건이 최대 조건보다 큽니다.');
+    for(const n of ['ymin','ymax'])if(f[n]!==null&&(!Number.isInteger(f[n])||f[n]<1800||f[n]>2100))throw Error('사용승인연도를 확인해 주세요.');
+    return f;
+  }
+  function query(f,p){
+    let q=client.from('warehouses').select('pk,city,region,jibun_address,road_address,name,dong_name,main_purpose,total_m2,height_m,approved_on',{count:'exact'});
+    if(f.city)q=q.eq('city',f.city);
+    else q=q.in('city',['파주','김포']);
+    if(f.region)q=q.eq('region',f.region);
+    if(f.purpose)q=q.eq('main_purpose',f.purpose);
+    if(f.min!==null)q=q.gte('total_m2',f.min*400/121);
+    if(f.max!==null)q=q.lte('total_m2',f.max*400/121);
+    if(f.hmin!==null||f.hmax!==null){q=q.gt('height_m',0);if(f.hmin!==null)q=q.gte('height_m',f.hmin);if(f.hmax!==null)q=q.lte('height_m',f.hmax);}
+    if(f.ymin!==null)q=q.gte('approved_on',String(f.ymin)+'0101');
+    if(f.ymax!==null)q=q.lte('approved_on',String(f.ymax)+'1231');
+    return q.order('city').order('region').order('pk').range(p*size,p*size+size-1);
+  }
+  function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
+  function known(v){return v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0;}
+  function displayDate(v){return typeof v==='string'&&/^\d{8}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8):'미확인';}
+  function mapLink(kind,address){const a=el('a',kind);a.href=(kind==='카카오맵'?'https://map.kakao.com/link/search/':'https://map.naver.com/p/search/')+encodeURIComponent(address);a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;}
+  function result(row){
+    const box=el('article','','wr-row');
+    box.append(el('h3',[row.name,row.dong_name].filter(Boolean).join(' · ')||[row.city,row.region,row.main_purpose].filter(Boolean).join(' ')));
+    const addr=row.jibun_address||row.road_address||'주소 미확인';
+    box.append(el('p',addr,'wr-address'));
+    if(row.road_address&&row.road_address!==addr)box.append(el('p',row.road_address));
+    const area=known(row.total_m2)?nf.format(Number(row.total_m2))+'㎡ / '+nf.format(Math.round(Number(row.total_m2)*121/40)/10)+'평':'미확인';
+    box.append(el('p','주용도: '+(row.main_purpose||'미확인')+' · 연면적: '+area));
+    box.append(el('p','높이(건축물대장): '+(known(row.height_m)?nf.format(Number(row.height_m))+'m':'미확인')+' · 사용승인일: '+displayDate(row.approved_on)));
+    if(row.jibun_address||row.road_address){const maps=el('div','','wr-maps');maps.append(mapLink('카카오맵',addr),mapLink('네이버지도',addr));box.append(maps);}
+    return box;
+  }
+  function buttons(){
+    for(const node of $('wr-form').querySelectorAll('input,select,button'))node.disabled=loading;$('wr-prev').disabled=loading||page===0;$('wr-next').disabled=loading||(page+1)*size>=total;
+  }
+  async function search(p,f){
+    if(!activeUser||loading||!panel.open)return;
+    const token=++epoch;
+    loading=true;buttons();$('wr-results').replaceChildren();$('wr-pages').hidden=true;status('검색 중…');
+    try{
+      const user=await verify();if(token!==epoch)return;
+      if(!user||user!==activeUser){lock();return;}
+      const {data,error,count}=await query(f,p);if(token!==epoch)return;
+      if(error)throw error;
+      filters=f;page=p;total=count??0;
+      for(const row of data||[])$('wr-results').append(result(row));
+      status('검색 결과 '+nf.format(total)+'동'+(total?' · '+nf.format(p*size+1)+'–'+nf.format(Math.min((p+1)*size,total))+'동 표시':' · 해당 자료 없음'));
+      $('wr-page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/size));
+      $('wr-pages').hidden=total<=size;
+    }catch(_){if(token===epoch){filters=null;status('자료 조회에 실패했습니다. 관리자 권한 및 연결 상태를 확인하고 다시 검색해 주세요.');}}
+    finally{if(token===epoch){loading=false;buttons();}}
+  }
+  function submit(){try{const f=readFilters();void search(0,f);}catch(e){status(e.message);}}
+  $('wr-form').addEventListener('submit',e=>{e.preventDefault();submit();});
+  $('wr-preset').onclick=()=>{$('wr-min').value='100';$('wr-max').value='';submit();};
+  $('wr-reset').onclick=()=>{$('wr-form').reset();submit();};
+  $('wr-prev').onclick=()=>{if(filters&&page>0)void search(page-1,filters);};
+  $('wr-next').onclick=()=>{if(filters&&(page+1)*size<total)void search(page+1,filters);};
+  panel.addEventListener('toggle',()=>{if(panel.open&&activeUser&&!filters&&!loading)submit();});
+  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(activeUser&&session?.user?.id!==activeUser))lock();});
+  (async()=>{const token=epoch;try{const user=await verify();if(token!==epoch||!user)return;activeUser=user;panel.hidden=false;if(location.hash==='#warehouse-registry'){panel.open=true;panel.scrollIntoView({block:'start'});}}catch(_){lock();}})();
+})();
+</script>
 </body>
 </html>
