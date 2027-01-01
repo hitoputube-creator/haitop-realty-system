@@ -9,7 +9,7 @@ function number(v){if(v===null||v===undefined||clean(v)==='')return null;const s
 function area(v){const n=number(v);return n!==null&&n>0?nf.format(Math.round(n*100)/100)+'㎡ / '+nf.format(Math.round(n*121/40)/10)+'평':'미확인';}
 function money(v){const n=number(v);return n!==null&&n>=0?nf.format(Math.round(n))+'만원':'미확인';}
 function moneyWon(v){const n=number(v);return n!==null&&n>=0?money(n/10000):'미확인';}
-function floor(v){const s=clean(v);let m=s.match(/^(-?\d+)\s*층?$/);if(m)return Number(m[1]);m=s.match(/^(?:B|지하)\s*(\d+)\s*층?$/i);return m?-Number(m[1]):null;}
+function floor(v){const s=clean(v);let m=s.match(/^(-?\d+)\s*층?$/);if(m)return Number(m[1]);m=s.match(/^지상\s*(\d+)\s*층?$/);if(m)return Number(m[1]);m=s.match(/^(?:B|지하)\s*(\d+)\s*층?$/i);return m?-Number(m[1]):null;}
 const floorText=f=>f===null?'층 미확인':f<0?'지하 '+Math.abs(f)+'층':f+'층';
 function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text??'';if(cls)n.className=cls;return n;}
 function stat(label,value){const n=el('div','','sb-stat');n.append(el('small',label),el('strong',value));return n;}
