@@ -61,8 +61,8 @@ function renderFacts(){
  $('sbAddress').textContent='경기도 파주시 와동동 '+b.lot+' (기존 상권분석 지도 기준)';
  $('sbDate').textContent='브리핑 작성일 '+dateLabel();
  const facts=[];
- if(l){facts.push(['거래 유형',clean(l.deal_type)||'미확인'],['매물 등록 상태',clean(l.status)||'미확인'],['등록 매매가(호가)',moneyWon(l.sale_price_won)],['등록 보증금 / 월세',moneyWon(l.deposit_won)+' / '+moneyWon(l.monthly_rent_won)],['등록 전용면적',areaFields(l.exclusive_area_m2,l.exclusive_area_py)],['등록 분양(공급)면적',areaFields(l.supply_area_m2,l.supply_area_py)],['등록 층수',floorText(floor(l.floor_info))],...priceBasisRates(l,wonToManwon(l.sale_price_won),wonToManwon(l.monthly_rent_won),'등록'));}
- if(u){facts.push(['자료실 전용면적',areaFields(u.exclusive_area_m2,u.exclusive_area_py)],['자료실 분양(공급)면적',areaFields(u.supply_area_m2,u.supply_area_py)],['자료실 층수',floorText(floor(u.floor))]);}
+ if(l){facts.push(['거래 유형',clean(l.deal_type)||'미확인'],['매물 등록 상태',clean(l.status)||'미확인'],['등록 매매가(호가)',moneyWon(l.sale_price_won)],['등록 보증금 / 월세',moneyWon(l.deposit_won)+' / '+moneyWon(l.monthly_rent_won)],['등록 층수',floorText(floor(l.floor_info))],['등록 분양(공급)면적',areaFields(l.supply_area_m2,l.supply_area_py)],['등록 전용면적',areaFields(l.exclusive_area_m2,l.exclusive_area_py)],...priceBasisRates(l,wonToManwon(l.sale_price_won),wonToManwon(l.monthly_rent_won),'등록'));}
+ if(u){facts.push(['자료실 층수',floorText(floor(u.floor))],['자료실 분양(공급)면적',areaFields(u.supply_area_m2,u.supply_area_py)],['자료실 전용면적',areaFields(u.exclusive_area_m2,u.exclusive_area_py)]);}
  if(!facts.length)facts.push(['매물·호실 조건','대기 / 선택 없음']);
  showStats('sbFacts',facts);
  $('sbFactNote').textContent=(l?'매물관리 등록자료(실제 체결가격 아님) · 최종 확인일 '+(clean(l.last_verified_at).slice(0,10)||'미확인')+'. ':'')+(u?'호실 자료 등록·수정일 '+(clean(u.updated_at).slice(0,10)||'미확인')+'. ':'')+(l&&u?'연결 ID가 동일한 호실 자료입니다.':'')+(l&&!u?'자료실 호실 연결은 확인되지 않았습니다.':'')+(number($('sbAreaManual').value)>0?' 비교 면적 직접 입력: '+area(targetArea())+'.':'')+(number($('sbFloorManual').value)!==null&&Number.isInteger(number($('sbFloorManual').value))?' 비교 층 직접 입력: '+floorText(targetFloor())+'.':'');
