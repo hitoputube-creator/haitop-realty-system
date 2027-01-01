@@ -98,8 +98,8 @@ function renderOccupancy(){
 }
 function renderYield(){
  const p=number($('sbBuy').value),d=number($('sbDeposit').value),r=number($('sbRent').value);
- if(p===null||d===null||r===null||p<=d||d<0||r<0){showStats('sbYield',[['수익률 가정','금액 입력 후 계산']]);return;}
- showStats('sbYield',[['가정 매입가',money(p)],['가정 보증금 / 월세',money(d)+' / '+money(r)],['가정 실투자금',money(p-d)],['가정 연 임대료',money(r*12)],['단순 수익률',(r*12/(p-d)*100).toFixed(2)+'%']]);
+ if(p===null||d===null||r===null||p<=d||d<0||r<0){showStats('sbYield',[['예상 수익률','금액 입력 후 자동 계산']]);return;}
+ showStats('sbYield',[['입력 매입가',money(p)],['입력 보증금 / 월세',money(d)+' / '+money(r)],['예상 실투자금',money(p-d)],['예상 연 임대료',money(r*12)],['예상 단순수익률',(r*12/(p-d)*100).toFixed(2)+'%']]);
 }
 function completeMonths(n){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric'}).formatToParts(new Date());let y=Number(parts.find(x=>x.type==='year').value),m=Number(parts.find(x=>x.type==='month').value);const out=[];for(let i=0;i<n;i++){if(--m===0){m=12;y--;}out.push(String(y)+String(m).padStart(2,'0'));}return out;}
 function normalizeDeal(x,m){
