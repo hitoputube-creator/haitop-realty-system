@@ -95,7 +95,7 @@
   <details id="warehouse-registry" hidden>
     <summary>창고 건축물대장 검색 · 관리자 전용</summary>
     <div class="wr-body">
-      <p class="wr-muted">건축HUB 2026년 11월 표제부 기준입니다. 기존 자료 수집일과 제공 기준일은 다릅니다. 이 자료는 매매·임대 매물 목록이 아닙니다. 높이는 대장상 건물 높이이며 실제 층고·출입구 높이는 현장 확인이 필요합니다.</p>
+      <p class="wr-muted">건축HUB 2026년 11월 표제부 기준입니다. 기존 자료 수집일과 제공 기준일은 다릅니다. 이 자료는 매매·임대 매물 목록이 아닙니다. 높이는 대장상 건물 높이이며 실제 층고·출입구 높이는 현장 확인이 필요합니다. 건축면적은 건축물대장상 건물의 수평투영면적으로 실제 1층 전용·실사용 바닥 면적과 다를 수 있습니다.</p>
       <form id="wr-form">
         <div class="wr-grid">
           <label class="wr-field">지역<select id="wr-city"><option value="파주">파주</option><option value="김포">김포</option><option value="">전체</option></select></label>
@@ -113,7 +113,7 @@
           <a id="wr-listings" href="properties.html?mainCategory=factory&amp;office=hitop">실제 공장·창고 매물 목록 →</a>
         </div>
       </form>
-      <p class="wr-muted">읍·면·동 및 주용도는 대장 표기와 정확히 일치하는 값으로 검색합니다. 입력한 높이·사용승인연도 조건이 있으면 확인 가능한 값만 표시합니다. 같은 지번의 검색조건에 맞는 건물을 한 주소로 묶고, 연면적 합계는 검색된 동의 합계입니다.</p>
+      <p class="wr-muted">읍·면·동 및 주용도는 대장 표기와 정확히 일치하는 값으로 검색합니다. 입력한 높이·사용승인연도 조건이 있으면 확인 가능한 값만 표시합니다. 같은 지번의 검색조건에 맞는 건물을 한 주소로 묶고, 건축면적·연면적 합계는 검색된 동 중 해당 면적이 확인되는 건물의 합계입니다.</p>
       <p id="wr-status" class="wr-muted" role="status" aria-live="polite">검색 조건을 선택해 주세요.</p>
       <div id="wr-results" class="wr-results"></div>
       <div class="wr-pages" id="wr-pages" hidden><button type="button" id="wr-prev">이전</button><span id="wr-page"></span><button type="button" id="wr-next">다음</button></div>
@@ -295,7 +295,7 @@
     return f;
   }
   function query(f,offset){
-    const columns='pk,city,region,bjdong_cd,plat_gb,bun,ji,jibun_address,road_address,name,dong_name,main_purpose,total_m2,height_m,approved_on';
+    const columns='pk,city,region,bjdong_cd,plat_gb,bun,ji,jibun_address,road_address,name,dong_name,main_purpose,footprint_m2,total_m2,floors,basement,height_m,approved_on';
     let q=client.from('warehouses').select(columns,offset===0?{count:'exact'}:{});
     if(f.city)q=q.eq('city',f.city);
     else q=q.in('city',['파주','김포']);
@@ -329,18 +329,27 @@
     return Array.from(byKey.values(),rows=>({rows,addr:rows.map(r=>norm(r.jibun_address)).find(Boolean)||rows.map(r=>norm(r.road_address)).find(Boolean)||'',roads:[...new Set(rows.map(r=>norm(r.road_address)).filter(Boolean))]}));
   }
   function areaText(m2){return nf.format(m2)+'㎡ / '+nf.format(Math.round(m2*121/40)/10)+'평';}
+  function groupArea(rows,key,label){
+    const areas=rows.filter(r=>known(r[key]));
+    const coverage=' (확인 '+nf.format(areas.length)+'/'+nf.format(rows.length)+'동)';
+    return label+' 합계: '+(areas.length?areaText(areas.reduce((n,r)=>n+Number(r[key]),0)):'미확인')+coverage;
+  }
+  function floorText(value){return value!==null&&value!==undefined&&value!==''&&Number.isInteger(Number(value))&&Number(value)>=0?nf.format(Number(value))+'층':'미확인';}
   function result(group){
     const box=el('article','','wr-row'), addr=group.addr;
     box.append(el('h3',addr||'주소 미확인','wr-address'));
     const roads=group.roads.filter(r=>r!==addr);
     if(roads.length)box.append(el('p',roads.join(' · ')));
-    const areas=group.rows.filter(r=>known(r.total_m2)),sum=areas.reduce((n,r)=>n+Number(r.total_m2),0);
-    const sumText=areas.length?(areas.length===group.rows.length?'연면적 합계: ':'확인 가능한 '+areas.length+'동 연면적 합계: ')+areaText(sum):'연면적 합계 미확인';
-    box.append(el('p','검색조건에 맞는 '+nf.format(group.rows.length)+'동 · '+sumText,'wr-group-count'));
+    const totals=el('div','','wr-group-count');
+    totals.append(el('div','검색조건에 맞는 '+nf.format(group.rows.length)+'동'),el('div',groupArea(group.rows,'footprint_m2','건축면적')),el('div',groupArea(group.rows,'total_m2','연면적')));
+    box.append(totals);
     for(const [i,row] of group.rows.entries()){
       const building=el('section','','wr-building'),name=[norm(row.name),norm(row.dong_name)].filter(Boolean).join(' · ');
       building.append(el('h4',(i+1)+'. '+(name||'동명 미기재')+(!norm(row.dong_name)&&norm(row.name)?' · 동명 미기재':'')));
-      building.append(el('p','주용도: '+(row.main_purpose||'미확인')+' · 연면적: '+(known(row.total_m2)?areaText(Number(row.total_m2)):'미확인')));
+      building.append(el('p','주용도: '+(row.main_purpose||'미확인')));
+      building.append(el('p','건축면적: '+(known(row.footprint_m2)?areaText(Number(row.footprint_m2)):'미확인')));
+      building.append(el('p','연면적: '+(known(row.total_m2)?areaText(Number(row.total_m2)):'미확인')));
+      building.append(el('p','지상: '+floorText(row.floors)+' · 지하: '+floorText(row.basement)));
       building.append(el('p','높이(건축물대장): '+(known(row.height_m)?nf.format(Number(row.height_m))+'m':'미확인')+' · 사용승인일: '+displayDate(row.approved_on)));
       box.append(building);
     }
