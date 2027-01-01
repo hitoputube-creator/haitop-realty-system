@@ -22,7 +22,7 @@ function lock(text){
  epoch++;buildingEpoch++;activeUser=null;listings=[];buildings=[];units=[];selected=null;metadataReady=false;dealData=null;fetching=false;planResource=null;
  for(const id of ['sbBuilding','sbRoom','sbListing','sbFacts','sbDealStats','sbDealRows','sbOccupancy','sbYield'])$(id).replaceChildren();
  for(const id of ['sbTitle','sbAddress','sbDate','sbFactNote','sbOccNote','sbDealNote','sbMetaStatus','sbFetchStatus'])$(id).textContent='';
- for(const id of ['sbBuy','sbDeposit','sbRent'])$(id).value='';
+ for(const id of ['sbBuy','sbDeposit','sbRent','sbAreaManual','sbFloorManual'])$(id).value='';
  for(const id of ['sbMapK','sbMapN','sbPlan'])setLink(id,null);
  $('sbMain').hidden=true;$('sbGate').hidden=false;$('sbGate').textContent=text;
 }
@@ -41,10 +41,11 @@ function allowedListing(l,b){
  return clean(l.building_name)===b.name||(selected&&clean(l.resource_id)&&clean(l.resource_id)===clean(selected.local_id))||units.some(u=>linkUnit(u,l));
 }
 function targetArea(){
+ const manual=number($('sbAreaManual').value);if(manual!==null&&manual>0)return manual*400/121;
  const l=listing(),u=room();const lm=number(l?.exclusive_area_m2),lp=number(l?.exclusive_area_py),um=number(u?.exclusive_area_m2),up=number(u?.exclusive_area_py);
  return lm>0?lm:lp>0?lp*400/121:um>0?um:up>0?up*400/121:null;
 }
-function targetFloor(){const l=listing(),u=room(),lf=floor(l?.floor_info);return lf!==null?lf:floor(u?.floor);}
+function targetFloor(){const manual=number($('sbFloorManual').value);if(manual!==null&&Number.isInteger(manual))return manual;const l=listing(),u=room(),lf=floor(l?.floor_info);return lf!==null?lf:floor(u?.floor);}
 function areaFields(m2,py){const m=number(m2),p=number(py);return m>0?area(m):p>0?area(p*400/121):'미확인';}
 function renderFacts(){
  const b=target(),l=listing(),u=room();if(!b)return;
@@ -57,7 +58,7 @@ function renderFacts(){
  if(u){facts.push(['자료실 전용면적',areaFields(u.exclusive_area_m2,u.exclusive_area_py)],['자료실 공급면적',areaFields(u.supply_area_m2,u.supply_area_py)],['자료실 층수',floorText(floor(u.floor))]);}
  if(!facts.length)facts.push(['매물·호실 조건','대기 / 선택 없음']);
  showStats('sbFacts',facts);
- $('sbFactNote').textContent=(l?'매물관리 등록자료(실제 체결가격 아님) · 최종 확인일 '+(clean(l.last_verified_at).slice(0,10)||'미확인')+'. ':'')+(u?'호실 자료 등록·수정일 '+(clean(u.updated_at).slice(0,10)||'미확인')+'. ':'')+(l&&u?'연결 ID가 동일한 호실 자료입니다.':'')+(l&&!u?'자료실 호실 연결은 확인되지 않았습니다.':'');
+ $('sbFactNote').textContent=(l?'매물관리 등록자료(실제 체결가격 아님) · 최종 확인일 '+(clean(l.last_verified_at).slice(0,10)||'미확인')+'. ':'')+(u?'호실 자료 등록·수정일 '+(clean(u.updated_at).slice(0,10)||'미확인')+'. ':'')+(l&&u?'연결 ID가 동일한 호실 자료입니다.':'')+(l&&!u?'자료실 호실 연결은 확인되지 않았습니다.':'')+(number($('sbAreaManual').value)>0?' 비교 면적 직접 입력: '+area(targetArea())+'.':'')+(number($('sbFloorManual').value)!==null&&Number.isInteger(number($('sbFloorManual').value))?' 비교 층 직접 입력: '+floorText(targetFloor())+'.':'');
  setLink('sbMapK','https://map.kakao.com/link/search/'+encodeURIComponent('경기도 파주시 와동동 '+b.lot));setLink('sbMapN','https://map.naver.com/p/search/'+encodeURIComponent('경기도 파주시 와동동 '+b.lot));
  setLink('sbPlan',planResource&&u&&clean(u.room)?OfficeConfig.urlFor('building-detail.html?id='+encodeURIComponent(planResource)+'&unit='+encodeURIComponent(clean(u.room))):null);
  renderDeals();renderOccupancy();renderYield();
@@ -136,8 +137,9 @@ async function lookupDeals(){
  }catch(_){if(token===epoch){dealData=previous;$('sbFetchStatus').textContent=previous?'새 실거래 조회 실패. 이전에 확인한 공식자료를 유지합니다.':'공식 자료 조회 실패. 기존 상가 조사·자료실 또는 실거래 공개시스템에서 확인해 주세요.';renderDeals();if(!previous)$('sbDealNote').textContent='공식 자료 조회 실패: 확인 가능한 실거래가 없습니다. 자료 없음으로 단정하지 않습니다.';}}
  finally{if(token===epoch){fetching=false;$('sbFetch').disabled=false;$('sbMonths').disabled=false;}}
 }
+function clearAssumptions(){for(const id of ['sbBuy','sbDeposit','sbRent','sbAreaManual','sbFloorManual'])$(id).value='';}
 async function selectBuilding(){
- const b=target();if(!b||!activeUser)return;const token=epoch,seq=++buildingEpoch;units=[];selected=null;planResource=null;setOptions('sbRoom','호실 선택 안 함',[]);setOptions('sbListing','매물 선택 안 함',[]);
+ clearAssumptions();const b=target();if(!b||!activeUser)return;const token=epoch,seq=++buildingEpoch;units=[];selected=null;planResource=null;setOptions('sbRoom','호실 선택 안 함',[]);setOptions('sbListing','매물 선택 안 함',[]);
  $('sbMetaStatus').textContent='건물 자료를 확인하는 중입니다.';renderFacts();
  const matches=buildings.filter(x=>clean(x.name)===b.name||clean(x.local_id)===b.name);selected=matches.length===1?matches[0]:null;
  try{const user=await verify();if(token!==epoch||seq!==buildingEpoch)return;if(user!==activeUser){lock('관리자 권한을 확인할 수 없습니다.');return;}
@@ -153,8 +155,8 @@ async function selectBuilding(){
  }catch(_){if(token===epoch&&seq===buildingEpoch){units=[];selected=null;$('sbMetaStatus').textContent='자료실을 불러오지 못했습니다. 건물/호실 조건을 미확인으로 표시합니다.';}}
  if(token===epoch&&seq===buildingEpoch)renderFacts();
 }
-function onRoom(){const u=room(),l=listing();if(l&&!linkUnit(u,l))$('sbListing').value='';renderFacts();}
-function onListing(){const l=listing();const match=l?units.map((u,i)=>[u,i]).filter(([u])=>linkUnit(u,l)):[];$('sbRoom').value=match.length===1?String(match[0][1]+1):'';renderFacts();}
+function onRoom(){clearAssumptions();const u=room(),l=listing();if(l&&!linkUnit(u,l))$('sbListing').value='';renderFacts();}
+function onListing(){clearAssumptions();const l=listing();const match=l?units.map((u,i)=>[u,i]).filter(([u])=>linkUnit(u,l)):[];$('sbRoom').value=match.length===1?String(match[0][1]+1):'';renderFacts();}
 async function init(){
  lock('관리자 권한을 확인하는 중입니다.');const token=epoch;
  if(OfficeConfig.id!=='hitop'){$('sbGate').textContent='하이탑 전용입니다. 케이탑에서는 열 수 없습니다.';return;}
@@ -168,7 +170,7 @@ async function init(){
 }
 $('sbBuilding').addEventListener('change',()=>void selectBuilding());$('sbRoom').addEventListener('change',onRoom);$('sbListing').addEventListener('change',onListing);
 $('sbMonths').addEventListener('change',()=>{dealData=null;renderDeals();void loadCached();});$('sbUse').addEventListener('change',renderDeals);
-$('sbFetch').onclick=()=>void lookupDeals();for(const id of ['sbBuy','sbDeposit','sbRent'])$(id).addEventListener('input',renderYield);
+$('sbFetch').onclick=()=>void lookupDeals();for(const id of ['sbAreaManual','sbFloorManual'])$(id).addEventListener('input',renderFacts);for(const id of ['sbBuy','sbDeposit','sbRent'])$(id).addEventListener('input',renderYield);
 $('sbPrint').onclick=async()=>{if(!activeUser)return;const token=epoch;try{if(await verify()===activeUser&&token===epoch)window.print();else if(token===epoch)lock('관리자 권한을 확인할 수 없습니다.');}catch(_){}};
 client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(activeUser&&session?.user?.id!==activeUser))lock('관리자 세션이 종료되었습니다. 다시 로그인해 주세요.');});
 void init();
