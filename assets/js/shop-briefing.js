@@ -52,6 +52,21 @@ function areaInPy(m2,py){const m=number(m2),p=number(py);return m>0?m*121/400:p>
 function ratePerPy(priceManwon,m2,py){const v=number(priceManwon),a=areaInPy(m2,py);return v>0&&a>0?rateFormat.format(v/a)+'만원/평':'—';}
 function priceBasisRates(source,saleManwon,rentManwon,caption){return [[caption+' 매매 분양평단가',ratePerPy(saleManwon,source?.supply_area_m2,source?.supply_area_py)],[caption+' 매매 전용평단가',ratePerPy(saleManwon,source?.exclusive_area_m2,source?.exclusive_area_py)],[caption+' 월세 분양평단가',ratePerPy(rentManwon,source?.supply_area_m2,source?.supply_area_py)],[caption+' 월세 전용평단가',ratePerPy(rentManwon,source?.exclusive_area_m2,source?.exclusive_area_py)]];}
 function wonToManwon(v){const n=number(v);return n===null?null:n/10000;}
+function selectedUnitFacts(l,u){
+ const items=[],differences=[],linked=linkUnit(u,l);
+ const lf=floor(l?.floor_info),uf=floor(u?.floor);
+ if(linked&&lf!==null&&uf!==null&&lf!==uf)differences.push('층수');
+ if(l){const fallback=lf===null&&linked&&uf!==null;items.push(['층수'+(fallback?' · 자료실 보완':''),floorText(fallback?uf:lf)]);}
+ else if(u)items.push(['층수',floorText(uf)]);
+ for(const [name,key] of [['분양(공급)면적','supply'],['전용면적','exclusive']]){
+  const lM=l?.[key+'_area_m2'],lP=l?.[key+'_area_py'],uM=u?.[key+'_area_m2'],uP=u?.[key+'_area_py'];
+  const la=areaInPy(lM,lP),ua=areaInPy(uM,uP);
+  if(linked&&la>0&&ua>0&&Math.abs(la-ua)>0.1)differences.push(name);
+  if(l){const fallback=!(la>0)&&linked&&ua>0;items.push([name+(fallback?' · 자료실 보완':''),fallback?areaFields(uM,uP):areaFields(lM,lP)]);}
+  else if(u)items.push([name,areaFields(uM,uP)]);
+ }
+ return {items,differences};
+}
 function renderFacts(){
  const b=target(),l=listing(),u=room();if(!b)return;
  const areaInput=$('sbAreaManual');if(!areaInput.value){const automaticArea=targetArea();areaInput.placeholder=automaticArea>0?'자동: '+(automaticArea*121/400).toFixed(2)+'평':'전용면적 직접 입력';}
@@ -60,12 +75,13 @@ function renderFacts(){
  $('sbTitle').textContent=b.name+(displayedRoom?' '+displayedRoom:'');
  $('sbAddress').textContent='경기도 파주시 와동동 '+b.lot+' (기존 상권분석 지도 기준)';
  $('sbDate').textContent='브리핑 작성일 '+dateLabel();
- const facts=[];
- if(l){facts.push(['거래 유형',clean(l.deal_type)||'미확인'],['매물 등록 상태',clean(l.status)||'미확인'],['등록 매매가(호가)',moneyWon(l.sale_price_won)],['등록 보증금 / 월세',moneyWon(l.deposit_won)+' / '+moneyWon(l.monthly_rent_won)],['등록 층수',floorText(floor(l.floor_info))],['등록 분양(공급)면적',areaFields(l.supply_area_m2,l.supply_area_py)],['등록 전용면적',areaFields(l.exclusive_area_m2,l.exclusive_area_py)],...priceBasisRates(l,wonToManwon(l.sale_price_won),wonToManwon(l.monthly_rent_won),'등록'));}
- if(u){facts.push(['자료실 층수',floorText(floor(u.floor))],['자료실 분양(공급)면적',areaFields(u.supply_area_m2,u.supply_area_py)],['자료실 전용면적',areaFields(u.exclusive_area_m2,u.exclusive_area_py)]);}
+ const facts=[],unitFacts=selectedUnitFacts(l,u);
+ if(l)facts.push(['거래 유형',clean(l.deal_type)||'미확인'],['매물 등록 상태',clean(l.status)||'미확인'],['등록 매매가(호가)',moneyWon(l.sale_price_won)],['등록 보증금 / 월세',moneyWon(l.deposit_won)+' / '+moneyWon(l.monthly_rent_won)]);
+ facts.push(...unitFacts.items);
+ if(l)facts.push(...priceBasisRates(l,wonToManwon(l.sale_price_won),wonToManwon(l.monthly_rent_won),'등록'));
  if(!facts.length)facts.push(['매물·호실 조건','대기 / 선택 없음']);
  showStats('sbFacts',facts);
- $('sbFactNote').textContent=(l?'매물관리 등록자료(실제 체결가격 아님) · 최종 확인일 '+(clean(l.last_verified_at).slice(0,10)||'미확인')+'. ':'')+(u?'호실 자료 등록·수정일 '+(clean(u.updated_at).slice(0,10)||'미확인')+'. ':'')+(l&&u?'연결 ID가 동일한 호실 자료입니다.':'')+(l&&!u?'자료실 호실 연결은 확인되지 않았습니다.':'')+(number($('sbAreaManual').value)>0?' 비교 면적 직접 입력: '+area(targetArea())+'.':'')+(number($('sbFloorManual').value)!==null&&Number.isInteger(number($('sbFloorManual').value))?' 비교 층 직접 입력: '+floorText(targetFloor())+'.':'');
+ $('sbFactNote').textContent=(l?'매물관리 등록자료(실제 체결가격 아님) · 최종 확인일 '+(clean(l.last_verified_at).slice(0,10)||'미확인')+'. ':'')+(u?'호실 자료 등록·수정일 '+(clean(u.updated_at).slice(0,10)||'미확인')+'. ':'')+(linkUnit(u,l)?'동일 연결 호실 · ':'')+(unitFacts.differences.length?'자료 불일치: '+unitFacts.differences.join('·')+' 확인 필요. ':'')+(l&&!u?'자료실 호실 연결은 확인되지 않았습니다.':'')+(number($('sbAreaManual').value)>0?' 비교 면적 직접 입력: '+area(targetArea())+'.':'')+(number($('sbFloorManual').value)!==null&&Number.isInteger(number($('sbFloorManual').value))?' 비교 층 직접 입력: '+floorText(targetFloor())+'.':'');
  setLink('sbMapK','https://map.kakao.com/link/search/'+encodeURIComponent('경기도 파주시 와동동 '+b.lot));setLink('sbMapN','https://map.naver.com/p/search/'+encodeURIComponent('경기도 파주시 와동동 '+b.lot));
  setLink('sbPlan',planResource&&u&&clean(u.room)?OfficeConfig.urlFor('building-detail.html?id='+encodeURIComponent(planResource)+'&unit='+encodeURIComponent(clean(u.room))):null);
  renderDeals();renderAreaMetrics();renderOccupancy();renderYield();
