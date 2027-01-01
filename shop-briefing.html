@@ -52,16 +52,16 @@
 </section>
 <article id="sbSheet" class="sb-card">
 <div class="sb-print-head"><b>하이탑부동산 · 운정역 상가 브리핑</b><h2 id="sbTitle"></h2><p id="sbAddress"></p><p id="sbDate"></p></div>
-<section class="sb-print-section"><h3>매물 및 자료실 등록 조건</h3><div id="sbFacts" class="sb-grid"></div><p id="sbFactNote" class="sb-small"></p></section>
+<section class="sb-print-section"><h3>매물 및 자료실 등록 조건</h3><div id="sbFacts" class="sb-grid"></div><p id="sbFactNote" class="sb-small"></p><p class="sb-small">분양평단가: 분양(공급)면적 기준 · 전용평단가: 전용면적 기준 · 월세: 보증금 별도 · 미확인 —</p></section>
 <section class="sb-print-section"><h3>공식 상업·업무용 매매 실거래</h3><div id="sbDealStats" class="sb-grid"></div><p id="sbDealNote" class="sb-small"></p><div class="sb-scroll"><table id="sbDealTable" hidden><thead><tr><th>계약일</th><th>비교 구분</th><th>용도·층</th><th>건물면적</th><th>거래금액</th><th>공개면적 평당가</th></tr></thead><tbody id="sbDealRows"></tbody></table></div><p class="sb-small">출처: 국토교통부 상업·업무용 매매 실거래. 해제·지분 제외. 공개면적 기준(CSV 전용/연면적, API 건물면적)이며 지번 일치는 동일 건물·호실을 보장하지 않습니다.  <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">실거래가 공개시스템</a>.</p></section>
 <section class="sb-print-section"><h3>주변 상권 등록업소 (공공자료)</h3><div class="sb-grid" id="sbAreaMetrics"></div><p class="sb-small" id="sbAreaNote"></p><p class="sb-small"><a id="sbAreaSource" href="https://www.data.go.kr/data/15083033/fileData.do" target="_blank" rel="noopener noreferrer" hidden>공식 원자료</a></p></section>
 <section class="sb-print-section"><h3>입점·공실 자료 현황</h3><div class="sb-grid" id="sbOccupancy"></div><p class="sb-small" id="sbOccNote"></p></section>
-<section class="sb-print-section"><h3>임대수익률 계산기</h3><div id="sbYield" class="sb-grid"></div><p class="sb-small">상담 가정(실제 계약·실거래·감정평가 아님) · 연 임대료 ÷ (매입가−보증금) × 100 · 공실, 세금, 취득·수선·금융·관리 비용 제외.</p></section>
+<section class="sb-print-section"><h3>임대수익률 계산기</h3><div id="sbYield" class="sb-grid"></div><p class="sb-small">상담 가정(실제 계약·실거래·감정평가 아님) · 평단가는 선택 매물 또는 자료실 호실의 등록 면적 기준(미확인 —) · 연 임대료 ÷ (매입가−보증금) × 100 · 공실, 세금, 취득·수선·금융·관리 비용 제외.</p></section>
 <p class="sb-small">공공 매매 실거래와 등록 호가 구분. 임대 실거래·내부 체결자료 미연결. 계약 전 공부·현장 확인.</p>
 <footer class="sb-footer"><span>하이탑부동산공인중개사사무소</span><strong>031-949-8969</strong></footer>
 </article>
 </main>
 </div>
-<script src="assets/js/shop-briefing.js?v=20270101-combine6"></script>
+<script src="assets/js/shop-briefing.js?v=20270101-unitrate7"></script>
 <script>(function(){const use=document.getElementById("sbUse"),period=document.getElementById("sbMonths"),label=document.getElementById("sbComparisonSummary");const sync=()=>{label.textContent=use.options[use.selectedIndex].text+" · "+period.options[period.selectedIndex].text;};use.addEventListener("change",sync);period.addEventListener("change",sync);sync();})();</script>
 </body></html>
