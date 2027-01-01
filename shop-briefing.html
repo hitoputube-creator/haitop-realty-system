@@ -37,6 +37,8 @@
 }
 @page{size:A4 portrait;margin:11mm}@media print{body{background:#fff;color:#17304c;font-size:11px}.sb-wrap{max-width:none;margin:0;padding:0}.no-print{display:none!important}#sbSheet{border:0;margin:0;padding:0}.sb-print-head h2{font-size:21px}.sb-print-head b{font-size:12px}.sb-print-section{margin:10px 0;break-inside:avoid}.sb-print-section h3{font-size:14px}.sb-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.sb-stat{padding:6px}.sb-stat strong{font-size:13px}.sb-small{font-size:10px}.sb-scroll{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:4px 5px}.sb-footer strong{font-size:14px}a{color:inherit;text-decoration:none}}
 
+/* Comparison location typography */
+#sbSheet .sb-comp-address,#sbSheet .sb-comp-building,#sbSheet .sb-comp-kind{display:block;line-height:1.4;overflow-wrap:anywhere}#sbSheet .sb-comp-address{font-weight:750;color:#173b60}#sbSheet .sb-comp-building{font-size:inherit;color:#344e69}#sbSheet .sb-comp-kind{font-size:.88em;color:#536985}
 /* Customer report: independent presentation styling; admin controls are not affected. */
 #sbSheet{padding:20px;border:1px solid #dbe5f0;border-radius:12px;background:#fff;counter-reset:sb-report-section}
 #sbSheet .sb-print-head{border:1px solid #d4dfeb;border-radius:10px;margin:0 0 16px;padding:0;overflow:hidden;break-inside:avoid}
@@ -116,7 +118,7 @@
 <article id="sbSheet" class="sb-card">
 <div class="sb-print-head"><div class="sb-report-brand"><div class="sb-report-brand-left"><img class="sb-report-logo" src="assets/images/hitop-logo.png?v=20261201" alt=""><div><b>하이탑부동산</b><span>운정역 상가 브리핑</span></div></div><strong class="sb-report-contact">031-949-8969</strong></div><div class="sb-report-title"><h2 id="sbTitle"></h2><div class="sb-report-meta"><p id="sbAddress"></p><p id="sbDate"></p></div></div></div>
 <section class="sb-print-section"><h3>매물 및 자료실 등록 조건</h3><div id="sbFacts" class="sb-grid"></div><p id="sbFactNote" class="sb-small"></p><p class="sb-small">분양평단가: 분양(공급)면적 기준 · 전용평단가: 전용면적 기준 · 월세: 보증금 별도 · 미확인 —</p></section>
-<section class="sb-print-section"><h3>공식 상업·업무용 매매 실거래</h3><div id="sbDealStats" class="sb-grid"></div><p id="sbDealNote" class="sb-small"></p><div class="sb-scroll"><table id="sbDealTable" hidden><thead><tr><th>계약일</th><th>비교 구분</th><th>용도·층</th><th>건물면적</th><th>거래금액</th><th>공개면적 평당가</th></tr></thead><tbody id="sbDealRows"></tbody></table></div><p class="sb-small">출처: 국토교통부 상업·업무용 매매 실거래. 해제·지분 제외. 공개면적 기준(CSV 전용/연면적, API 건물면적)이며 지번 일치는 동일 건물·호실을 보장하지 않습니다.  <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">실거래가 공개시스템</a>.</p></section>
+<section class="sb-print-section"><h3>공식 상업·업무용 매매 실거래</h3><div id="sbDealStats" class="sb-grid"></div><p id="sbDealNote" class="sb-small"></p><div class="sb-scroll"><table id="sbDealTable" hidden><thead><tr><th>계약일</th><th>공개 지번·건물명</th><th>용도·층</th><th>건물면적</th><th>거래금액</th><th>공개면적 평당가</th></tr></thead><tbody id="sbDealRows"></tbody></table></div><p class="sb-small">출처: 국토교통부 상업·업무용 매매 실거래. 해제·지분 제외. 공개면적 기준(CSV 전용/연면적, API 건물면적)이며 건물명은 자료실 지번 기준 참고값입니다. 동일 건물·호실을 보장하지 않습니다.  <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener noreferrer">실거래가 공개시스템</a>.</p></section>
 <section class="sb-print-section"><h3>주변 상권 등록업소 (공공자료)</h3><div class="sb-grid" id="sbAreaMetrics"></div><p class="sb-small" id="sbAreaNote"></p><p class="sb-small"><a id="sbAreaSource" href="https://www.data.go.kr/data/15083033/fileData.do" target="_blank" rel="noopener noreferrer" hidden>공식 원자료</a></p></section>
 <section class="sb-print-section"><h3>입점·공실 자료 현황</h3><div class="sb-grid" id="sbOccupancy"></div><p class="sb-small" id="sbOccNote"></p></section>
 <section class="sb-print-section"><h3>임대수익률 계산기</h3><div id="sbYield" class="sb-grid"></div><p class="sb-small">상담 가정(실제 계약·실거래·감정평가 아님) · 평단가는 선택 매물 또는 자료실 호실의 등록 면적 기준(미확인 —) · 연 임대료 ÷ (매입가−보증금) × 100 · 공실, 세금, 취득·수선·금융·관리 비용 제외.</p></section>
@@ -125,6 +127,6 @@
 </article>
 </main>
 </div>
-<script src="assets/js/shop-briefing.js?v=20270101-linkedfloor13"></script>
+<script src="assets/js/shop-briefing.js?v=20270101-location14"></script>
 <script>(function(){const use=document.getElementById("sbUse"),period=document.getElementById("sbMonths"),label=document.getElementById("sbComparisonSummary");const sync=()=>{label.textContent=use.options[use.selectedIndex].text+" · "+period.options[period.selectedIndex].text;};use.addEventListener("change",sync);period.addEventListener("change",sync);sync();})();</script>
 </body></html>
