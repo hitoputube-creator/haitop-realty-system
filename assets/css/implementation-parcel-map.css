@@ -27,3 +27,15 @@
 #implementationParcelMap .im-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px;max-height:210px;overflow:auto}
 #implementationParcelMap .im-listrow{text-align:left;justify-content:flex-start;white-space:normal;font-size:12px;padding:5px 8px}
 @media(max-width:730px){#implementationParcelMap .im-canvas{height:395px}#implementationParcelMap .im-list{grid-template-columns:1fr}#implementationParcelMap .im-popup{max-height:calc(100% - 18px)}#implementationParcelMap .im-controls select{max-width:100%}}
+
+#implementationParcelMap .im-station-plans{padding:11px 12px;margin:10px 0;background:#f1f6fc;border:1px solid #d8e3f2;border-radius:9px}
+#implementationParcelMap .im-station-plans h3{font-size:15px;color:#173c65;margin:0 0 5px}
+#implementationParcelMap .im-station-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#implementationParcelMap .im-plan-card,#implementationParcelMap .im-audit-row{border:1px solid #d9e3ef;border-radius:7px;background:#fff;padding:9px;min-width:0;overflow-wrap:anywhere}
+#implementationParcelMap .im-plan-card>b{font-size:14px;color:#244a70}
+#implementationParcelMap .im-plan-card button,#implementationParcelMap .im-audit-row button{font-size:12px;padding:5px 7px;margin:3px 4px 0 0}
+#implementationParcelMap .im-audit-row>b,#implementationParcelMap .im-audit-row>span{display:block}
+#implementationParcelMap .im-audit-row>span{margin:3px 0}
+#implementationParcelMap .im-list{max-height:420px}
+#implementationParcelMap .im-preview-frame{width:100%;min-height:450px;margin:8px 0;border:1px solid #d9e3ef;border-radius:7px;background:white}
+@media(max-width:850px){#implementationParcelMap .im-station-grid{grid-template-columns:1fr}}
