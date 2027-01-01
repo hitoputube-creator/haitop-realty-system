@@ -14,7 +14,7 @@
 @media(max-width:820px){.sb-header{padding:6px 12px;gap:8px}.sb-brand{padding-left:8px;gap:6px;min-height:28px}.sb-brand-mark{width:28px;height:28px;flex-basis:28px}.sb-header h1{font-size:14px}.sb-header p{display:none}.sb-nav{max-width:57vw;gap:4px}.sb-header .sb-btn{padding:0 8px}}@media(max-width:480px){.sb-header{padding:6px 8px;gap:5px}.sb-brand{padding-left:5px;gap:5px}.sb-brand-mark{display:none}.sb-header h1{font-size:13px}.sb-nav{max-width:58vw}.sb-header .sb-btn{height:28px;min-height:28px;padding:0 6px;font-size:11px}}
 @media(max-width:600px){.sb-wrap{padding:10px 12px 24px}.sb-card{padding:12px}.sb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-stat strong{font-size:16px}.sb-btn{font-size:13px}}
 /* Compact selection controls only. */
-@media screen{#sbTargetPanel .sb-tools{gap:5px;margin-top:7px}#sbTargetPanel .sb-tools .sb-btn{min-height:30px;padding:4px 8px;font-size:12.5px;line-height:1.25;border-radius:6px}#sbTargetPanel .sb-map-tools{margin-top:5px}}
+@media screen{#sbTargetPanel .sb-tools{gap:5px;margin-top:7px}#sbTargetPanel .sb-tools .sb-btn{min-height:30px;padding:4px 8px;font-size:12.5px;line-height:1.25;border-radius:6px}}
 @media screen and (pointer:coarse){#sbTargetPanel .sb-tools .sb-btn{min-height:36px;padding:7px 8px}}
 /* Pastel accent: screen only, print retains original palette. */
 @media screen{
@@ -25,7 +25,7 @@
 #sbMain .sb-stat strong{color:#183d62;font-weight:750}
 #sbMain .sb-tools .sb-btn{background:#eaf2fd;border-color:#c2d5ed;color:#214466}
 #sbMain .sb-tools .sb-btn.sb-primary{background:#d7e9fc;border-color:#99bcdf;color:#173a61}
-#sbMain .sb-map-tools .sb-btn{background:#e5f5eb;border-color:#badfc9;color:#2b5847}
+#sbTargetPanel .sb-tools .sb-map-btn{background:#e5f5eb;border-color:#badfc9;color:#2b5847}
 #sbMain .sb-tools .sb-btn:hover{background:#dceafa;border-color:#92b2d5}
 #sbMain .sb-map-tools .sb-btn:hover{background:#d4eddf;border-color:#8ebda0}
 #sbMain .sb-tools .sb-btn:focus-visible{outline:2px solid #265d96;outline-offset:2px}
@@ -40,8 +40,7 @@
 <section class="sb-card no-print" id="sbTargetPanel">
 <h2>1. 브리핑 대상 선택</h2><div class="sb-grid sb-fields">
 <label>건물<select id="sbBuilding"></select></label><label>자료실 호실<select id="sbRoom"><option value="">호실 선택 안 함</option></select></label><label>연결된 매물<select id="sbListing"><option value="">매물 선택 안 함</option></select></label><label>거래 용도<select id="sbUse"><option value="retail">근린생활·판매</option><option value="office">업무</option><option value="all">전체 집합(숙박 제외)</option></select></label><label>조회 기간<select id="sbMonths"><option value="6">최근 완료 6개월</option><option value="12">최근 완료 12개월</option></select></label><label>비교용 전용면적 직접 입력(평)<input id="sbAreaManual" type="number" min="0.01" step="any" placeholder="선택 자료 기준 사용"></label><label>비교용 층 직접 입력(지하 음수)<input id="sbFloorManual" type="number" step="1" placeholder="선택 자료 기준 사용"></label>
-</div><p class="sb-small" id="sbMetaStatus" role="status">자료실을 불러오는 중입니다.</p><div class="sb-tools" aria-label="실거래·상권 조사"><button class="sb-btn sb-primary" type="button" id="sbFetch">새 실거래 조회</button><a class="sb-btn" href="https://sbiz.gmr.or.kr/map/trdArea.do" target="_blank" rel="noopener noreferrer" title="공식 지도 직접 접속. 오류 시 공식 안내 링크 이용">경기 상권 지도 ↗</a><a class="sb-btn" href="https://www.gmr.or.kr/base/contents/view?contentsNo=9&amp;menuLevel=2&amp;menuNo=9" target="_blank" rel="noopener noreferrer">경기 상권분석 공식 안내 ↗</a><a class="sb-btn" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/shop-research.html" target="_blank" rel="noopener noreferrer">상가 조사·자료실(업무센터) ↗</a><a class="sb-btn" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/shop-data-guide.html" target="_blank" rel="noopener noreferrer">상가 조사 사이트·사용법 가이드 ↗</a><a id="sbPlan" class="sb-btn" target="_blank" rel="noopener noreferrer" hidden>기존 호실·도면 브리핑</a></div>
-<div class="sb-tools sb-map-tools" aria-label="지도 위치보기"><a id="sbMapK" class="sb-btn" target="_blank" rel="noopener noreferrer">카카오맵</a><a id="sbMapN" class="sb-btn" target="_blank" rel="noopener noreferrer">네이버지도</a></div><p id="sbFetchStatus" class="sb-small" role="status"></p>
+</div><p class="sb-small" id="sbMetaStatus" role="status">자료실을 불러오는 중입니다.</p><div class="sb-tools" aria-label="실거래·상권 조사"><button class="sb-btn sb-primary" type="button" id="sbFetch">새 실거래 조회</button><a class="sb-btn" href="https://sbiz.gmr.or.kr/map/trdArea.do" target="_blank" rel="noopener noreferrer" title="공식 지도 직접 접속. 오류 시 공식 안내 링크 이용">경기 상권 지도 ↗</a><a class="sb-btn" href="https://www.gmr.or.kr/base/contents/view?contentsNo=9&amp;menuLevel=2&amp;menuNo=9" target="_blank" rel="noopener noreferrer">경기 상권분석 공식 안내 ↗</a><a class="sb-btn" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/shop-research.html" target="_blank" rel="noopener noreferrer">상가 조사·자료실(업무센터) ↗</a><a class="sb-btn" href="https://hitoputube-creator.github.io/hitop-ai-workcenter/shop-data-guide.html" target="_blank" rel="noopener noreferrer">상가 조사 사이트·사용법 가이드 ↗</a><a id="sbPlan" class="sb-btn" target="_blank" rel="noopener noreferrer" hidden>기존 호실·도면 브리핑</a><a id="sbMapK" class="sb-btn sb-map-btn" target="_blank" rel="noopener noreferrer">카카오맵</a><a id="sbMapN" class="sb-btn sb-map-btn" target="_blank" rel="noopener noreferrer">네이버지도</a></div><p id="sbFetchStatus" class="sb-small" role="status"></p>
 </section>
 <section class="sb-card no-print">
 <h2>2. 임대수익률 계산기</h2><div class="sb-grid sb-fields">
