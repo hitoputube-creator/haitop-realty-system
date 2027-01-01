@@ -103,6 +103,10 @@
           <label class="wr-field">주용도<input id="wr-purpose" maxlength="80" value="창고시설" placeholder="빈칸: 전체" autocomplete="off"></label>
           <label class="wr-field">연면적 최소(평)<input id="wr-min" type="number" min="0" step="any" value="100"></label>
           <label class="wr-field">연면적 최대(평)<input id="wr-max" type="number" min="0" step="any" placeholder="제한 없음"></label>
+          <label class="wr-field">건축면적 최소(평)<input id="wr-fmin" type="number" min="0" step="any" placeholder="제한 없음"></label>
+          <label class="wr-field">건축면적 최대(평)<input id="wr-fmax" type="number" min="0" step="any" placeholder="제한 없음"></label>
+          <label class="wr-field">지상층수<select id="wr-floor"><option value="">전체</option><option value="0">0층</option><option value="1">1층</option><option value="2">2층</option><option value="3">3층</option><option value="4">4층</option><option value="5">5층</option><option value="6">6층</option><option value="7">7층</option><option value="8">8층</option><option value="9">9층</option><option value="10">10층</option><option value="11+">11층 이상</option></select></label>
+          <label class="wr-field">지하층수<select id="wr-basement"><option value="">전체</option><option value="0">0층</option><option value="1">1층</option><option value="2">2층</option><option value="3">3층</option><option value="4+">4층 이상</option></select></label>
           <label class="wr-field">높이 최소(m)<input id="wr-hmin" type="number" min="0" step="any" placeholder="대장상 건물 높이"></label>
           <label class="wr-field">높이 최대(m)<input id="wr-hmax" type="number" min="0" step="any" placeholder="제한 없음"></label>
           <label class="wr-field">사용승인연도 시작<input id="wr-ymin" type="number" min="1800" max="2100" step="1" placeholder="예: 2010"></label>
@@ -113,7 +117,7 @@
           <a id="wr-listings" href="properties.html?mainCategory=factory&amp;office=hitop">실제 공장·창고 매물 목록 →</a>
         </div>
       </form>
-      <p class="wr-muted">읍·면·동 및 주용도는 대장 표기와 정확히 일치하는 값으로 검색합니다. 입력한 높이·사용승인연도 조건이 있으면 확인 가능한 값만 표시합니다. 같은 지번의 검색조건에 맞는 건물을 한 주소로 묶고, 건축면적·연면적 합계는 검색된 동 중 해당 면적이 확인되는 건물의 합계입니다.</p>
+      <p class="wr-muted">읍·면·동 및 주용도는 대장 표기와 정확히 일치하는 값으로 검색합니다. 입력한 건축면적·층수·높이·사용승인연도 조건이 있으면 확인 가능한 값만 표시합니다. 같은 지번의 검색조건에 맞는 건물을 한 주소로 묶고, 건축면적·연면적 합계는 검색된 동 중 해당 면적이 확인되는 건물의 합계입니다.</p>
       <p id="wr-status" class="wr-muted" role="status" aria-live="polite">검색 조건을 선택해 주세요.</p>
       <div id="wr-results" class="wr-results"></div>
       <div class="wr-pages" id="wr-pages" hidden><button type="button" id="wr-prev">이전</button><span id="wr-page"></span><button type="button" id="wr-next">다음</button></div>
@@ -269,7 +273,7 @@
   if(!panel||OfficeConfig.id!=='hitop')return;
   const client=hitopAuthClient, size=12, batch=500, nf=new Intl.NumberFormat('ko-KR');
   let epoch=0, activeUser=null, page=0, total=0, groups=[], filters=null, loading=false;
-  const fields=['city','region','purpose','min','max','hmin','hmax','ymin','ymax'];
+  const fields=['city','region','purpose','min','max','fmin','fmax','floor','basement','hmin','hmax','ymin','ymax'];
   const status=text=>{$('wr-status').textContent=text;};
   function lock(){
     epoch++;activeUser=null;filters=null;page=0;total=0;groups=[];loading=false;
@@ -287,10 +291,11 @@
   function numeric(n){const v=val(n);if(v==='')return null;const x=Number(v);if(!Number.isFinite(x)||x<0)throw Error('숫자 조건을 확인해 주세요.');return x;}
   function readFilters(){
     if(!$('wr-form').checkValidity())throw Error('입력 조건을 확인해 주세요.');
-    const f={city:val('city'),region:val('region'),purpose:val('purpose')};
+    const f={city:val('city'),region:val('region'),purpose:val('purpose'),floor:val('floor'),basement:val('basement')};
+    if(!/^(?:|[0-9]|10|11\+)$/.test(f.floor)||!/^(?:|[0-3]|4\+)$/.test(f.basement))throw Error('층수를 확인해 주세요.');
     if(f.city&&!['파주','김포'].includes(f.city))throw Error('지역을 확인해 주세요.');
-    for(const n of ['min','max','hmin','hmax','ymin','ymax'])f[n]=numeric(n);
-    for(const [lo,hi] of [['min','max'],['hmin','hmax'],['ymin','ymax']])if(f[lo]!==null&&f[hi]!==null&&f[lo]>f[hi])throw Error('최소 조건이 최대 조건보다 큽니다.');
+    for(const n of ['min','max','fmin','fmax','hmin','hmax','ymin','ymax'])f[n]=numeric(n);
+    for(const [lo,hi] of [['min','max'],['fmin','fmax'],['hmin','hmax'],['ymin','ymax']])if(f[lo]!==null&&f[hi]!==null&&f[lo]>f[hi])throw Error('최소 조건이 최대 조건보다 큽니다.');
     for(const n of ['ymin','ymax'])if(f[n]!==null&&(!Number.isInteger(f[n])||f[n]<1800||f[n]>2100))throw Error('사용승인연도를 확인해 주세요.');
     return f;
   }
@@ -303,6 +308,9 @@
     if(f.purpose)q=q.eq('main_purpose',f.purpose);
     if(f.min!==null)q=q.gte('total_m2',f.min*400/121);
     if(f.max!==null)q=q.lte('total_m2',f.max*400/121);
+    if(f.fmin!==null||f.fmax!==null){q=q.gt('footprint_m2',0);if(f.fmin!==null)q=q.gte('footprint_m2',f.fmin*400/121);if(f.fmax!==null)q=q.lte('footprint_m2',f.fmax*400/121);}
+    if(f.floor)q=f.floor==='11+'?q.gte('floors',11):q.eq('floors',Number(f.floor));
+    if(f.basement)q=f.basement==='4+'?q.gte('basement',4):q.eq('basement',Number(f.basement));
     if(f.hmin!==null||f.hmax!==null){q=q.gt('height_m',0);if(f.hmin!==null)q=q.gte('height_m',f.hmin);if(f.hmax!==null)q=q.lte('height_m',f.hmax);}
     if(f.ymin!==null)q=q.gte('approved_on',String(f.ymin)+'0101');
     if(f.ymax!==null)q=q.lte('approved_on',String(f.ymax)+'1231');
