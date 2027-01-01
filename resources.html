@@ -94,6 +94,7 @@ html body.resources-page #driveResourceResults{container-type:inline-size}
 </script>
 <style>html[data-office-theme="ktop"] a[href*="shop-analysis.html"]{display:none!important}</style>
   <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
+<style>#shopBriefingEntry[hidden]{display:none!important}</style>
 </head>
 <body class="resources-page" data-nav-active="tools" data-resource-scope="commercial">
 
@@ -120,6 +121,7 @@ html body.resources-page #driveResourceResults{container-type:inline-size}
     <button type="button" class="btn floor-status-entry" id="brokerGuideBtn" aria-expanded="false" aria-controls="broker-guide">📋 중개 가이드</button>
     <a class="btn floor-status-entry resource-location-entry" href="shop-location.html">🗺️ 상가 위치도</a>
     <a class="btn floor-status-entry resource-analysis-entry" href="shop-analysis.html">상권분석</a>
+    <a class="btn floor-status-entry" id="shopBriefingEntry" href="shop-briefing.html?office=hitop" hidden>상가 실거래·입지 브리핑</a>
   </div>
 
   <div class="resource-search" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;">
@@ -276,5 +278,12 @@ html body.resources-page #driveResourceResults{container-type:inline-size}
 <script src="assets/js/gs-register.js?v=20261229a"></script>
   
 <script src="assets/js/resource-switch.js?v=20261120-switch1"></script>
+<script>
+(function(){
+ const link=document.getElementById('shopBriefingEntry');
+ if(!link||OfficeConfig.id!=='hitop')return;
+ (async()=>{try{if(!await window.hitopAuthReady)return;const {data,error}=await hitopAuthClient.auth.getUser();if(error||!data?.user)return;const [a,b]=await Promise.all([hitopAuthClient.rpc('is_admin'),hitopAuthClient.rpc('is_hitop_approved_staff')]);if(a.error||b.error||a.data!==true||b.data!==true)return;link.hidden=false;hitopAuthClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user?.id!==data.user.id)link.hidden=true;});}catch(_){link.hidden=true;}})();
+})();
+</script>
 </body>
 </html>
