@@ -34,7 +34,10 @@
     #warehouse-registry .wr-row h3{font-size:.95rem;margin:0 0 5px}
     #warehouse-registry .wr-row p{font-size:.84rem;margin:3px 0;color:#42546b}
     #warehouse-registry .wr-row .wr-address{font-weight:650;color:#172c49}
-    #warehouse-registry .wr-maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    #warehouse-registry .wr-address-head{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 10px;margin-bottom:5px}
+    #warehouse-registry .wr-address-head h3{flex:1 1 140px;min-width:0;margin:0;overflow-wrap:anywhere}
+    #warehouse-registry .wr-maps{display:flex;flex-wrap:wrap;gap:6px;margin:0;max-width:100%}
+    @media(max-width:600px){#warehouse-registry .wr-address-head{flex-direction:column;align-items:flex-start}#warehouse-registry .wr-address-head h3{flex:auto}}
     #warehouse-registry .wr-group-count{font-weight:700;color:#183657;background:#f0f5fa;padding:8px;border-radius:6px;margin:9px 0}
     #warehouse-registry .wr-building{border-top:1px solid #dce5ef;padding:9px 0 3px;min-width:0}
     #warehouse-registry .wr-building h4{font-size:.86rem;margin:0 0 4px;color:#172c49;overflow-wrap:anywhere}
@@ -353,7 +356,10 @@
   function floorText(value){return value!==null&&value!==undefined&&value!==''&&Number.isInteger(Number(value))&&Number(value)>=0?nf.format(Number(value))+'층':'미확인';}
   function result(group){
     const box=el('article','','wr-row'), addr=group.addr;
-    box.append(el('h3',addr||'주소 미확인','wr-address'));
+    const head=el('div','','wr-address-head');
+    head.append(el('h3',addr||'주소 미확인','wr-address'));
+    if(addr){const maps=el('div','','wr-maps');maps.append(mapLink('카카오맵',addr),mapLink('네이버지도',addr));head.append(maps);}
+    box.append(head);
     const roads=group.roads.filter(r=>r!==addr);
     if(roads.length)box.append(el('p',roads.join(' · ')));
     const totals=el('div','','wr-group-count'),land=landArea(group.rows);
@@ -370,7 +376,6 @@
       building.append(el('p','높이(건축물대장): '+(known(row.height_m)?nf.format(Number(row.height_m))+'m':'미확인')+' · 사용승인일: '+displayDate(row.approved_on)));
       box.append(building);
     }
-    if(addr){const maps=el('div','','wr-maps');maps.append(mapLink('카카오맵',addr),mapLink('네이버지도',addr));box.append(maps);}
     return box;
   }
   function render(){
