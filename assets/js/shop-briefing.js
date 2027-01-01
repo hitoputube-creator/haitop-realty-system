@@ -132,12 +132,12 @@ function normalizeDeal(x,m){
  if(!Number.isInteger(y)||!Number.isInteger(mo)||!Number.isInteger(d)||mo<1||mo>12||d<1||d>31||String(y)+String(mo).padStart(2,'0')!==m||a===null||a<=0||amt===null||amt<=0)return null;
  if(clean(x.cdealType)==='O'||(clean(x.cdealDay)&&!['0','-'].includes(clean(x.cdealDay)))||/지분/.test(clean(x.shareDealingType)))return null;
  if(clean(x.buildingType)!=='집합'||clean(x.buildingUse)==='숙박')return null;
- return {month:m,date:y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'),dong:clean(x.umdNm),lot:exactLot(x.jibun),use:clean(x.buildingUse)||'용도 미확인',area:a,amount:amt,floor:floor(x.floor),pp:amt/(a*121/400),basis:'공개 건물면적(OpenAPI)',direct:clean(x.dealingGbn)==='직거래'};
+ return {month:m,date:y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'),dong:clean(x.umdNm),lot:exactLot(x.jibun),lotText:clean(x.jibun),use:clean(x.buildingUse)||'용도 미확인',area:a,amount:amt,floor:floor(x.floor),pp:amt/(a*121/400),basis:'공개 건물면적(OpenAPI)',direct:clean(x.dealingGbn)==='직거래'};
 }
 function normalizeCached(x){
  const date=clean(x.contract_date),a=number(x.area_m2),amt=number(x.amount_manwon);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||a===null||a<=0||amt===null||amt<=0||x.cancelled===true||clean(x.cancel_date)||x.share_deal===true||clean(x.building_type)!=='집합'||clean(x.property_use)==='숙박')return null;
- return {month:date.slice(0,7).replace('-',''),date,dong:clean(x.legal_dong),lot:x.lot_exact===true?exactLot(x.lot_text):null,use:clean(x.property_use)||'용도 미확인',area:a,amount:amt,floor:floor(x.floor),pp:amt/(a*121/400),basis:clean(x.area_basis)||'공개 건물면적',direct:clean(x.dealing_type)==='직거래'};
+ return {month:date.slice(0,7).replace('-',''),date,dong:clean(x.legal_dong),lot:x.lot_exact===true?exactLot(x.lot_text):null,lotText:clean(x.lot_text),use:clean(x.property_use)||'용도 미확인',area:a,amount:amt,floor:floor(x.floor),pp:amt/(a*121/400),basis:clean(x.area_basis)||'공개 건물면적',direct:clean(x.dealing_type)==='직거래'};
 }
 function usageMatch(r){const mode=$('sbUse').value;if(mode==='office')return /업무/.test(r.use);if(mode==='retail')return /근린생활|근생|판매/.test(r.use);return true;}
 function median(values){const a=values.slice().sort((x,y)=>x-y),i=Math.floor(a.length/2);return a.length?(a.length%2?a[i]:(a[i-1]+a[i])/2):null;}
@@ -145,17 +145,22 @@ function floorBucketMatch(rf,tf){if(tf===null)return true;if(tf===1)return rf===
 function classify(rows,b,areaTarget,floorTarget){
  return rows.filter(r=>r.dong==='와동동'&&usageMatch(r)&&floorBucketMatch(r.floor,floorTarget)).map(r=>({...r,same:r.lot!==null&&r.lot===b.lot,similarArea:areaTarget!==null&&r.area>=areaTarget*.7&&r.area<=areaTarget*1.3,sameFloor:floorTarget!==null&&r.floor===floorTarget})).sort((a,b)=>Number(b.same)-Number(a.same)||Number(b.sameFloor&&b.similarArea)-Number(a.sameFloor&&a.similarArea)||Number(b.sameFloor)-Number(a.sameFloor)||Number(b.similarArea)-Number(a.similarArea)||b.date.localeCompare(a.date));
 }
+function dealLocation(r,catalog=CATALOG){
+ const lot=r.lot===null?null:exactLot(r.lot),disclosed=clean(r.lotText).slice(0,40);
+ const names=lot?[...new Set(catalog.filter(x=>x.lot===lot).map(x=>x.name).filter(Boolean))]:[];
+ return {address:lot?'와동동 '+lot:disclosed?'와동동 '+disclosed:'와동동 지번 미공개',name:names.length===1?names[0]+' (자료실 지번 기준)':lot?'자료실 건물명 미확인':'',group:lot?(r.same?'동일 지번':'비교 지번'):'지번 미확정'};
+}
 function renderDeals(){
  const b=target(),l=listing();$('sbDealRows').replaceChildren();$('sbDealTable').hidden=true;
  if(!dealData||!b){showStats('sbDealStats',[['실거래 조회','미확인']]);$('sbDealNote').textContent='공식 실거래 미확인(0건 아님)';return;}
  const areaTarget=targetArea(),floorTarget=targetFloor(),floorPrefix=floorTarget===null?'':floorTarget>1?'상층부 ':floorTarget<0?'지하층 ':floorText(floorTarget)+' ',floorScope=floorTarget===null?'전체 층(선택 층 미확인)':floorTarget>1?'지상 2층 이상 · '+floorText(floorTarget)+' 우선':floorTarget<0?'지하층 · '+floorText(floorTarget)+' 우선':floorText(floorTarget)+'만(다른 층 제외)';
  const rows=classify(dealData.rows,b,areaTarget,floorTarget),same=rows.filter(r=>r.same),other=rows.filter(r=>!r.same),similar=rows.filter(r=>r.sameFloor&&r.similarArea);
- const summary=[[floorPrefix+'동일 지번 (건물·호실 미확인)',nf.format(same.length)+'건'],[floorPrefix+'와동동 기타 (거리 미확인)',nf.format(other.length)+'건'],['층 일치 + 면적 ±30%',areaTarget!==null&&floorTarget!==null?nf.format(similar.length)+'건':'기준 미확인']];
+ const summary=[[floorPrefix+'동일 지번 (건물·호실 미확인)',nf.format(same.length)+'건'],[floorPrefix+'와동동 비교 지번',nf.format(other.length)+'건'],['층 일치 + 면적 ±30%',areaTarget!==null&&floorTarget!==null?nf.format(similar.length)+'건':'기준 미확인']];
  if(same.length>=3&&new Set(same.map(r=>r.basis)).size===1)summary.push([floorPrefix+'동일 지번 '+same[0].basis+' 평당 중앙값',money(median(same.map(r=>r.pp)))]);
- if(other.length>=3&&new Set(other.map(r=>r.basis)).size===1)summary.push([floorPrefix+'와동동 기타 '+other[0].basis+' 평당 중앙값',money(median(other.map(r=>r.pp)))]);
+ if(other.length>=3&&new Set(other.map(r=>r.basis)).size===1)summary.push([floorPrefix+'와동동 비교 지번 '+other[0].basis+' 평당 중앙값',money(median(other.map(r=>r.pp)))]);
  showStats('sbDealStats',summary);
  const period=dealData.want.slice().reverse();$('sbDealNote').textContent='계약월 '+period[0]+'~'+period.at(-1)+' · 출처 '+dealData.source+' · 자료 확인일 '+dealData.checked+(dealData.missing.length?' · 미확인 월 '+dealData.missing.join(', ')+' (부분 자료)':' · 요청 월 범위 확인')+(dealData.fallback?.length?' · 저장 공식자료로 보완 '+dealData.fallback.join(', '):'')+'. 비교 층: '+floorScope+' · 선택 용도: '+$('sbUse').options[$('sbUse').selectedIndex].text+' · 집합건물(숙박 제외), 해제·지분거래 제외. 층·±30% 면적 단순 비교(공개 건물면적/매물 전용면적, 감정평가 아님). '+(rows.length?'동일 지번·조건 우선 최대 8건.':floorTarget===null?'해당 조건 자료 없음.':'해당 층 범위·용도 거래 자료 없음.')+' 3건 미만/면적기준 혼재 시 중앙값 생략. 최근 계약 신고·해제 변동 가능.';
- for(const r of rows.slice(0,8)){const tr=el('tr');const relation=r.same?'동일 지번 (건물·호실 미확인)':r.lot?'와동동 기타 (거리 미확인)':'와동동 지번 미공개';const similarity=[r.sameFloor?'층 일치':'',r.similarArea?'면적 범위':''].filter(Boolean).join(' · ');for(const v of [r.date,relation+(similarity?' / '+similarity:''),r.use+' · '+floorText(r.floor)+(r.direct?' · 직거래':''),area(r.area)+' · '+r.basis,money(r.amount),money(r.pp)])tr.append(el('td',v));$('sbDealRows').append(tr);}
+ for(const r of rows.slice(0,8)){const tr=el('tr'),location=dealLocation(r),similarity=[r.sameFloor?'층 일치':'',r.similarArea?'면적 범위':''].filter(Boolean).join(' · '),where=el('td');where.append(el('strong',location.address,'sb-comp-address'));if(location.name)where.append(el('span',location.name,'sb-comp-building'));where.append(el('small',location.group+(similarity?' · '+similarity:''),'sb-comp-kind'));tr.append(el('td',r.date),where);for(const v of [r.use+' · '+floorText(r.floor)+(r.direct?' · 직거래':''),area(r.area)+' · '+r.basis,money(r.amount),money(r.pp)])tr.append(el('td',v));$('sbDealRows').append(tr);}
  $('sbDealTable').hidden=!rows.length;
 }
 async function loadCached(){
