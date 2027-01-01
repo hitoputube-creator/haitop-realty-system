@@ -3,7 +3,7 @@
 'use strict';
 const CATALOG=[{"name":"더운정퍼스트","lot":"1436"},{"name":"월드플러스","lot":"1440"},{"name":"송림로데오","lot":"1434"},{"name":"유은8차","lot":"1454-1"},{"name":"월드10차","lot":"1423-2"},{"name":"프라임타워","lot":"1469-1"},{"name":"송림메디컬","lot":"1450-1"},{"name":"월드12차","lot":"1431-1"},{"name":"명품3차","lot":"1466-1"},{"name":"월드로데오","lot":"1438"},{"name":"유은 9차","lot":"1460"},{"name":"클래스원","lot":"1454-2"},{"name":"아름터타워","lot":"1458-1"},{"name":"월드15차","lot":"1462"},{"name":"홍원빌딩","lot":"1437"},{"name":"월드9차","lot":"1426"},{"name":"엠버418","lot":"1454"},{"name":"현해프라자","lot":"1464-1"},{"name":"덕진프라자","lot":"1426-1"},{"name":"월드스퀘어","lot":"1456-3"},{"name":"SUN메디컬","lot":"1423-1"},{"name":"트윈타워 1차","lot":"1442"},{"name":"트윈타워 2차","lot":"1443"},{"name":"디에이블","lot":"1456-1"},{"name":"브릭스","lot":"1464"},{"name":"남광하우스토리","lot":"1431"},{"name":"센트럴하이뷰","lot":"1433"},{"name":"레이크필드위버젠","lot":"1433-1"},{"name":"해품가","lot":"1458"}]; // 기존 shop-analysis.js의 BUILDINGS 와동동 지번 기준
 const $=id=>document.getElementById(id), client=hitopAuthClient, nf=new Intl.NumberFormat('ko-KR');
-let activeUser=null,epoch=0,buildingEpoch=0,listings=[],buildings=[],selected=null,units=[],metadataReady=false,dealData=null,fetching=false,planResource=null;
+let activeUser=null,epoch=0,buildingEpoch=0,listings=[],buildings=[],selected=null,units=[],metadataReady=false,dealData=null,fetching=false,planResource=null,areaMetrics=[],areaState='idle';
 const clean=v=>String(v??'').trim(), exactLot=v=>/^\d+(?:-\d+)?$/.test(clean(v))?clean(v):null;
 function number(v){if(v===null||v===undefined||clean(v)==='')return null;const s=clean(v).replace(/,/g,'');return /^-?\d+(?:\.\d+)?$/.test(s)&&Number.isFinite(Number(s))?Number(s):null;}
 function area(v){const n=number(v);return n!==null&&n>0?nf.format(Math.round(n*100)/100)+'㎡ / '+nf.format(Math.round(n*121/40)/10)+'평':'미확인';}
@@ -19,11 +19,11 @@ function setOptions(id,placeholder,values){$(id).replaceChildren(option('',place
 function setLink(id,url){const n=$(id);if(url){n.href=url;n.hidden=false;}else{n.removeAttribute('href');n.hidden=true;}}
 function dateLabel(){return new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});}
 function lock(text){
- epoch++;buildingEpoch++;activeUser=null;listings=[];buildings=[];units=[];selected=null;metadataReady=false;dealData=null;fetching=false;planResource=null;
- for(const id of ['sbBuilding','sbRoom','sbListing','sbFacts','sbDealStats','sbDealRows','sbOccupancy','sbYield'])$(id).replaceChildren();
- for(const id of ['sbTitle','sbAddress','sbDate','sbFactNote','sbOccNote','sbDealNote','sbMetaStatus','sbFetchStatus'])$(id).textContent='';
+ epoch++;buildingEpoch++;activeUser=null;listings=[];buildings=[];units=[];selected=null;metadataReady=false;dealData=null;fetching=false;planResource=null;areaMetrics=[];areaState='idle';
+ for(const id of ['sbBuilding','sbRoom','sbListing','sbFacts','sbDealStats','sbDealRows','sbOccupancy','sbYield','sbAreaMetrics'])$(id).replaceChildren();
+ for(const id of ['sbTitle','sbAddress','sbDate','sbFactNote','sbOccNote','sbDealNote','sbMetaStatus','sbFetchStatus','sbAreaNote'])$(id).textContent='';
  for(const id of ['sbBuy','sbDeposit','sbRent','sbAreaManual','sbFloorManual'])$(id).value='';
- for(const id of ['sbMapK','sbMapN','sbPlan'])setLink(id,null);
+ for(const id of ['sbMapK','sbMapN','sbPlan','sbAreaSource'])setLink(id,null);
  $('sbMain').hidden=true;$('sbGate').hidden=false;$('sbGate').textContent=text;
 }
 async function verify(){
@@ -61,7 +61,30 @@ function renderFacts(){
  $('sbFactNote').textContent=(l?'매물관리 등록자료(실제 체결가격 아님) · 최종 확인일 '+(clean(l.last_verified_at).slice(0,10)||'미확인')+'. ':'')+(u?'호실 자료 등록·수정일 '+(clean(u.updated_at).slice(0,10)||'미확인')+'. ':'')+(l&&u?'연결 ID가 동일한 호실 자료입니다.':'')+(l&&!u?'자료실 호실 연결은 확인되지 않았습니다.':'')+(number($('sbAreaManual').value)>0?' 비교 면적 직접 입력: '+area(targetArea())+'.':'')+(number($('sbFloorManual').value)!==null&&Number.isInteger(number($('sbFloorManual').value))?' 비교 층 직접 입력: '+floorText(targetFloor())+'.':'');
  setLink('sbMapK','https://map.kakao.com/link/search/'+encodeURIComponent('경기도 파주시 와동동 '+b.lot));setLink('sbMapN','https://map.naver.com/p/search/'+encodeURIComponent('경기도 파주시 와동동 '+b.lot));
  setLink('sbPlan',planResource&&u&&clean(u.room)?OfficeConfig.urlFor('building-detail.html?id='+encodeURIComponent(planResource)+'&unit='+encodeURIComponent(clean(u.room))):null);
- renderDeals();renderOccupancy();renderYield();
+ renderDeals();renderAreaMetrics();renderOccupancy();renderYield();
+}
+function safeSource(url){try{const u=new URL(url);return u.protocol==='https:'&&(/(^|\.)data\.go\.kr$|(^|\.)semas\.or\.kr$|(^|\.)sbiz\.or\.kr$/.test(u.hostname))?u.href:null;}catch(_){return null;}}
+function renderAreaMetrics(){
+ const items=[],notes=[];
+ for(const radius of [300,500]){
+  const r=areaMetrics.find(x=>Number(x.radius_m)===radius),count=number(r?.store_count);
+  if(!r||count===null||count<0){items.push(['직선반경 '+radius+'m 등록업소','자료 미확인']);continue;}
+  items.push(['직선반경 '+radius+'m 등록업소',nf.format(count)+'곳']);
+  const cats=r.category_counts&&typeof r.category_counts==='object'&&!Array.isArray(r.category_counts)?Object.entries(r.category_counts).filter(([k,n])=>clean(k)&&Number.isInteger(Number(n))&&Number(n)>0).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,3):[];
+  if(cats.length)items.push([radius+'m 주요 업종',cats.map(([k,n])=>clean(k)+' '+nf.format(Number(n))+'곳').join(' · ')]);
+  notes.push(radius+'m 자료기준 '+(clean(r.source_period).slice(0,10)||'미확인')+' · '+(clean(r.source_label)||'공공 상가자료'));
+ }
+ showStats('sbAreaMetrics',items);
+ $('sbAreaNote').textContent=(areaState==='error'?'공공 상권자료 조회 실패. 다시 확인해 주세요.':areaState==='loading'?'공공 상권자료 확인 중입니다.':!areaMetrics.length?'확인된 반경 집계 자료가 없습니다. 업소가 없는 것으로 해석하지 않습니다.':notes.join(' / '))+ ' 직선반경 내 등록된 상가업소 수이며 유동인구·공실률·현재 영업 여부를 뜻하지 않습니다.';
+ const source=areaMetrics.map(r=>safeSource(r.source_url)).find(Boolean);setLink('sbAreaSource',source||'https://www.data.go.kr/data/15083033/fileData.do');
+}
+async function loadAreaMetrics(b,token,seq){
+ areaMetrics=[];areaState='loading';renderAreaMetrics();
+ try{const user=await verify();if(token!==epoch||seq!==buildingEpoch)return;if(user!==activeUser){lock('관리자 권한을 확인할 수 없습니다.');return;}
+ const {data,error}=await client.from('commercial_area_metrics').select('radius_m,store_count,category_counts,source_period,source_url,source_label,calculated_at').eq('region_code','41480').eq('legal_dong','와동동').eq('lot_text',b.lot).order('source_period',{ascending:false}).limit(12);
+ if(token!==epoch||seq!==buildingEpoch)return;if(error||!Array.isArray(data))throw Error('공공 상권자료 조회 실패');
+ areaMetrics=data;areaState='loaded';renderAreaMetrics();
+ }catch(_){if(token===epoch&&seq===buildingEpoch){areaMetrics=[];areaState='error';renderAreaMetrics();}}
 }
 function renderOccupancy(){
  if(!metadataReady||!selected){showStats('sbOccupancy',[['상가자료','미확인']]);$('sbOccNote').textContent='해당 건물 자료 연결을 확인하지 못했습니다.';return;}
@@ -139,7 +162,7 @@ async function lookupDeals(){
 }
 function clearAssumptions(){for(const id of ['sbBuy','sbDeposit','sbRent','sbAreaManual','sbFloorManual'])$(id).value='';}
 async function selectBuilding(){
- clearAssumptions();const b=target();if(!b||!activeUser)return;const token=epoch,seq=++buildingEpoch;units=[];selected=null;planResource=null;setOptions('sbRoom','호실 선택 안 함',[]);setOptions('sbListing','매물 선택 안 함',[]);
+ clearAssumptions();const b=target();if(!b||!activeUser)return;const token=epoch,seq=++buildingEpoch;units=[];selected=null;planResource=null;areaMetrics=[];areaState='loading';setOptions('sbRoom','호실 선택 안 함',[]);setOptions('sbListing','매물 선택 안 함',[]);
  $('sbMetaStatus').textContent='건물 자료를 확인하는 중입니다.';renderFacts();
  const matches=buildings.filter(x=>clean(x.name)===b.name||clean(x.local_id)===b.name);selected=matches.length===1?matches[0]:null;
  try{const user=await verify();if(token!==epoch||seq!==buildingEpoch)return;if(user!==activeUser){lock('관리자 권한을 확인할 수 없습니다.');return;}
@@ -153,7 +176,7 @@ async function selectBuilding(){
  // 기존 자료 ID는 서버에서 고유한 상가자료 연결을 확인한 경우만 제공한다.
  if(selected&&/^[0-9a-f-]{36}$/i.test(clean(selected.resource_id)))planResource=selected.resource_id;
  }catch(_){if(token===epoch&&seq===buildingEpoch){units=[];selected=null;$('sbMetaStatus').textContent='자료실을 불러오지 못했습니다. 건물/호실 조건을 미확인으로 표시합니다.';}}
- if(token===epoch&&seq===buildingEpoch)renderFacts();
+ if(token===epoch&&seq===buildingEpoch){renderFacts();void loadAreaMetrics(b,token,seq);}
 }
 function onRoom(){clearAssumptions();const u=room(),l=listing();if(l&&!linkUnit(u,l))$('sbListing').value='';renderFacts();}
 function onListing(){clearAssumptions();const l=listing();const match=l?units.map((u,i)=>[u,i]).filter(([u])=>linkUnit(u,l)):[];$('sbRoom').value=match.length===1?String(match[0][1]+1):'';renderFacts();}
