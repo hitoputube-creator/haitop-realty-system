@@ -20,7 +20,7 @@ function setLink(id,url){const n=$(id);if(url){n.href=url;n.hidden=false;}else{n
 function dateLabel(){return new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});}
 function lock(text){
  epoch++;buildingEpoch++;activeUser=null;listings=[];buildings=[];units=[];selected=null;metadataReady=false;dealData=null;fetching=false;planResource=null;areaMetrics=[];areaState='idle';
- for(const id of ['sbBuilding','sbRoom','sbListing','sbFacts','sbDealStats','sbDealRows','sbOccupancy','sbYield','sbAreaMetrics'])$(id).replaceChildren();
+ for(const id of ['sbBuilding','sbRoom','sbListing','sbFacts','sbDealStats','sbDealRows','sbDealCountRows','sbOccupancy','sbYield','sbAreaMetrics'])$(id).replaceChildren();
  for(const id of ['sbTitle','sbAddress','sbDate','sbFactNote','sbOccNote','sbDealNote','sbMetaStatus','sbFetchStatus','sbAreaNote'])$(id).textContent='';
  for(const id of ['sbBuy','sbDeposit','sbRent','sbAreaManual','sbFloorManual'])$(id).value='';
  for(const id of ['sbMapK','sbMapN','sbPlan','sbAreaSource'])setLink(id,null);
@@ -150,16 +150,32 @@ function dealLocation(r,catalog=CATALOG){
  const names=lot?[...new Set(catalog.filter(x=>x.lot===lot).map(x=>x.name).filter(Boolean))]:[];
  return {address:lot?'와동동 '+lot:disclosed?'와동동 '+disclosed:'와동동 지번 미공개',name:names.length===1?names[0]+' (자료실 지번 기준)':lot?'자료실 건물명 미확인':'',group:lot?(r.same?'동일 지번':'비교 지번'):'지번 미확정'};
 }
+function groupReportedDeals(rows){
+ const grouped=new Map();
+ for(const row of rows){
+  const location=dealLocation(row),key=row.lot?'exact:'+row.lot:'uncertain:'+clean(row.lotText);
+  if(!grouped.has(key))grouped.set(key,{...location,same:row.same===true,count:0});
+  grouped.get(key).count++;
+ }
+ return [...grouped.values()].sort((a,b)=>Number(b.same)-Number(a.same)||b.count-a.count||a.address.localeCompare(b.address,'ko'));
+}
+function monthRange(months){const period=months.slice().reverse();const label=m=>String(m).replace(/^(\d{4})(\d{2})$/,'$1.$2');return period.length?label(period[0])+'~'+label(period.at(-1)):'기간 미확인';}
+function renderReportedCounts(rows,periodText=''){
+ const panel=$('sbDealCountPanel'),body=$('sbDealCountRows');body.replaceChildren();$('sbCountScope').textContent=periodText;
+ const groups=groupReportedDeals(rows);
+ for(const g of groups){const tr=el('tr');tr.append(el('td',g.address),el('td',g.name||'건물명 미확인'),el('td',nf.format(g.count)+'건','sb-count-num'));body.append(tr);}
+ panel.hidden=!groups.length;
+}
 function renderDeals(){
- const b=target(),l=listing();$('sbDealRows').replaceChildren();$('sbDealTable').hidden=true;
+ const b=target(),l=listing();$('sbDealRows').replaceChildren();$('sbDealTable').hidden=true;renderReportedCounts([]);
  if(!dealData||!b){showStats('sbDealStats',[['실거래 조회','미확인']]);$('sbDealNote').textContent='공식 실거래 미확인(0건 아님)';return;}
  const areaTarget=targetArea(),floorTarget=targetFloor(),floorPrefix=floorTarget===null?'':floorTarget>1?'상층부 ':floorTarget<0?'지하층 ':floorText(floorTarget)+' ',floorScope=floorTarget===null?'전체 층(선택 층 미확인)':floorTarget>1?'지상 2층 이상 · '+floorText(floorTarget)+' 우선':floorTarget<0?'지하층 · '+floorText(floorTarget)+' 우선':floorText(floorTarget)+'만(다른 층 제외)';
  const rows=classify(dealData.rows,b,areaTarget,floorTarget),same=rows.filter(r=>r.same),other=rows.filter(r=>!r.same),similar=rows.filter(r=>r.sameFloor&&r.similarArea);
- const summary=[[floorPrefix+'동일 지번 (건물·호실 미확인)',nf.format(same.length)+'건'],[floorPrefix+'와동동 비교 지번',nf.format(other.length)+'건'],['층 일치 + 면적 ±30%',areaTarget!==null&&floorTarget!==null?nf.format(similar.length)+'건':'기준 미확인']];
+ const summary=[['공개 매매 신고 거래 합계',nf.format(rows.length)+'건'],[floorPrefix+'동일 지번 (건물·호실 미확인)',nf.format(same.length)+'건'],[floorPrefix+'와동동 비교 지번',nf.format(other.length)+'건'],['층 일치 + 면적 ±30%',areaTarget!==null&&floorTarget!==null?nf.format(similar.length)+'건':'기준 미확인']];
  if(same.length>=3&&new Set(same.map(r=>r.basis)).size===1)summary.push([floorPrefix+'동일 지번 '+same[0].basis+' 평당 중앙값',money(median(same.map(r=>r.pp)))]);
  if(other.length>=3&&new Set(other.map(r=>r.basis)).size===1)summary.push([floorPrefix+'와동동 비교 지번 '+other[0].basis+' 평당 중앙값',money(median(other.map(r=>r.pp)))]);
- showStats('sbDealStats',summary);
- const period=dealData.want.slice().reverse();$('sbDealNote').textContent='계약월 '+period[0]+'~'+period.at(-1)+' · 출처 '+dealData.source+' · 자료 확인일 '+dealData.checked+(dealData.missing.length?' · 미확인 월 '+dealData.missing.join(', ')+' (부분 자료)':' · 요청 월 범위 확인')+(dealData.fallback?.length?' · 저장 공식자료로 보완 '+dealData.fallback.join(', '):'')+'. 비교 층: '+floorScope+' · 선택 용도: '+$('sbUse').options[$('sbUse').selectedIndex].text+' · 집합건물(숙박 제외), 해제·지분거래 제외. 층·±30% 면적 단순 비교(공개 건물면적/매물 전용면적, 감정평가 아님). '+(rows.length?'동일 지번·조건 우선 최대 8건.':floorTarget===null?'해당 조건 자료 없음.':'해당 층 범위·용도 거래 자료 없음.')+' 3건 미만/면적기준 혼재 시 중앙값 생략. 최근 계약 신고·해제 변동 가능.';
+ showStats('sbDealStats',summary);renderReportedCounts(rows,monthRange(dealData.want)+' · '+floorScope);
+ $('sbDealNote').textContent='계약월 '+monthRange(dealData.want)+' · 출처 '+dealData.source+' · 자료 확인일 '+dealData.checked+(dealData.missing.length?' · 미확인 월 '+dealData.missing.join(', ')+' (부분 자료)':' · 요청 월 범위 확인')+(dealData.fallback?.length?' · 저장 공식자료로 보완 '+dealData.fallback.join(', '):'')+'. 비교 층: '+floorScope+' · 선택 용도: '+$('sbUse').options[$('sbUse').selectedIndex].text+' · 집합건물(숙박 제외), 해제·지분거래 제외. 층·±30% 면적 단순 비교(공개 건물면적/매물 전용면적, 감정평가 아님). '+(rows.length?'건수는 유효 조회분 전체, 상세표는 동일 지번·조건 우선 최대 8건.':floorTarget===null?'해당 조건 자료 없음.':'해당 층 범위·용도 거래 자료 없음.')+' 3건 미만/면적기준 혼재 시 중앙값 생략. 최근 계약 신고·해제 변동 가능.';
  for(const r of rows.slice(0,8)){const tr=el('tr'),location=dealLocation(r),similarity=[r.sameFloor?'층 일치':'',r.similarArea?'면적 범위':''].filter(Boolean).join(' · '),where=el('td');where.append(el('strong',location.address,'sb-comp-address'));if(location.name)where.append(el('span',location.name,'sb-comp-building'));where.append(el('small',location.group+(similarity?' · '+similarity:''),'sb-comp-kind'));tr.append(el('td',r.date),where);for(const v of [r.use+' · '+floorText(r.floor)+(r.direct?' · 직거래':''),area(r.area)+' · '+r.basis,money(r.amount),money(r.pp)])tr.append(el('td',v));$('sbDealRows').append(tr);}
  $('sbDealTable').hidden=!rows.length;
 }
