@@ -48,7 +48,7 @@ function targetFloor(){const l=listing(),u=room(),lf=floor(l?.floor_info);return
 function areaFields(m2,py){const m=number(m2),p=number(py);return m>0?area(m):p>0?area(p*400/121):'미확인';}
 function renderFacts(){
  const b=target(),l=listing(),u=room();if(!b)return;
- const titleRoom=clean(l?.room)||clean(u?.room);
+ const candidate=clean(l?.room)||clean(u?.room);const titleRoom=candidate.length<=30&&!/\d{2,3}[- ]?\d{3,4}[- ]?\d{4}/.test(candidate)?candidate:'';
  $('sbTitle').textContent=b.name+(titleRoom?' '+titleRoom:'');
  $('sbAddress').textContent='경기도 파주시 와동동 '+b.lot+' (기존 상권분석 지도 기준)';
  $('sbDate').textContent='브리핑 작성일 '+dateLabel();
@@ -103,7 +103,7 @@ function renderDeals(){
  if(same.length>=3&&new Set(same.map(r=>r.basis)).size===1)summary.push(['동일 지번 '+same[0].basis+' 평당 중앙값',money(median(same.map(r=>r.pp)))]);
  if(other.length>=3&&new Set(other.map(r=>r.basis)).size===1)summary.push(['와동동 기타 '+other[0].basis+' 평당 중앙값',money(median(other.map(r=>r.pp)))]);
  showStats('sbDealStats',summary);
- const period=dealData.want.slice().reverse();$('sbDealNote').textContent='계약월 '+period[0]+'~'+period.at(-1)+' · 출처 '+dealData.source+' · 자료 확인일 '+dealData.checked+(dealData.missing.length?' · 미확인 월 '+dealData.missing.join(', ')+' (부분 자료)':' · 요청 월 범위 확인')+(dealData.fallback?.length?' · 저장 공식자료로 보완 '+dealData.fallback.join(', '):'')+'. 선택 용도: '+$('sbUse').options[$('sbUse').selectedIndex].text+' · 집합건물(숙박 제외), 해제·지분거래 제외. 층·±30% 면적 일치는 공개 건물면적과 자료실/매물 전용면적의 단순 비교이며 감정평가가 아닙니다. '+(rows.length?'같은 지번·조건 우선 최대 8건 표시.':'해당 조건 자료 없음.')+' 3건 미만 또는 면적 기준이 다른 자료가 섞이면 중앙값을 표시하지 않습니다.';
+ const period=dealData.want.slice().reverse();$('sbDealNote').textContent='계약월 '+period[0]+'~'+period.at(-1)+' · 출처 '+dealData.source+' · 자료 확인일 '+dealData.checked+(dealData.missing.length?' · 미확인 월 '+dealData.missing.join(', ')+' (부분 자료)':' · 요청 월 범위 확인')+(dealData.fallback?.length?' · 저장 공식자료로 보완 '+dealData.fallback.join(', '):'')+'. 선택 용도: '+$('sbUse').options[$('sbUse').selectedIndex].text+' · 집합건물(숙박 제외), 해제·지분거래 제외. 층·±30% 면적 일치는 공개 건물면적과 자료실/매물 전용면적의 단순 비교이며 감정평가가 아닙니다. '+(rows.length?'같은 지번·조건 우선 최대 8건 표시.':'해당 조건 자료 없음.')+' 3건 미만 또는 면적 기준이 다른 자료가 섞이면 중앙값을 표시하지 않습니다. 최근 계약월은 신고·해제 반영이 진행 중일 수 있습니다.';
  for(const r of rows.slice(0,8)){const tr=el('tr');const relation=r.same?'동일 지번 (건물·호실 미확인)':r.lot?'와동동 기타 (거리 미확인)':'와동동 지번 미공개';const similarity=[r.sameFloor?'층 일치':'',r.similarArea?'면적 범위':''].filter(Boolean).join(' · ');for(const v of [r.date,relation+(similarity?' / '+similarity:''),r.use+' · '+floorText(r.floor)+(r.direct?' · 직거래':''),area(r.area)+' · '+r.basis,money(r.amount),money(r.pp)])tr.append(el('td',v));$('sbDealRows').append(tr);}
  $('sbDealTable').hidden=!rows.length;
 }
