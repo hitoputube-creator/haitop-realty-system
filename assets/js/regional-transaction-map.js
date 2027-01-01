@@ -202,7 +202,7 @@
     if(!rows.length)list.append(el('div','rtd-map-message','조회된 지역 없음'));
     for(const r of rows){
       const b=el('button');b.type='button';b.append(el('span','',r.dong),el('span','',r.count==null?'미확보':fmt(r.count)+'건'));
-      b.addEventListener('click',()=>{detailBox(detail,r,callback);if(typeof callback==='function')callback(r.dong);});
+      b.addEventListener('click',()=>detailBox(detail,r,callback));
       list.append(b);
     }
     box.append(list);return box;
@@ -243,7 +243,6 @@
     svg.append(baseLayer,riLayer,dataLayer,labelLayer);
     const active=(b,r)=>{
       detailBox(detail,r,onSelect);
-      if(typeof onSelect==='function')onSelect(r.dong);
     };
     function shape(b,layer,r=null){
       const p=svgEl('path',{d:makePath(b.geometry,project),'fill-rule':'evenodd',fill:r?color(r.count,max):b.isRi?'#f7f9fc':'#eef2f7',class:'rtd-map-shape'+(r?' rtd-map-active':'')});
