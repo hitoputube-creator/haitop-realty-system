@@ -75,7 +75,7 @@ function renderAreaMetrics(){
   notes.push(radius+'m 자료기준 '+(clean(r.source_period).slice(0,10)||'미확인')+' · '+(clean(r.source_label)||'공공 상가자료'));
  }
  showStats('sbAreaMetrics',items);
- $('sbAreaNote').textContent=(areaState==='error'?'공공 상권자료 조회 실패. 다시 확인해 주세요.':areaState==='loading'?'공공 상권자료 확인 중입니다.':!areaMetrics.length?'확인된 반경 집계 자료가 없습니다. 업소가 없는 것으로 해석하지 않습니다.':notes.join(' / '))+ ' 직선반경 내 등록된 상가업소 수이며 유동인구·공실률·현재 영업 여부를 뜻하지 않습니다.';
+ $('sbAreaNote').textContent=(areaState==='error'?'공공 상권자료 조회 실패. 다시 확인해 주세요.':areaState==='loading'?'상권자료 조회 중':!areaMetrics.length?'반경 집계 미확인':notes.join(' / '))+ ' · 직선반경 등록업소 수(유동인구·공실·현재 영업 여부 아님)';
  const source=areaMetrics.map(r=>safeSource(r.source_url)).find(Boolean);setLink('sbAreaSource',source||'https://www.data.go.kr/data/15083033/fileData.do');
 }
 async function loadAreaMetrics(b,token,seq){
@@ -94,7 +94,7 @@ function renderOccupancy(){
  const category=clean(u.industry_category);if(category)cats.set(category,(cats.get(category)||0)+1);}
  showStats('sbOccupancy',[['자료실 등록 호실',nf.format(units.length)+'개'],['임차·사용 중 기록',nf.format(counts.used)+'개'],['공실 기록',nf.format(counts.vacant)+'개'],['확인 중 / 기타',nf.format(counts.unknown)+'개']]);
  const top=[...cats].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>c+' '+n+'호실').join(' · ');
- $('sbOccNote').textContent='하이탑 상가자료에 저장된 호실 상태이며 현재 공실·입점 여부는 현장 확인이 필요합니다. 건물 자료 수정일 '+(clean(selected.updated_at).slice(0,10)||'미확인')+(top?' · 기록 업종: '+top:' · 기록 업종 미확인')+'. 업체 수가 아니라 호실 수입니다.';
+ $('sbOccNote').textContent='하이탑 등록상태 · 현재 공실·입점은 현장 확인 · 자료 수정일 '+(clean(selected.updated_at).slice(0,10)||'미확인')+(top?' · 기록 업종: '+top:' · 기록 업종 미확인')+' · 호실 수 기준';
 }
 function renderYield(){
  const p=number($('sbBuy').value),d=number($('sbDeposit').value),r=number($('sbRent').value);
@@ -121,13 +121,13 @@ function classify(rows,b,areaTarget,floorTarget){
 }
 function renderDeals(){
  const b=target(),l=listing();$('sbDealRows').replaceChildren();$('sbDealTable').hidden=true;
- if(!dealData||!b){showStats('sbDealStats',[['실거래 조회','미확인']]);$('sbDealNote').textContent='공식 자료를 아직 확인하지 못했습니다. 조회 결과 없음으로 단정하지 않습니다.';return;}
+ if(!dealData||!b){showStats('sbDealStats',[['실거래 조회','미확인']]);$('sbDealNote').textContent='공식 실거래 미확인(0건 아님)';return;}
  const rows=classify(dealData.rows,b,targetArea(),targetFloor()),same=rows.filter(r=>r.same),other=rows.filter(r=>!r.same),similar=rows.filter(r=>r.sameFloor&&r.similarArea);
  const summary=[['동일 지번 (건물·호실 미확인)',nf.format(same.length)+'건'],['와동동 기타 (거리 미확인)',nf.format(other.length)+'건'],['층 일치 + 면적 ±30%',targetArea()!==null&&targetFloor()!==null?nf.format(similar.length)+'건':'기준 미확인']];
  if(same.length>=3&&new Set(same.map(r=>r.basis)).size===1)summary.push(['동일 지번 '+same[0].basis+' 평당 중앙값',money(median(same.map(r=>r.pp)))]);
  if(other.length>=3&&new Set(other.map(r=>r.basis)).size===1)summary.push(['와동동 기타 '+other[0].basis+' 평당 중앙값',money(median(other.map(r=>r.pp)))]);
  showStats('sbDealStats',summary);
- const period=dealData.want.slice().reverse();$('sbDealNote').textContent='계약월 '+period[0]+'~'+period.at(-1)+' · 출처 '+dealData.source+' · 자료 확인일 '+dealData.checked+(dealData.missing.length?' · 미확인 월 '+dealData.missing.join(', ')+' (부분 자료)':' · 요청 월 범위 확인')+(dealData.fallback?.length?' · 저장 공식자료로 보완 '+dealData.fallback.join(', '):'')+'. 선택 용도: '+$('sbUse').options[$('sbUse').selectedIndex].text+' · 집합건물(숙박 제외), 해제·지분거래 제외. 층·±30% 면적 일치는 공개 건물면적과 자료실/매물 전용면적의 단순 비교이며 감정평가가 아닙니다. '+(rows.length?'같은 지번·조건 우선 최대 8건 표시.':'해당 조건 자료 없음.')+' 3건 미만 또는 면적 기준이 다른 자료가 섞이면 중앙값을 표시하지 않습니다. 최근 계약월은 신고·해제 반영이 진행 중일 수 있습니다.';
+ const period=dealData.want.slice().reverse();$('sbDealNote').textContent='계약월 '+period[0]+'~'+period.at(-1)+' · 출처 '+dealData.source+' · 자료 확인일 '+dealData.checked+(dealData.missing.length?' · 미확인 월 '+dealData.missing.join(', ')+' (부분 자료)':' · 요청 월 범위 확인')+(dealData.fallback?.length?' · 저장 공식자료로 보완 '+dealData.fallback.join(', '):'')+'. 선택 용도: '+$('sbUse').options[$('sbUse').selectedIndex].text+' · 집합건물(숙박 제외), 해제·지분거래 제외. 층·±30% 면적 단순 비교(공개 건물면적/매물 전용면적, 감정평가 아님). '+(rows.length?'동일 지번·조건 우선 최대 8건.':'해당 조건 자료 없음.')+' 3건 미만/면적기준 혼재 시 중앙값 생략. 최근 계약 신고·해제 변동 가능.';
  for(const r of rows.slice(0,8)){const tr=el('tr');const relation=r.same?'동일 지번 (건물·호실 미확인)':r.lot?'와동동 기타 (거리 미확인)':'와동동 지번 미공개';const similarity=[r.sameFloor?'층 일치':'',r.similarArea?'면적 범위':''].filter(Boolean).join(' · ');for(const v of [r.date,relation+(similarity?' / '+similarity:''),r.use+' · '+floorText(r.floor)+(r.direct?' · 직거래':''),area(r.area)+' · '+r.basis,money(r.amount),money(r.pp)])tr.append(el('td',v));$('sbDealRows').append(tr);}
  $('sbDealTable').hidden=!rows.length;
 }
