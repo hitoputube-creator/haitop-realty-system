@@ -36,6 +36,7 @@ function target(){return CATALOG.find(b=>b.name===$('sbBuilding').value)||null;}
 function room(){const k=$('sbRoom').value;return k?units[Number(k)-1]||null:null;}
 function listing(){return listings.find(l=>String(l.id)===$('sbListing').value)||null;}
 function linkUnit(u,l){return !!(u&&l&&clean(u.listing_id)&&String(u.listing_id)===String(l.id));}
+function linkedListingFloor(u,records=listings){const matches=records.filter(l=>linkUnit(u,l));if(!matches.length)return null;const floors=matches.map(l=>floor(l.floor_info));return floors.every(f=>Number.isInteger(f)&&f!==0)&&new Set(floors).size===1?floors[0]:null;}
 function allowedListing(l,b){
  if(!l||!b)return false;
  return clean(l.building_name)===b.name||(selected&&clean(l.resource_id)&&clean(l.resource_id)===clean(selected.local_id))||units.some(u=>linkUnit(u,l));
@@ -45,7 +46,7 @@ function targetArea(){
  const l=listing(),u=room();const lm=number(l?.exclusive_area_m2),lp=number(l?.exclusive_area_py),um=number(u?.exclusive_area_m2),up=number(u?.exclusive_area_py);
  return lm>0?lm:lp>0?lp*400/121:um>0?um:up>0?up*400/121:null;
 }
-function targetFloor(){const manual=number($('sbFloorManual').value);if(manual!==null&&Number.isInteger(manual))return manual;const l=listing(),u=room(),lf=floor(l?.floor_info);return lf!==null?lf:floor(u?.floor);}
+function targetFloor(){const manual=number($('sbFloorManual').value);if(manual!==null&&Number.isInteger(manual))return manual;const l=listing(),u=room(),lf=floor(l?.floor_info),uf=floor(u?.floor);return lf!==null?lf:uf!==null?uf:linkedListingFloor(u);}
 function areaFields(m2,py){const m=number(m2),p=number(py);return m>0?area(m):p>0?area(p*400/121):'미확인';}
 const rateFormat=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
 function areaInPy(m2,py){const m=number(m2),p=number(py);return m>0?m*121/400:p>0?p:null;}
@@ -57,7 +58,7 @@ function selectedUnitFacts(l,u){
  const lf=floor(l?.floor_info),uf=floor(u?.floor);
  if(linked&&lf!==null&&uf!==null&&lf!==uf)differences.push('층수');
  if(l){const fallback=lf===null&&linked&&uf!==null;items.push(['층수'+(fallback?' · 자료실 보완':''),floorText(fallback?uf:lf)]);}
- else if(u)items.push(['층수',floorText(uf)]);
+ else if(u){const byLink=uf===null?linkedListingFloor(u):null;items.push(['층수'+(byLink!==null?' · 연결 매물 보완':''),floorText(byLink!==null?byLink:uf)]);}
  for(const [name,key] of [['분양(공급)면적','supply'],['전용면적','exclusive']]){
   const lM=l?.[key+'_area_m2'],lP=l?.[key+'_area_py'],uM=u?.[key+'_area_m2'],uP=u?.[key+'_area_py'];
   const la=areaInPy(lM,lP),ua=areaInPy(uM,uP);
