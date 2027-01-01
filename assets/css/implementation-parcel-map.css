@@ -9,7 +9,7 @@
 #implementationParcelMap .im-legend{display:flex;flex-wrap:wrap;gap:7px 13px;margin:10px 0}
 #implementationParcelMap .im-legend span{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:650}
 #implementationParcelMap .im-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
-#implementationParcelMap .im-map-holder{position:relative;border:1px solid #d8e2ed;border-radius:8px;overflow:hidden}
+#implementationParcelMap .im-map-holder{position:relative;isolation:isolate;border:1px solid #d8e2ed;border-radius:8px;overflow:hidden}
 #implementationParcelMap .im-canvas{height:470px;width:100%;background:#eff4fa}
 #implementationParcelMap .im-placeholder{height:100%;display:grid;place-items:center;padding:16px;text-align:center;font-weight:600;color:#5c7287}
 #implementationParcelMap .im-pin{width:29px;height:29px;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 5px #0a203a44;color:#fff;font-size:12px;font-weight:800;padding:0;white-space:nowrap}
