@@ -49,6 +49,7 @@ function targetFloor(){const manual=number($('sbFloorManual').value);if(manual!=
 function areaFields(m2,py){const m=number(m2),p=number(py);return m>0?area(m):p>0?area(p*400/121):'미확인';}
 function renderFacts(){
  const b=target(),l=listing(),u=room();if(!b)return;
+ const areaInput=$('sbAreaManual');if(!areaInput.value){const automaticArea=targetArea();areaInput.placeholder=automaticArea>0?'자동: '+(automaticArea*121/400).toFixed(2)+'평':'전용면적 직접 입력';}
  const candidate=clean(l?.room)||clean(u?.room);const titleRoom=candidate.length<=30&&!/\d{2,3}[- ]?\d{3,4}[- ]?\d{4}/.test(candidate)?candidate:'';
  const displayedRoom=/^\d+$/.test(titleRoom)?titleRoom+'호':titleRoom;
  $('sbTitle').textContent=b.name+(displayedRoom?' '+displayedRoom:'');
