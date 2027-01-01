@@ -12,7 +12,7 @@ const typeOf=v=>{const s=txt(v);if(s.includes('업무복합'))return '업무복�
 const dateOf=r=>txt(r.notice_date||r.date);
 const allowed=r=>!(/단독주택|공동주택|주거전용|점포겸용/.test(txt(r.official_use)));
 const safeLink=(u,label)=>{try{const url=new URL(u);if(url.protocol!=='https:'||!['apply.lh.or.kr','www.lh.or.kr'].includes(url.hostname))return null;let a=document.createElement('a');a.href=url.href;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';a.className='im-link';return a;}catch{return null;}};
-function build({recent=[],third=[],archive=[],notices=[]}={}){
+function build({recent=[],third=[],archive=[],notices=[],developmentNotes=[]}={}){
  const by=new Map(), unmatched=new Map(), meta=new Map(notices.map(x=>[x.notice_id,x]));
  function add(r,source,latest=false) {
   if(!r||!allowed(r))return;let d=r.district_scope||r.district||'';
@@ -29,7 +29,7 @@ function build({recent=[],third=[],archive=[],notices=[]}={}){
  for(const r0 of third){const r=r0.data||r0;if(r.category!=='시행·기타용지')continue;add(r,'운정3 택지 자료',true);for(const z of r.history||[])add({...z,key:z.key||r.key,district:z.district||r.district},'운정3 공급 이력',true);}
  for(const r of archive)add(r,'공고 이력',false);
  for(const item of by.values()){item.events.sort((a,b)=>dateOf(b).localeCompare(dateOf(a)));item.latest=item.events.find(e=>!(e.superseded||/중단|취소|철회/.test(txt(e.notice_kind))||/수의계약 중단/.test(txt(e.award_status))))||null;item.type=typeOf(item.latest?.official_use||item.events[0]?.official_use);item.district=item.latest?.district||item.events[0]?.district;}
- return {items:[...by.values()].sort((a,b)=>Number(b.recent)-Number(a.recent)||a.key.localeCompare(b.key,'ko')),unmatched:[...unmatched.values()]};
+ for(const n of developmentNotes||[]){const k=normalize(n?.parcel_key);if(k&&by.has(k))by.get(k).development=n;}return {items:[...by.values()].sort((a,b)=>Number(b.recent)-Number(a.recent)||a.key.localeCompare(b.key,'ko')),unmatched:[...unmatched.values()]};
 }
 function checkResult(key,result){
  const found=[];
@@ -65,6 +65,7 @@ function openPopup(i){const p=$('imPopup');if(!p)return;p.replaceChildren();p.hi
  else p.append(el('p','im-small','중단·취소·변경 전 기록만 확인. 최근 공급액 미확인'));
  const list=el('div','im-events');for(const e of i.events){const line=el('div','im-event');line.append(el('b','',dateOf(e)+' · '+txt(e.notice_kind||'공고')+(e.superseded?' (변경 전)':'')+' · '+txt(e.block||'')),el('span','', '공급가 '+money(e.price_krw)),el('span','', '공식 결과 '+txt(e.award_status||'미확인')+(e.result_date?' · '+e.result_date:'')+(e.award_price_krw!=null?' · 낙찰가 '+money(e.award_price_krw):'')));if(e.supply_basis)line.append(el('span','im-small',e.supply_basis));for(const [u,l] of [[e.source_url,'공고'],[e.detail_source_url||e.xlsx_url,'공급내역'],[e.award_source,'결과']]){const a=safeLink(u,l);if(a)line.append(a);}list.append(line);}
  p.append(el('h3','','공고·낙찰 이력 '+i.events.length+'건'),list,el('p','im-small','공고·낙찰 기록과 실제 계약 여부는 별개입니다.'));
+ if(i.development){const d=i.development;p.append(el('h3','','개발 진행 현황'));const info=el('div','im-event');info.append(el('b','',txt(d.project_name||'확인 사업')),el('span','',txt(d.progress_status||'진행 여부 미확인')));if(d.developer_name)info.append(el('span','','시행 관련 '+d.developer_name));if(d.asset_manager)info.append(el('span','','자산관리 '+d.asset_manager));if(d.review_date)info.append(el('span','im-small','자료 확인일 '+d.review_date));if(d.summary)info.append(el('span','',d.summary));p.append(info);const entries=el('div','im-events');for(const m of Array.isArray(d.milestones)?d.milestones:[]){const e=el('div','im-event');e.append(el('b','',[m.date,m.label].filter(Boolean).join(' · ')));if(m.detail)e.append(el('span','',m.detail));try{const u=new URL(m.source_url);if(u.protocol==='https:'&&!u.username&&!u.password){const a=el('a','im-link',m.source_label||'공개 근거');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';e.append(a);}}catch{}entries.append(e);}p.append(entries);}
  if(onHistory){const b=el('button','','아래 공고 이력 검색');b.type='button';b.onclick=()=>onHistory(i.key);p.append(b);}
 }
 function status(message){const s=$('imStatus');if(s)s.textContent=message;}
