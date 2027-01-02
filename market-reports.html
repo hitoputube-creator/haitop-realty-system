@@ -38,8 +38,12 @@
     .report-content{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:15px;line-height:1.7;color:#203950;margin-top:15px;border-top:1px solid #dce5ef;padding-top:15px}
     .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}
     .chart{border:1px solid #dbe5ef;border-radius:10px;background:#fbfcfe;padding:13px;overflow-wrap:anywhere}.chart h3{font-size:14px;margin-bottom:10px}.bar-row{display:grid;grid-template-columns:minmax(68px,1.2fr) minmax(65px,2fr) minmax(48px,auto);align-items:center;gap:8px;margin:8px 0;font-size:12px}.bar-row strong{text-align:right;font-size:12px;white-space:normal}.bar-track{height:12px;border-radius:3px;background:#e7edf4;overflow:hidden}.bar{height:100%;border-radius:3px;background:#3e7eb8;min-width:0}.bar.negative{background:#b55d51}.empty{padding:22px;color:#61778e;text-align:center;background:#f8fafc;border-radius:10px}
+    .week-panel{margin-bottom:16px}.week-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.week-panel-head .btn{flex:none}.week-panel .lead{margin-bottom:10px}
+    .week-list{display:grid;gap:10px}.month-group{border:1px solid #dae5ef;border-radius:10px;overflow:hidden;background:#fff}.month-group summary{cursor:pointer;font-weight:700;font-size:14px;padding:12px 14px;background:#f1f5f9;color:#203f5e}.month-group summary:focus-visible{outline:3px solid #c4a74d;outline-offset:-3px}
+    .month-weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;padding:10px}
+    .week-item{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;width:100%;min-height:65px;border:1px solid #d4dfeb;border-radius:8px;background:#fff;color:#23476b;padding:10px 12px;font:inherit;cursor:pointer}.week-item[aria-pressed=true]{border-color:#315f83;background:#edf4fb;box-shadow:0 0 0 1px #315f83}.week-item strong,.week-item small{display:block;line-height:1.4;word-break:keep-all}.week-item strong{font-size:15px}.week-item small{font-size:11px;color:#52677e;margin-top:3px}.week-count{font-size:12px;font-weight:700;flex:none;color:#315f83}.report-card.overview{border-left:4px solid #c4a74d}.archive-panel{scroll-margin-top:90px}
     @media(max-width:650px){header.mr-header{grid-template-columns:1fr;gap:7px;padding:8px 12px}.mr-nav{justify-content:flex-start}.mr-logo img{width:34px;height:34px}.mr-logo h1{font-size:16px}.mr-logo small{font-size:10px}main{padding-top:12px}.tabs{width:100%}.tabs button{flex:1 1 43%}.filter{width:100%}.filter select{flex:1}.detail-head{display:block}.detail-head .actions{margin-top:10px}.detail-head .actions .btn{flex:1}.archive{grid-template-columns:1fr}}
-    @media print{body{background:white}header,.archive-panel,.detail .actions,#detailStatus{display:none!important}main{padding:0}.detail{border:0;box-shadow:none;margin:0;padding:0}}
+    .month-weeks{min-width:0}@media print{body{background:white}header,.week-panel,.archive-panel,.detail .actions,#detailStatus{display:none!important}main{padding:0}.detail{border:0;box-shadow:none;margin:0;padding:0}}
   </style>
 </head>
 <body>
@@ -49,13 +53,17 @@
   </header>
   <p class="gate" id="gate" role="status">관리자 권한을 확인하고 있습니다.</p>
   <main id="main" hidden>
-    <section class="panel archive-panel">
-      <h2>보고서 자료실</h2><p class="lead">통합 시장 브리핑을 먼저 보고, 분야별 최신 보고서와 지난 주간 보고서를 확인합니다. 내부 분석용으로 외부 공개하지 않습니다.</p>
+    <section class="panel week-panel" aria-labelledby="weeksTitle">
+      <div class="week-panel-head"><div><h2 id="weeksTitle">주차별 보고서 목차</h2><p class="lead">원하시는 주를 선택하면 해당 주의 통합 브리핑과 분야별 보고서를 확인할 수 있습니다.</p></div><button class="btn" id="refresh" type="button">새로고침</button></div>
+      <p id="weekStatus" class="status" role="status"></p><div id="weekList" class="week-list"></div>
+    </section>
+    <section class="panel archive-panel" id="weekArchive" hidden aria-labelledby="weekTitle">
+      <h2 id="weekTitle"></h2><p class="lead" id="weekMeta"></p>
       <div class="control">
         <div class="tabs" id="tabs" aria-label="보고서 종류">
-          <button data-category="overview" type="button" aria-pressed="true">통합 시장 브리핑</button><button data-category="all" type="button" aria-pressed="false">전체</button><button data-category="commercial" type="button" aria-pressed="false">상가</button><button data-category="housing" type="button" aria-pressed="false">상가주택·다가구·단독주택</button><button data-category="factory" type="button" aria-pressed="false">공장·창고</button><button data-category="officetel_station" type="button" aria-pressed="false">운정역 오피스텔·더운정</button><button data-category="land" type="button" aria-pressed="false">토지·택지</button><button data-category="townhouse" type="button" aria-pressed="false">타운하우스</button>
+          <button data-category="overview" type="button" aria-pressed="false">통합 시장 브리핑</button><button data-category="all" type="button" aria-pressed="true">전체</button><button data-category="commercial" type="button" aria-pressed="false">상가</button><button data-category="housing" type="button" aria-pressed="false">상가주택·다가구·단독주택</button><button data-category="factory" type="button" aria-pressed="false">공장·창고</button><button data-category="officetel_station" type="button" aria-pressed="false">운정역 오피스텔·더운정</button><button data-category="land" type="button" aria-pressed="false">토지·택지</button><button data-category="townhouse" type="button" aria-pressed="false">타운하우스</button>
         </div>
-        <div class="filter"><label for="dateFilter">보고서 작성일</label><select id="dateFilter"><option value="all">전체 날짜</option></select><button class="btn" id="refresh" type="button">새로고침</button></div>
+        <div class="filter" id="dateControl" hidden><label for="dateFilter">보고서 작성일</label><select id="dateFilter"><option value="all">해당 주 전체</option></select></div>
       </div>
       <p id="status" class="status" role="status"></p>
       <div id="archive" class="archive"></div>
@@ -75,25 +83,62 @@
   const el = (tag,cls,value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
   const metadataFields='report_date,category,title,period_label,summary,source_status,pdf_filename,created_at';
   const key = r => r.report_date+'|'+r.category;
-  let client=null,userId='',reports=[],chosenCategory='overview',chosenKey='',epoch=0,detailEpoch=0,archiveEpoch=0,busyPdf=false;
+  let client=null,userId='',reports=[],weeks=[],weekButtons=[],chosenWeek='',chosenCategory='all',chosenKey='',epoch=0,detailEpoch=0,archiveEpoch=0,busyPdf=false;
   const objectUrls=new Set();
   const revokeAll=()=>{for(const url of objectUrls)URL.revokeObjectURL(url);objectUrls.clear();};
   const closeDetail=()=>{detailEpoch++;chosenKey='';$('detail').hidden=true;$('pdfOpen').disabled=true;$('pdfDownload').disabled=true;for(const id of ['detailTitle','detailPeriod','detailSource','detailStatus','metrics','detailBody'])$(id).textContent='';};
-  function clear(message){epoch++;archiveEpoch++;userId='';client=null;reports=[];busyPdf=false;revokeAll();closeDetail();$('main').hidden=true;$('archive').textContent='';$('status').textContent='';$('dateFilter').textContent='';$('dateFilter').append(elOption('all','전체 날짜'));$('gate').textContent=message||'하이탑 관리자 계정으로 로그인해 주세요.';$('gate').hidden=false;}
+  function clear(message){epoch++;archiveEpoch++;userId='';client=null;reports=[];weeks=[];weekButtons=[];chosenWeek='';chosenCategory='all';busyPdf=false;revokeAll();closeDetail();$('main').hidden=true;$('weekList').textContent='';$('weekStatus').textContent='';$('weekArchive').hidden=true;$('weekTitle').textContent='';$('weekMeta').textContent='';$('archive').textContent='';$('status').textContent='';$('dateFilter').textContent='';$('dateFilter').append(elOption('all','해당 주 전체'));$('gate').textContent=message||'하이탑 관리자 계정으로 로그인해 주세요.';$('gate').hidden=false;}
   function elOption(value,label){const o=el('option','',label);o.value=value;return o;}
   function status(value,error=false){$('status').textContent=value;$('status').classList.toggle('error',error);}
   function detailStatus(value,error=false){$('detailStatus').textContent=value;$('detailStatus').classList.toggle('error',error);}
   function selected(){return reports.find(r=>key(r)===chosenKey);}
-  function renderDates(keep='all'){const select=$('dateFilter'),dates=[...new Set(reports.map(r=>r.report_date))].sort().reverse();select.textContent='';select.append(elOption('all','전체 날짜'));for(const date of dates)select.append(elOption(date,date));select.value=dates.includes(keep)?keep:'all';}
+  const ordinals=['','첫째','둘째','셋째','넷째','다섯째','여섯째'];
+  const two=n=>String(n).padStart(2,'0');
+  function weekInfo(date){
+    const [year,month,day]=date.split('-').map(Number);
+    const yearMonth=year+'-'+two(month),offset=(new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7;
+    const week=Math.floor((day-1+offset)/7)+1,first=Math.max(1,(week-1)*7+1-offset),last=Math.min(new Date(Date.UTC(year,month,0)).getUTCDate(),week*7-offset);
+    return {key:yearMonth+'-w'+week,yearMonth,year,month,week,label:month+'월 '+ordinals[week]+' 주',range:two(month)+'.'+two(first)+'~'+two(month)+'.'+two(last)};
+  }
+  function buildWeeks(){
+    const grouped=new Map();for(const r of reports){const info=weekInfo(r.report_date);if(!grouped.has(info.key))grouped.set(info.key,{...info,items:[],dates:[]});const w=grouped.get(info.key);w.items.push(r);if(!w.dates.includes(r.report_date))w.dates.push(r.report_date);}
+    weeks=[...grouped.values()].sort((a,b)=>b.yearMonth.localeCompare(a.yearMonth)||b.week-a.week);
+    for(const w of weeks)w.dates.sort().reverse();
+  }
+  function activeWeek(){return weeks.find(w=>w.key===chosenWeek);}
+  function renderWeekList(){
+    const root=$('weekList');root.textContent='';weekButtons=[];
+    $('weekStatus').textContent=weeks.length?weeks.length+'주 · 보고서 '+reports.length+'개 · 월요일 시작, 월 초 첫 부분은 첫째 주':'등록된 보고서가 아직 없습니다.';
+    const months=new Map();for(const w of weeks){if(!months.has(w.yearMonth))months.set(w.yearMonth,[]);months.get(w.yearMonth).push(w);}
+    for(const [ym,list] of months){
+      const month=el('details','month-group');month.open=ym===(activeWeek()?.yearMonth||weeks[0]?.yearMonth);
+      const h=list[0];month.append(el('summary','',h.year+'년 '+h.month+'월 · '+list.length+'주 · '+list.reduce((n,w)=>n+w.items.length,0)+'개 보고서'));
+      const grid=el('div','month-weeks');
+      for(const w of list){
+        const btn=el('button','week-item');btn.type='button';btn.setAttribute('aria-pressed',String(w.key===chosenWeek));
+        const label=el('div');label.append(el('strong','',w.label),el('small','',w.range+' · 작성일 '+w.dates.map(d=>d.slice(5).replace('-','.')).join(', ')));
+        btn.append(label,el('span','week-count',w.items.length+'개'));btn.addEventListener('click',()=>selectWeek(w.key,true));weekButtons.push({key:w.key,btn});grid.append(btn);
+      }
+      month.append(grid);root.append(month);
+    }
+  }
+  function syncCategory(){for(const item of $('tabs').querySelectorAll('button'))item.setAttribute('aria-pressed',String(item.dataset.category===chosenCategory));}
+  function renderDates(keep='all'){const select=$('dateFilter'),dates=activeWeek()?.dates||[];select.textContent='';select.append(elOption('all','해당 주 전체'));for(const date of dates)select.append(elOption(date,date));select.value=dates.includes(keep)?keep:'all';$('dateControl').hidden=dates.length<=1;}
+  async function selectWeek(next,scroll=false){
+    if(!client||!userId)return;const w=weeks.find(x=>x.key===next);if(!w)return;
+    chosenWeek=w.key;chosenCategory='all';closeDetail();syncCategory();for(const {key,btn} of weekButtons)btn.setAttribute('aria-pressed',String(key===chosenWeek));
+    $('weekArchive').hidden=false;$('weekTitle').textContent=w.year+'년 '+w.label+' 보고서';$('weekMeta').textContent=w.range+' · 작성일 '+w.dates.join(', ')+' · '+w.items.length+'개 보고서 · 외부 공개 금지';
+    renderDates();renderArchive();if(scroll)$('weekArchive').scrollIntoView({behavior:'smooth',block:'start'});await showLatestOverview();
+  }
   function renderArchive(){
-    const date=$('dateFilter').value||'all';
-    const list=reports.filter(r=>(chosenCategory==='all'||r.category===chosenCategory)&&(date==='all'||r.report_date===date));
+    const date=$('dateFilter').value||'all',w=activeWeek();
+    const list=(w?.items||[]).filter(r=>(chosenCategory==='all'||r.category===chosenCategory)&&(date==='all'||r.report_date===date)).sort((a,b)=>Number(b.category==='overview')-Number(a.category==='overview')||b.report_date.localeCompare(a.report_date)||Object.keys(categories).indexOf(a.category)-Object.keys(categories).indexOf(b.category));
     const archive=$('archive');archive.textContent='';
-    status(list.length?list.length+'개 보고서 · 최신순':'조건에 해당하는 보고서가 아직 없습니다.');
-    if(!list.length){archive.append(el('p','empty',chosenCategory==='overview'?'통합 시장 브리핑이 아직 등록되지 않았습니다. 다른 분야의 보고서를 확인해 주세요.':'다른 종류나 작성일을 선택해 주세요.'));closeDetail();return;}
+    status(list.length?list.length+'개 보고서 · 통합 브리핑 우선':'조건에 해당하는 보고서가 아직 없습니다.');
+    if(!list.length){archive.append(el('p','empty',chosenCategory==='overview'?'이 주의 통합 시장 브리핑이 아직 등록되지 않았습니다. 다른 분야의 보고서를 확인해 주세요.':'다른 종류나 작성일을 선택해 주세요.'));closeDetail();return;}
     if(chosenKey&&!list.some(r=>key(r)===chosenKey))closeDetail();
     for(const r of list){
-      const card=el('article','report-card'+(chosenKey===key(r)?' selected':''));
+      const card=el('article','report-card'+(r.category==='overview'?' overview':'')+(chosenKey===key(r)?' selected':''));
       const kicker=el('div','card-kicker');kicker.append(el('span','pill',categories[r.category]),el('span','date',r.report_date));card.append(kicker,el('h3','',text(r.title,'시장분석 보고서')),el('p','card-period',text(r.period_label,'자료기간 확인 필요')));
       let s=text(r.summary,'요약 없음');if(s.length>220)s=s.slice(0,220)+'…';card.append(el('p','card-summary',s));
       const actions=el('div','card-actions');const btn=el('button','btn','보고서 보기');btn.type='button';btn.addEventListener('click',()=>showReport(r,true));actions.append(btn);card.append(actions);archive.append(card);
@@ -133,7 +178,7 @@
   async function loadArchive(){
     if(!client||!userId)return;
     const curEpoch=epoch,request=++archiveEpoch,c=client,uid=userId;
-    $('refresh').disabled=true;status('보고서 목록을 불러오는 중입니다.');
+    $('refresh').disabled=true;$('weekStatus').textContent='보고서 목차를 불러오는 중입니다.';
     try{
       let result=[],offset=0;const step=200;
       while(true){
@@ -143,8 +188,8 @@
         result.push(...data);if(data.length<step)break;offset+=step;
       }
       if(curEpoch!==epoch||request!==archiveEpoch||uid!==userId)return;
-      reports=result.filter(r=>Object.prototype.hasOwnProperty.call(categories,r.category)&&/^\d{4}-\d{2}-\d{2}$/.test(r.report_date));const rank=Object.keys(categories);reports.sort((a,b)=>b.report_date.localeCompare(a.report_date)||rank.indexOf(a.category)-rank.indexOf(b.category));closeDetail();renderDates($('dateFilter').value||'all');renderArchive();if(chosenCategory==='overview')await showLatestOverview();
-    }catch(_){if(curEpoch===epoch&&request===archiveEpoch&&uid===userId){reports=[];closeDetail();renderDates();$('archive').textContent='';status('보고서 목록을 불러오지 못했습니다. 로그인 권한 또는 연결을 확인해 주세요.',true);}}
+      reports=result.filter(r=>Object.prototype.hasOwnProperty.call(categories,r.category)&&/^\d{4}-\d{2}-\d{2}$/.test(r.report_date));const rank=Object.keys(categories);reports.sort((a,b)=>b.report_date.localeCompare(a.report_date)||rank.indexOf(a.category)-rank.indexOf(b.category));buildWeeks();chosenWeek=weeks.some(w=>w.key===chosenWeek)?chosenWeek:weeks[0]?.key||'';renderWeekList();if(chosenWeek)await selectWeek(chosenWeek);else{closeDetail();$('weekArchive').hidden=true;$('archive').textContent='';}
+    }catch(_){if(curEpoch===epoch&&request===archiveEpoch&&uid===userId){reports=[];weeks=[];weekButtons=[];chosenWeek='';closeDetail();$('weekArchive').hidden=true;$('archive').textContent='';$('weekList').textContent='';$('weekStatus').textContent='보고서 목록을 불러오지 못했습니다. 로그인 권한 또는 연결을 확인해 주세요.';}}
     finally{if(curEpoch===epoch&&request===archiveEpoch&&uid===userId)$('refresh').disabled=false;}
   }
   async function downloadPdf(openInTab){
@@ -166,7 +211,7 @@
     }catch(_){if(win&&!win.closed)win.close();if(curEpoch===epoch&&cur===detailEpoch&&uid===userId)detailStatus('PDF를 열 수 없습니다. 본문 또는 연결 상태를 확인해 주세요.',true);}
     finally{if(curEpoch===epoch&&uid===userId){busyPdf=false;const active=selected();$('pdfOpen').disabled=!active?.pdf_filename;$('pdfDownload').disabled=!active?.pdf_filename;}}
   }
-  async function showLatestOverview(){if(chosenCategory!=='overview'||chosenKey)return;const date=$('dateFilter').value||'all';const latest=reports.find(r=>r.category==='overview'&&(date==='all'||r.report_date===date));if(latest)await showReport(latest,false);}
+  async function showLatestOverview(){if(!['all','overview'].includes(chosenCategory)||chosenKey)return;const date=$('dateFilter').value||'all';const latest=activeWeek()?.items.find(r=>r.category==='overview'&&(date==='all'||r.report_date===date));if(latest)await showReport(latest,false);}
   $('tabs').addEventListener('click',event=>{const btn=event.target.closest('button[data-category]');if(!btn)return;chosenCategory=btn.dataset.category;for(const item of $('tabs').querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===btn));renderArchive();showLatestOverview();});
   $('dateFilter').addEventListener('change',()=>{renderArchive();showLatestOverview();});$('refresh').addEventListener('click',loadArchive);
   $('pdfOpen').addEventListener('click',()=>downloadPdf(true));$('pdfDownload').addEventListener('click',()=>downloadPdf(false));
