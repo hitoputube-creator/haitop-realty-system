@@ -50,10 +50,10 @@
   <p class="gate" id="gate" role="status">관리자 권한을 확인하고 있습니다.</p>
   <main id="main" hidden>
     <section class="panel archive-panel">
-      <h2>보고서 자료실</h2><p class="lead">종류별 최신 보고서부터 지난 주간 보고서까지 확인합니다. 내부 분석용으로 외부 공개하지 않습니다.</p>
+      <h2>보고서 자료실</h2><p class="lead">통합 시장 브리핑을 먼저 보고, 분야별 최신 보고서와 지난 주간 보고서를 확인합니다. 내부 분석용으로 외부 공개하지 않습니다.</p>
       <div class="control">
         <div class="tabs" id="tabs" aria-label="보고서 종류">
-          <button data-category="all" type="button" aria-pressed="true">전체</button><button data-category="commercial" type="button" aria-pressed="false">상가</button><button data-category="housing" type="button" aria-pressed="false">상가주택·다가구·단독주택</button><button data-category="factory" type="button" aria-pressed="false">공장·창고</button><button data-category="officetel_station" type="button" aria-pressed="false">운정역 오피스텔·더운정</button><button data-category="land" type="button" aria-pressed="false">토지·택지</button>
+          <button data-category="overview" type="button" aria-pressed="true">통합 시장 브리핑</button><button data-category="all" type="button" aria-pressed="false">전체</button><button data-category="commercial" type="button" aria-pressed="false">상가</button><button data-category="housing" type="button" aria-pressed="false">상가주택·다가구·단독주택</button><button data-category="factory" type="button" aria-pressed="false">공장·창고</button><button data-category="officetel_station" type="button" aria-pressed="false">운정역 오피스텔·더운정</button><button data-category="land" type="button" aria-pressed="false">토지·택지</button><button data-category="townhouse" type="button" aria-pressed="false">타운하우스</button>
         </div>
         <div class="filter"><label for="dateFilter">보고서 작성일</label><select id="dateFilter"><option value="all">전체 날짜</option></select><button class="btn" id="refresh" type="button">새로고침</button></div>
       </div>
@@ -69,13 +69,13 @@
 <script>
 (function(){
   'use strict';
-  const categories = Object.freeze({commercial:'상가',housing:'상가주택·다가구·단독주택',factory:'공장·창고',officetel_station:'운정역 오피스텔·더운정',land:'토지·택지'});
+  const categories = Object.freeze({overview:'통합 시장 브리핑',commercial:'상가',housing:'상가주택·다가구·단독주택',factory:'공장·창고',officetel_station:'운정역 오피스텔·더운정',land:'토지·택지',townhouse:'타운하우스'});
   const $ = id => document.getElementById(id);
   const text = (v,fallback='') => v==null||v==='' ? fallback : String(v);
   const el = (tag,cls,value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
   const metadataFields='report_date,category,title,period_label,summary,source_status,pdf_filename,created_at';
   const key = r => r.report_date+'|'+r.category;
-  let client=null,userId='',reports=[],chosenCategory='all',chosenKey='',epoch=0,detailEpoch=0,archiveEpoch=0,busyPdf=false;
+  let client=null,userId='',reports=[],chosenCategory='overview',chosenKey='',epoch=0,detailEpoch=0,archiveEpoch=0,busyPdf=false;
   const objectUrls=new Set();
   const revokeAll=()=>{for(const url of objectUrls)URL.revokeObjectURL(url);objectUrls.clear();};
   const closeDetail=()=>{detailEpoch++;chosenKey='';$('detail').hidden=true;$('pdfOpen').disabled=true;$('pdfDownload').disabled=true;for(const id of ['detailTitle','detailPeriod','detailSource','detailStatus','metrics','detailBody'])$(id).textContent='';};
@@ -90,7 +90,7 @@
     const list=reports.filter(r=>(chosenCategory==='all'||r.category===chosenCategory)&&(date==='all'||r.report_date===date));
     const archive=$('archive');archive.textContent='';
     status(list.length?list.length+'개 보고서 · 최신순':'조건에 해당하는 보고서가 아직 없습니다.');
-    if(!list.length){archive.append(el('p','empty','다른 종류나 작성일을 선택해 주세요.'));closeDetail();return;}
+    if(!list.length){archive.append(el('p','empty',chosenCategory==='overview'?'통합 시장 브리핑이 아직 등록되지 않았습니다. 다른 분야의 보고서를 확인해 주세요.':'다른 종류나 작성일을 선택해 주세요.'));closeDetail();return;}
     if(chosenKey&&!list.some(r=>key(r)===chosenKey))closeDetail();
     for(const r of list){
       const card=el('article','report-card'+(chosenKey===key(r)?' selected':''));
@@ -143,7 +143,7 @@
         result.push(...data);if(data.length<step)break;offset+=step;
       }
       if(curEpoch!==epoch||request!==archiveEpoch||uid!==userId)return;
-      reports=result.filter(r=>Object.prototype.hasOwnProperty.call(categories,r.category)&&/^\d{4}-\d{2}-\d{2}$/.test(r.report_date));closeDetail();renderDates($('dateFilter').value||'all');renderArchive();
+      reports=result.filter(r=>Object.prototype.hasOwnProperty.call(categories,r.category)&&/^\d{4}-\d{2}-\d{2}$/.test(r.report_date));const rank=Object.keys(categories);reports.sort((a,b)=>b.report_date.localeCompare(a.report_date)||rank.indexOf(a.category)-rank.indexOf(b.category));closeDetail();renderDates($('dateFilter').value||'all');renderArchive();if(chosenCategory==='overview')await showLatestOverview();
     }catch(_){if(curEpoch===epoch&&request===archiveEpoch&&uid===userId){reports=[];closeDetail();renderDates();$('archive').textContent='';status('보고서 목록을 불러오지 못했습니다. 로그인 권한 또는 연결을 확인해 주세요.',true);}}
     finally{if(curEpoch===epoch&&request===archiveEpoch&&uid===userId)$('refresh').disabled=false;}
   }
@@ -166,8 +166,9 @@
     }catch(_){if(win&&!win.closed)win.close();if(curEpoch===epoch&&cur===detailEpoch&&uid===userId)detailStatus('PDF를 열 수 없습니다. 본문 또는 연결 상태를 확인해 주세요.',true);}
     finally{if(curEpoch===epoch&&uid===userId){busyPdf=false;const active=selected();$('pdfOpen').disabled=!active?.pdf_filename;$('pdfDownload').disabled=!active?.pdf_filename;}}
   }
-  $('tabs').addEventListener('click',event=>{const btn=event.target.closest('button[data-category]');if(!btn)return;chosenCategory=btn.dataset.category;for(const item of $('tabs').querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===btn));renderArchive();});
-  $('dateFilter').addEventListener('change',renderArchive);$('refresh').addEventListener('click',loadArchive);
+  async function showLatestOverview(){if(chosenCategory!=='overview'||chosenKey)return;const date=$('dateFilter').value||'all';const latest=reports.find(r=>r.category==='overview'&&(date==='all'||r.report_date===date));if(latest)await showReport(latest,false);}
+  $('tabs').addEventListener('click',event=>{const btn=event.target.closest('button[data-category]');if(!btn)return;chosenCategory=btn.dataset.category;for(const item of $('tabs').querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===btn));renderArchive();showLatestOverview();});
+  $('dateFilter').addEventListener('change',()=>{renderArchive();showLatestOverview();});$('refresh').addEventListener('click',loadArchive);
   $('pdfOpen').addEventListener('click',()=>downloadPdf(true));$('pdfDownload').addEventListener('click',()=>downloadPdf(false));
   async function boot(){
     try{
