@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="assets/css/pretendard.css?v=20261224-font1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="assets/css/style.css?v=20261223-hitop-all1" />
-<script src="assets/js/storage.js?v=20261228-site1"></script>
+<script src="assets/js/storage.js?v=20270102-publication1"></script>
 <script src="assets/js/commercial-address-three-columns.js?v=20261203-auto2"></script>
 <script src="assets/js/office-brand.js?v=20261224-center1"></script>
 <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
@@ -840,7 +840,7 @@ html[data-office-theme] body.property-form-page #editModal#editModal:not(:has(#e
 }
 </style>
   <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
-</head>
+<style>.publication-ribbon{order:3!important;flex:0 0 100%!important;padding:12px 14px;background:#eaf2fa;border:1px solid #c0d5e9;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0;color:#173a5d}.publication-ribbon strong{font-size:16px;display:block}.publication-ribbon small{color:#36536d;font-size:12px;display:block;margin-top:4px}.publication-ribbon .pub-live{color:#176b54}.publication-ribbon .pub-actions{display:flex;gap:6px;flex-wrap:wrap}.publication-ribbon .btn{padding:7px 10px;font-size:13px}.pub-dialog{width:min(720px,calc(100vw - 24px));max-height:86vh;overflow:auto;border:1px solid #bcd0e2;border-radius:12px;padding:18px;color:#173a5d;background:#fff}.pub-dialog::backdrop{background:#1a2c45aa}.pub-dialog h2{margin:0 0 7px;font-size:20px}.pub-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}.pub-preview-grid>div{padding:8px;border-radius:7px;background:#f1f6fa;overflow-wrap:anywhere;font-size:13px}.pub-preview-grid small{display:block;color:#52708a;font-weight:700}.pub-preview-grid .pub-wide{grid-column:1/-1;white-space:pre-wrap}.pub-photo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.pub-photo-card{display:grid;gap:5px;padding:6px;border:1px solid #c9d9e5;border-radius:6px;font-size:12px;cursor:pointer}.pub-photo-card img{width:100%;height:85px;object-fit:cover;border-radius:4px}.pub-preview-actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:#fff;padding:12px 0}.pub-preview-actions button{padding:9px 13px}.pub-preview-note{font-size:13px;color:#4a6479;line-height:1.5}@media(max-width:650px){.publication-ribbon .pub-actions{width:100%}.pub-preview-grid{grid-template-columns:1fr}}</style></head>
 <body class="property-form-page" data-nav-active="properties">
 
 <div class="page">
@@ -1236,14 +1236,14 @@ html[data-office-theme] body.property-form-page #editModal#editModal:not(:has(#e
   let _editPublicImageUrls = [];
   let _editNewImageFiles = [];
   let _editNewImagePublicFlags = [];
-  const HOMEPAGE_LISTINGS_URL = "https://hitoputube-creator.github.io/hitop-property-platform/listings.html";
+  const HOMEPAGE_LISTINGS_URL = "https://hitoprealty.com/listings.html";
 function createHomepageTab() {
   const tab = window.open("about:blank", "_blank");
   if (tab) tab.opener = null;
   return tab;
 }
 function getHomepageListingUrl(id) {
-  return HOMEPAGE_LISTINGS_URL + "?id=" + encodeURIComponent(id);
+  return "https://hitoprealty.com/listing-detail.html?id=" + encodeURIComponent(id);
 }
 function openHomepageListings(tab, id) {
   const url = id ? getHomepageListingUrl(id) : HOMEPAGE_LISTINGS_URL;
@@ -1781,7 +1781,7 @@ function arrangeCompactEditForm(){
     if (slots) slots.innerHTML = '<input class="edit-img-slot" type="file" accept="image/*,.pdf" multiple style="font-size:0.82rem;" />';
     _editImageUrls = getListingImageUrls(item);
     _editPublicImageUrls = getPublicListingImageUrls(item).filter(url => _editImageUrls.includes(url));
-    if (item.is_public === true && !_editPublicImageUrls.length && _editImageUrls.length) {
+    if (OfficeConfig.id==='ktop' && item.is_public === true && !_editPublicImageUrls.length && _editImageUrls.length) {
       _editPublicImageUrls = _editImageUrls.slice();
     }
     _editNewImageFiles = [];
@@ -2779,6 +2779,7 @@ function placeEditBuildingName() {
       html += `<div class="detail-title apartment-detail-title"><span class="apartment-title-name">${escapeHtml(u.아파트명 || complexName || "아파트")}</span><span class="apartment-title-unit"><span class="apartment-unit-part"><strong>${escapeHtml(u.동 || "—")}</strong><small>동</small></span><span class="apartment-unit-part"><strong>${escapeHtml(u.호 || "—")}</strong><small>호</small></span></span></div>`;
     } else html += `<div class="detail-title">${escapeHtml(item.title || getListingCategoryLabel(item))}</div>`;
 
+    if (OfficeConfig.id !== "ktop") html += `<section class="publication-ribbon"><div><strong>홈페이지 공개 상태 · <span class="${item.is_public === true ? 'pub-live' : ''}">${item.is_public === true ? '공개중' : '비공개'}</span></strong><small>고객에게 보일 정보·사진만 확인 후 공개합니다. 정식 검색용 주소는 정기 갱신됩니다.</small></div><div class="pub-actions"><button class="btn btn-primary" id="sendHomeBtn">${item.is_public === true ? "공개정보·사진 확인" : "홈페이지 등록 · 미리보기"}</button>${item.is_public === true ? '<button class="btn btn-ghost" id="viewHomeBtn">홈페이지 보기</button><button class="btn btn-ghost" id="copyIntroLinkBtn">소개 링크 복사</button><button class="btn btn-danger" id="withdrawHomepageBtn">공개 취소</button>' : ''}</div></section>`;
     html += `<div class="detail-actions">`;
 
     if (contact) {
@@ -2793,9 +2794,6 @@ function placeEditBuildingName() {
 
     html += `<button class="btn btn-primary" id="editBtn">✏️ 수정</button>`;
     html += `<button class="btn btn-danger" id="deleteBtn">🗑 삭제</button>`;
-    if (OfficeConfig.id !== "ktop") html += `<button class="btn btn-primary" id="sendHomeBtn">${item.is_public === true ? "공개 취소" : "🌐 홈페이지 등록"}</button>`;
-    if (OfficeConfig.id !== "ktop") html += `<button class="btn btn-ghost" id="viewHomeBtn">홈페이지 보기</button>`;
-    if (OfficeConfig.id !== "ktop" && item.is_public === true) html += `<button class="btn btn-ghost" id="copyIntroLinkBtn" title="손님에게 보낼 매물 소개 페이지 주소를 복사해요">🔗 소개 링크 복사</button>`;
     html += '<div class="detail-print-tools">';
     html += '<select id="detailProgressStatus" class="btn" aria-label="매물 거래상태">'+['진행중','보류','거래완료'].map(status=>'<option value="'+status+'"'+(listingProgressStatus(item)===status?' selected':'')+'>'+status+'</option>').join('')+'</select>';
     html += `<button type="button" class="btn btn-ghost" id="studioBtn" title="이 매물로 컨텐츠 만들기 (컨텐츠 제작실)" style="background:#e8f1ff !important;border-color:#1767d2 !important;color:#1956a3 !important;font-weight:700 !important;white-space:nowrap;" onclick="window.open('https://hitoputube-creator.github.io/hitop-content-studio/?office=${OfficeConfig.id==='ktop'?'ktop':'hitop'}&id=${encodeURIComponent(item.id)}','_blank','noopener')">🎬 컨텐츠 만들기</button>`;
@@ -3174,7 +3172,7 @@ function placeEditBuildingName() {
     const copyIntroLinkBtn = document.getElementById("copyIntroLinkBtn");
     if (copyIntroLinkBtn) {
       copyIntroLinkBtn.addEventListener("click", async () => {
-        const link = "https://hitoprealty.com/listing/" + encodeURIComponent(_currentItem.id) + "/";
+        const link = getHomepageListingUrl(_currentItem.id);
         let copied = false;
         try {
           if (navigator.clipboard && window.isSecureContext) {
@@ -3193,36 +3191,36 @@ function placeEditBuildingName() {
           try { copied = document.execCommand("copy"); } catch (_) { copied = false; }
           box.remove();
         }
-        if (copied) showToast("소개 링크를 복사했어요. 방금 공개했다면 30분쯤 뒤부터 열려요.", 3500);
+        if (copied) showToast("바로 확인할 수 있는 공개 소개 링크를 복사했어요.", 3500);
         else window.prompt("이 주소를 복사해서 보내세요.", link);
       });
     }
     const sendHomeBtn = document.getElementById("sendHomeBtn");
-    if (sendHomeBtn) {
-      sendHomeBtn.addEventListener("click", async () => {
-        const nextPublic = _currentItem.is_public !== true;
-        if (nextPublic) {
-          openEditModal(_currentItem);
-          setEditHomepageMode(true);
-          showToast("홈페이지용 설명·스티커와 공개할 사진을 확인한 뒤 저장하세요.", 3500);
-          document.getElementById("editHomepagePanel").scrollIntoView({ behavior: "smooth", block: "start" });
-          return;
-        }
-        sendHomeBtn.disabled = true;
-        try {
-          await updateListingPublic(id, nextPublic);
-          _currentItem.is_public = nextPublic;
-          showToast(nextPublic ? "Homepage listing is now public." : "Homepage listing is now private.");
-          document.getElementById("detailArea").innerHTML = renderDetail(_currentItem);
-          rebindButtons();
-        } catch(e) {
-          showToast("Public status update failed: " + e.message);
-          sendHomeBtn.disabled = false;
-        }
-      });
-    }
+    if(sendHomeBtn)sendHomeBtn.addEventListener("click",()=>void openPublicationPreview(false));
+    const withdraw=document.getElementById("withdrawHomepageBtn");if(withdraw)withdraw.addEventListener("click",()=>void openPublicationPreview(true));
   }
 
+  async function openPublicationPreview(withdrawOnly=false){
+    if(OfficeConfig.id!=='hitop'||!_currentItem)return;
+    const old=document.getElementById('publicationDialog');if(old)old.remove();
+    const dlg=document.createElement('dialog');dlg.id='publicationDialog';dlg.className='pub-dialog';
+    const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
+    const heading=el('h2',withdrawOnly?'홈페이지 공개 취소':'고객 공개내용 미리보기'),status=el('p','공개용 자료 확인 중…','pub-preview-note'),body=el('div'),actions=el('div',undefined,'pub-preview-actions'),close=el('button','닫기','btn btn-ghost');close.type='button';close.onclick=()=>dlg.close();actions.append(close);dlg.append(heading,status,body,actions);dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal();
+    try{const item=_currentItem,id=item.id;const {data:result,error}=await hitopAuthClient.rpc('get_hitop_publication_preview',{p_listing_id:id});if(error||!result?.snapshot||!result.token)throw Error(error?.message||'공개자료 확인 실패');if(!dlg.isConnected)return;const s=result.snapshot,d=s.data||{},isCurrentlyPublic=s.is_public===true;
+    status.textContent=withdrawOnly?'공개 목록·동적 소개 링크는 즉시 비공개됩니다. 검색용 정적 페이지는 다음 갱신에서 삭제됩니다.':'이 공개용 자료는 서버가 마스킹한 주소와 승인된 필드입니다. 아래에서 고객에게 보여줄 사진만 선택하세요. 소유주 연락처·내부메모·상세주소·PDF는 포함하지 않습니다.';
+    const grid=el('div',undefined,'pub-preview-grid');const add=(label,value,wide=false)=>{if(value===null||value===undefined||value==='')return;if(typeof value==='object'&&!Array.isArray(value))return;const c=el('div',undefined,wide?'pub-wide':'');c.append(el('small',label),el('span',Array.isArray(value)?value.join(' · '):String(value)));grid.append(c);};
+    add('매물 제목',s.title,true);add('공개 위치',s.address,true);add('거래구분',s.deal_type||d.dealType);add('매물 종류',s.category2||d.category2||s.type);
+    add('매매가 (저장값)',s.sale_price||d.salePrice);add('보증금 (저장값)',s.deposit||d.deposit);add('월세 (저장값)',s.monthly_rent||d.monthlyRent);add('면적(㎡)',s.area_m2||d.areaM2);add('면적(평)',s.area_py||d.areaPy);
+    const labels={landAreaM2:'대지㎡',landAreaPy:'대지평',buildingAreaM2:'건축㎡',buildingAreaPy:'건축평',totalFloorAreaM2:'연면적㎡',totalFloorAreaPy:'연면적평',exclusiveAreaM2:'전용㎡',exclusiveAreaPy:'전용평',supplyAreaM2:'분양㎡',supplyAreaPy:'분양평',floorInfo:'층',zoning:'용도지역',parkingCount:'주차',approvalDate:'사용승인일',totalFloors:'전체층',direction:'방향',moveInDate:'입주가능일',bathroomCount:'욕실',roomCount:'방수',landCategory:'지목',managementFee:'관리비',premium:'권리금',presalePrice:'분양가',listingNo:'매물번호',lastVerifiedAt:'확인일'};
+    for(const [key,label] of Object.entries(labels))add(label,d[key]);add('공개 설명',s.detail_description||d.detailDescription||'등록된 공개 설명 없음',true);add('홍보 스티커',s.stickers||d.stickers,true);body.append(grid);
+    const checked=new Set(Array.isArray(result.approved)?result.approved:[]);const choices=[];const photoList=el('div',undefined,'pub-photo-list');const urls=[...new Set(getListingImageUrls(item))].filter(u=>typeof u==='string'&&/^https:\/\//.test(u)&&isListingImageFile(u));
+    if(!withdrawOnly){body.append(el('h3','공개할 사진 선택'));for(const [ix,url] of urls.entries()){const l=el('label',undefined,'pub-photo-card'),im=document.createElement('img'),c=document.createElement('input');im.src=url;im.alt='등록 사진 '+(ix+1);im.loading='lazy';c.type='checkbox';c.checked=checked.has(url);c.value=url;l.append(im,c,el('span','사진 '+(ix+1)));photoList.append(l);choices.push(c);}body.append(photoList);if(!urls.length)body.append(el('p','등록 사진이 없습니다. 사진을 추가하려면 기존 수정 버튼을 이용하세요.','pub-preview-note'));}
+    if(!withdrawOnly){const edit=el('button','공개 설명·기본정보 수정','btn btn-ghost');edit.type='button';edit.onclick=()=>{dlg.close();openEditModal(item);setEditHomepageMode(true);document.getElementById('edit_is_public').checked=isCurrentlyPublic;};actions.prepend(edit);}
+    const apply=el('button',withdrawOnly?'공개 취소 확정':isCurrentlyPublic?'공개 사진 변경 확정':'홈페이지 공개 확정','btn '+(withdrawOnly?'btn-danger':'btn-primary'));apply.type='button';apply.disabled=!withdrawOnly&&!result.can_publish;if(apply.disabled)status.textContent+=' 보류·거래완료·명단 매물은 공개할 수 없습니다.';
+    apply.onclick=async()=>{if(!confirm(withdrawOnly?'이 매물을 비공개로 바꿀까요?':'지금 표시된 정보와 선택한 사진을 고객에게 공개할까요?'))return;apply.disabled=true;status.textContent='공개 상태 저장 중…';try{const {data,error}=await hitopAuthClient.rpc('set_hitop_listing_publication',{p_listing_id:id,p_publish:!withdrawOnly,p_approved_photos:choices.filter(c=>c.checked).map(c=>c.value),p_token:result.token});if(error||data!==true)throw Error(error?.message||'저장 확인 실패');const refreshed=await getListingById(id);if(!refreshed||refreshed.is_public!==!withdrawOnly)throw Error('저장된 상태 재확인 필요');_currentItem=refreshed;document.getElementById('detailArea').innerHTML=renderDetail(refreshed);rebindButtons();dlg.close();showToast(withdrawOnly?'홈페이지 비공개로 변경했어요.':'홈페이지 공개 완료 · 홈페이지 보기로 즉시 확인할 수 있어요.',4000);}catch(e){status.textContent='저장 실패: '+e.message;apply.disabled=false;}};
+    actions.prepend(apply);
+    }catch(e){status.textContent='공개정보 확인 실패: '+e.message;}
+  }
   async function init() {
     const params = new URLSearchParams(location.search);
     const id = params.get("id");
@@ -3236,6 +3234,7 @@ function placeEditBuildingName() {
       _currentItem = item;
       document.getElementById("detailArea").innerHTML = renderDetail(item);
       rebindButtons();
+      if (OfficeConfig.id==="hitop"&&["1","withdraw"].includes(params.get("publish")))setTimeout(()=>void openPublicationPreview(params.get("publish")==="withdraw"),0);
       if (params.get("edit") === "1") {
         setTimeout(() => openEditModal(item), 0);
       }
@@ -3345,6 +3344,8 @@ function placeEditBuildingName() {
         });
 
         Object.assign(updated, apartmentFields);
+        const wantsHomepagePublication=OfficeConfig.id==='hitop'&&updated.is_public===true&&_currentItem?.is_public!==true;
+        if(wantsHomepagePublication)updated.is_public=false; // Save the existing form as a private draft, then explicitly approve publication.
         // 추가메모: 수정 화면에서 고친 목록으로 저장 (아파트는 새 메모 칸에 적은 것도 함께 유지)
         const editedMemos = collectEditMemos(item);
         if (editedMemos) {
@@ -3376,9 +3377,9 @@ function placeEditBuildingName() {
           await updateListing(id, updated);
           await syncCommercialUnitFromListing(updated);
           _currentItem = updated;
-          showToast("✅ 수정완료!");
+          showToast(wantsHomepagePublication?"공개용 자료 저장 완료 · 사진과 공개내용을 확인하세요.":"✅ 수정완료!");
           document.getElementById("editModal").style.display = "none";
-          setTimeout(() => location.reload(), 1000);
+          if(wantsHomepagePublication)setTimeout(()=>location.href=OfficeConfig.urlFor("detail.html?id="+encodeURIComponent(id)+"&publish=1"),600);else setTimeout(() => location.reload(), 1000);
         } catch(e) {
           showToast("❌ 수정 실패: " + e.message);
           btn.disabled = false; btn.textContent = "저장";
