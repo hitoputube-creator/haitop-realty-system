@@ -114,7 +114,7 @@
       area: area ? String(area).replace(/평$/, "") + "평" : "",
       floor: d.floorInfo || "",
       priceNow: isAi ? raw.priceNow : priceSnapshot(d),
-      isPublic: raw.is_public === true || (!isAi && d.is_public === true),
+      isPublic: !IS_KTOP && !isAi && typeof raw.is_public === "boolean" ? raw.is_public : (raw.is_public === true || (!isAi && d.is_public === true)),
       created: raw.created_at || "",
       ads: map,
       inqCount: isAi ? (raw.inquiries || 0) : 0
@@ -491,16 +491,9 @@
   }
 
   async function togglePublic(l) {
-    if (state.mode === "ai") return;
-    var next = !l.isPublic;
-    if (next && isDone(l)) { alert("거래완료 매물은 홈페이지에 공개할 수 없어요."); return; }
-    if (!confirm(next ? "이 매물을 홈페이지에 공개할까요?" : "이 매물을 홈페이지에서 비공개로 바꿀까요?")) return;
-    try {
-      if (typeof updateListingPublic === "function") await updateListingPublic(l.id, next);
-      else { var w = await client.from("listings").update({ is_public: next }).eq("id", l.id); if (w.error) throw w.error; }
-      toast(next ? "홈페이지에 공개했어요" : "홈페이지 비공개로 바꿨어요");
-      await load();
-    } catch (e) { alert("바꾸지 못했어요: " + e.message); }
+    if(state.mode==="ai"||IS_KTOP)return;
+    if(!l.isPublic&&isDone(l)){alert("거래완료 매물은 홈페이지에 공개할 수 없어요.");return;}
+    location.href=OfficeConfig.urlFor("detail.html?id="+encodeURIComponent(l.id)+"&publish="+(l.isPublic?"withdraw":"1"));
   }
 
   // ===== 칸 편집 창 =====
