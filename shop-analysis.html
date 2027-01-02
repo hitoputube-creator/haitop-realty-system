@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="assets/css/white-navy-workspace.css?v=20261108-btn-match1">
 <script>(function(){var office=typeof OfficeConfig!=='undefined'?OfficeConfig.id:(new URLSearchParams(location.search).get('office')||sessionStorage.getItem('realty_selected_office')||'hitop');document.documentElement.dataset.officeTheme=office;if(office!=='ktop'){var link=document.querySelector('link[href*="white-navy-workspace.css"]');if(link)link.disabled=false;}})();</script>
   <link rel="stylesheet" href="assets/css/navy-buttons.css?v=20261224-nb2">
-<style>#shopBriefingEntry[hidden]{display:none!important}</style>
+<style>#shopBriefingEntry[hidden],#anSourceWorkflow[hidden]{display:none!important}.an-source-workflow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}.an-source-box{padding:13px;border:1px solid #c9dce9;border-radius:11px;background:#eef6fb;min-width:0}.an-source-box.field{border-color:#ead6b7;background:#fff7e8}.an-source-box h2{margin:0 0 6px;font-size:17px;color:#243e58}.an-source-box p{font-size:13px;line-height:1.55;margin:6px 0;color:#38536b}.an-source-box .shop-tools{margin-top:8px;gap:6px}.an-source-box .shop-btn{font-size:12px;padding:5px 9px}.an-source-badge{display:inline-block;padding:2px 6px;background:#dbeaf5;border-radius:5px;font-size:12px;color:#284d6e}.field .an-source-badge{background:#f4dfb7;color:#765322}@media(max-width:720px){.an-source-workflow{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <header class="shop-header an-topbar">
@@ -41,7 +41,7 @@
 
   <p id="anMessage" class="shop-message" role="status">불러오는 중...</p>
 
-  <div id="anBody" hidden>
+  <div id="anBody" hidden><div id="anSourceWorkflow" class="an-source-workflow staff-only" hidden><article class="an-source-box"><h2>공식자료 갱신 <span class="an-source-badge">공공 원본</span></h2><p>주변 300m·500m 등록업소 및 업종 분포는 소상공인시장진흥공단 공식 분기 원본을 검증해 저장합니다.</p><p id="anOfficialSourceStatus" role="status">저장된 분기 자료 확인 중</p><div class="shop-tools"><a href="shop-briefing.html?office=hitop" class="shop-btn">공식 상권·실거래 브리핑 열기</a><a href="https://www.data.go.kr/data/15083033/fileData.do" target="_blank" rel="noopener noreferrer" class="shop-btn">분기 공식자료 ↗</a></div></article><article class="an-source-box field"><h2>현장 확인 자료 <span class="an-source-badge">하이탑 기록</span></h2><p>아래 건물별·업종별 업체 수와 층별 배치, 공실 기록은 상가자료실 등록 기준입니다. 공공분기자료의 업소 수와 서로 다른 통계입니다.</p><p>상호·입점·공실·임대조건을 확인하면 기존 상가자료관리에서 수정합니다. 미확인 호실은 공실로 단정하지 않으며 공식자료는 현장 기록을 자동 덮어쓰지 않습니다.</p><div class="shop-tools"><a href="resources.html?office=hitop" class="shop-btn">상가 자료관리</a></div></article></div>
     <div class="an-mode">
       <div class="an-seg" role="group" aria-label="보기 방식">
         <button type="button" id="modeAll" aria-pressed="true">상호 보기</button>
@@ -113,9 +113,9 @@
 <script src="assets/js/shop-analysis.js?v=20261223-hitop-navy1"></script>
 <script>
 (function(){
- const link=document.getElementById('shopBriefingEntry');
+ const link=document.getElementById('shopBriefingEntry'),panel=document.getElementById('anSourceWorkflow'),status=document.getElementById('anOfficialSourceStatus');
  if(!link||OfficeConfig.id!=='hitop')return;
- (async()=>{try{if(!await window.hitopAuthReady)return;const {data,error}=await hitopAuthClient.auth.getUser();if(error||!data?.user)return;const [a,b]=await Promise.all([hitopAuthClient.rpc('is_admin'),hitopAuthClient.rpc('is_hitop_approved_staff')]);if(a.error||b.error||a.data!==true||b.data!==true)return;link.hidden=false;hitopAuthClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user?.id!==data.user.id)link.hidden=true;});}catch(_){link.hidden=true;}})();
+ (async()=>{try{if(!await window.hitopAuthReady)return;const {data,error}=await hitopAuthClient.auth.getUser();if(error||!data?.user)return;const [a,b]=await Promise.all([hitopAuthClient.rpc('is_admin'),hitopAuthClient.rpc('is_hitop_approved_staff')]);if(a.error||b.error||a.data!==true||b.data!==true)return;let authorized=true;link.hidden=false;panel.hidden=false;hitopAuthClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user?.id!==data.user.id){authorized=false;link.hidden=true;panel.hidden=true;status.textContent='';}});try{const result=await hitopAuthClient.from('commercial_area_metrics').select('source_period,calculated_at').eq('region_code','41480').eq('legal_dong','와동동').order('source_period',{ascending:false}).limit(1);if(!authorized)return;const row=result.data?.[0];status.textContent=!result.error&&row&&/^\d{4}-\d{2}-\d{2}$/.test(row.source_period)?'최신 저장자료: '+row.source_period+' 기준 · 계산일 '+String(row.calculated_at||'미확인').slice(0,10)+' · 분기별 원본 공개 후 갱신':'저장된 공식 분기자료 확인이 필요합니다.';}catch(_){if(authorized)status.textContent='공식자료 조회 실패 · 브리핑에서 확인해 주세요.';}}catch(_){link.hidden=true;}})();
 })();
 </script>
 </body>
