@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="assets/css/pretendard.css?v=20261224-font1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="assets/css/style.css?v=20261223-hitop-all1" />
-  <script src="assets/js/storage.js?v=20261228-site1"></script><script src="assets/js/ktop-shared-view.js?v=20261107-ksv3"></script>
+  <script src="assets/js/storage.js?v=20270102-publication1"></script><script src="assets/js/ktop-shared-view.js?v=20261107-ksv3"></script>
   <script src="assets/js/office-brand.js?v=20261224-center1"></script>
   <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -142,7 +142,7 @@ html body.resources-page #adBoard .ad-social-switch:focus-visible{outline:2px so
 <dialog class="ad-dialog" id="adInq"><form method="dialog" id="adInqForm"></form></dialog>
 
 <dialog id="hitopPosDialog" aria-labelledby="hitopPosTitle"><div class="pos-head"><h2 id="hitopPosTitle">포스 광고 가져오기</h2><button type="button" class="ad-btn sm" id="hitopPosClose">닫기</button></div><div class="pos-main"><div id="hitopPosSetup"><div id="hitopPosExtHelp" hidden><p id="hitopPosExtExplain"></p><div class="pos-buttons"><button type="button" class="ad-btn main" id="hitopPosExtRetry">다시 가져오기</button><a class="ad-btn" id="hitopPosExtLogin" href="https://new.rfine.kr/Pos/Regi_list.php" target="_blank" rel="noopener" hidden>포스 로그인 열기</a></div></div><details id="hitopPosOldMethod" class="pos-book-help"><summary>확장 기능 없이 가져오기 (북마크)</summary><ol class="pos-steps"><li><strong>포스 로그인·목록 열기</strong><p>로그인 화면이 나오면 로그인한 뒤 홈에서 [광고중]을 눌러 주세요. 이미 로그인돼 있으면 바로 목록이 열려요.</p><button type="button" class="ad-btn main" id="hitopPosStart">포스 로그인·목록 열기</button></li><li><strong>포스에서 가져오기</strong><p>포스 광고 목록 탭에서 브라우저 북마크 <b>[포스 광고 가져오기]</b>를 누르면 이 화면에 결과가 들어와요.</p></li><li><strong>확인 후 하이탑에 반영</strong><p>연결된 매물의 광고 기간과 게시 상태만 반영돼요. 이미 연결된 매물은 다시 연결하지 않아도 돼요.</p></li></ol><details class="pos-book-help"><summary>북마크가 안 보일 때</summary><p>Ctrl+Shift+B로 북마크바를 표시하세요. 다른 브라우저에서 처음 이용한다면 아래 버튼을 북마크바로 끌어놓으세요.</p><a class="ad-btn" draggable="true" id="hitopPosBookmark">포스 광고 가져오기 북마크</a></details></details></div><p id="hitopPosSummary" role="status"></p><div id="hitopPosRetry" class="pos-buttons" hidden><a class="ad-btn" href="https://new.rfine.kr/Pos/Regi_list.php" target="_blank" rel="noopener">포스 목록에서 다시 가져오기</a></div><ul id="hitopPosRows"></ul></div><div class="pos-foot"><button type="button" class="ad-btn" id="hitopPosPendingFromImport" hidden>미연결 매물 목록</button><button type="button" class="ad-btn main" id="hitopPosApply" hidden disabled>가져온 내용 반영</button></div></dialog>
-<script src="assets/js/ad-manager.js?v=20261202-social-toggle1"></script>
+<script src="assets/js/ad-manager.js?v=20270102-publication1"></script>
 <script>
 (async function(){
   if(typeof OfficeConfig==='undefined'||OfficeConfig.id!=='hitop'||typeof hitopAuthClient==='undefined')return;
