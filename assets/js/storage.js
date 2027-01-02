@@ -1454,14 +1454,14 @@ function getListingImageUrls(item = {}) {
 
 function normalizeListingRow(r) {
   const data = r.data && typeof r.data === "object" ? r.data : {};
-  const isPublic = r.is_public === true || data.is_public === true;
+  const isPublic = OfficeConfig.id==='hitop' && typeof r.is_public==='boolean' ? r.is_public : (r.is_public === true || data.is_public === true);
   const allImageUrls = getAllListingImageUrls(Object.assign({}, data, {
     image_urls: r.image_urls,
     imageUrls: data.imageUrls,
     allImageUrls: data.allImageUrls,
     all_image_urls: data.all_image_urls
   }));
-  const publicImageUrls = getPublicListingImageUrls(Object.assign({}, data, {
+  const publicImageUrls = OfficeConfig.id==='hitop' && (isPublic || (Array.isArray(r.image_urls)&&r.image_urls.length)) ? uniqueImageUrls(r.image_urls||[]) : getPublicListingImageUrls(Object.assign({}, data, {
     image_urls: r.image_urls,
     is_public: isPublic
   }));
