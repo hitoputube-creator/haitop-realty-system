@@ -3200,6 +3200,44 @@ function placeEditBuildingName() {
     const withdraw=document.getElementById("withdrawHomepageBtn");if(withdraw)withdraw.addEventListener("click",()=>void openPublicationPreview(true));
   }
 
+/* Information card, generated locally from public-only listing data. No property photo is fabricated. */
+function hitopInfoCardSvg(source={}) {
+  const d=source.data&&typeof source.data==='object'?source.data:source;
+  const pick=(...keys)=>{for(const k of keys){const v=source[k]??d[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
+  const safe=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/<[^>]*>/g,'').replace(/\b01[016789][-\s]?\d{3,4}[-\s]?\d{4}\b/g,'').replace(/\s+/g,' ').trim();
+  const xml=v=>safe(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  const short=(v,n)=>{v=safe(v);return [...v].length>n?[...v].slice(0,n-1).join('')+'…':v;};
+  const cat=safe(pick('category2','category1','propertyType','type'))||'부동산';
+  const labels={'공장창고':'공장·창고','상가사무실':'상가·사무실','건물빌딩':'건물·빌딩','단독전원주택':'단독·전원주택','주거용':'주거용','etc':'부동산'};
+  const kind=labels[cat]||short(cat,12);
+  const deal=safe(pick('deal_type','dealType'));
+  const dealLabel=['매매','전세','월세','임대','분양'].includes(deal)?deal:'';
+  const address=safe(pick('publicAddress','display_address','displayAddress','address'));
+  // render only named administrative areas; never show a street, lot, building or unit number
+  const parts=address.match(/[가-힣]+(?:시|군|구|읍|면|동|리)(?=\s|$)/g)||[];
+  const region=parts.slice(0,3).join(' ')||'지역 상담 문의';
+  let title=safe(pick('title'))||[region,kind,dealLabel].filter(Boolean).join(' ');
+  title=short(title,28);const chars=[...title],lines=chars.length>14?[chars.slice(0,14).join(''),chars.slice(14).join('')]:[title];
+  const num=v=>{const s=String(v??'').replace(/[,\s]/g,'');if(!/^\d+(?:\.\d+)?$/.test(s))return null;const x=Number(s);return Number.isFinite(x)&&x>=0?x:null;};
+  const won=(v,large=false)=>{const x=num(v);if(x===null||x===0||(large&&x<100000000))return '문의';let m=x/10000;if(!Number.isInteger(m))return '문의';const e=Math.floor(m/10000),r=m%10000;return e?e+'억'+(r?' '+r.toLocaleString('ko-KR')+'만':'') : m.toLocaleString('ko-KR')+'만';};
+  let amounts=[];
+  if(deal==='월세'||deal==='임대')amounts=[['보증금',won(pick('deposit'))],['월세',won(pick('monthly_rent','monthlyRent'))]];
+  else if(deal==='매매')amounts=[['매매가',won(pick('sale_price','salePrice'),true)]];
+  else if(deal==='전세')amounts=[['전세가',won(pick('deposit'),true)]];
+  else if(deal==='분양')amounts=[['분양가',won(pick('presalePrice','sale_price','salePrice'),true)]];
+  else amounts=[['거래조건','상담 문의']];
+  const akeys=/토지|택지/.test(kind)?[['대지면적','landAreaPy','landAreaM2'],['면적','area_py','area_m2']]:/공장|창고|건물|다가구|상가주택|단독|전원/.test(kind)?[['연면적','totalFloorAreaPy','totalFloorAreaM2'],['건축면적','buildingAreaPy','buildingAreaM2'],['대지면적','landAreaPy','landAreaM2']]:[['전용면적','exclusiveAreaPy','exclusiveAreaM2'],['면적','area_py','area_m2']];
+  let area='면적 상담 문의';for(const [label,py,m2] of akeys){let x=num(pick(py,py==='area_py'?'areaPy':py)),y=num(pick(m2,m2==='area_m2'?'areaM2':m2));if(x>0){area=label+' '+x.toLocaleString('ko-KR',{maximumFractionDigits:2})+'평';break;}if(y>0){area=label+' '+y.toLocaleString('ko-KR',{maximumFractionDigits:2})+'㎡';break;}}
+  const accent=/공장|창고/.test(kind)?'#7ccebb':/토지|택지/.test(kind)?'#b6d493':'#f3b66b';
+  const titleText=lines.map((line,i)=>'<text x="76" y="'+(310+i*92)+'" fill="#ffffff" font-size="64" font-weight="800">'+xml(line)+'</text>').join('');
+  const w=amounts.length===2?446:920;
+  const amountsSvg=amounts.map(([label,value],i)=>{let x=76+i*(w+28);return '<rect x="'+x+'" y="488" width="'+w+'" height="174" rx="24" fill="#ffffff"/><text x="'+(x+w/2)+'" y="546" fill="#557083" font-size="35" text-anchor="middle">'+xml(label)+'</text><text x="'+(x+w/2)+'" y="614" text-anchor="middle" fill="#173a5b" font-size="'+(value.length>11?43:58)+'" font-weight="800">'+xml(short(value,16))+'</text>';}).join('');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-label="매물 정보 카드, 실제 현장 사진 아님"><rect width="1080" height="1080" fill="#173a5b"/><path d="M832 136h150v150H832Z M870 174h74v74h-74Z" fill="none" stroke="'+accent+'" stroke-width="10" opacity=".45"/><circle cx="1010" cy="58" r="220" fill="none" stroke="#ffffff" stroke-width="44" opacity=".05"/><g font-family="Pretendard,Noto Sans KR,Arial,sans-serif"><text x="76" y="84" font-size="31" font-weight="700" fill="'+accent+'">하이탑부동산 매물 정보 카드</text><rect x="76" y="114" width="650" height="60" rx="30" fill="#ffffff" opacity=".12"/><text x="102" y="154" font-size="29" fill="#ffffff">'+xml(short(region+' · '+kind+(dealLabel?' '+dealLabel:''),25))+'</text>'+titleText+'<text x="76" y="438" fill="'+accent+'" font-size="35" font-weight="700">현장 사진 준비 중 · 실제 사진 아님</text>'+amountsSvg+'<rect x="76" y="708" width="920" height="88" rx="19" fill="#ffffff" opacity=".12"/><text x="112" y="764" fill="#ffffff" font-size="42" font-weight="700">'+xml(short(area,25))+'</text><text x="76" y="856" fill="#c9d6e0" font-size="30">등록된 공개 조건 기준 · 계약 전 확인</text><rect x="0" y="930" width="1080" height="150" fill="#102b46"/><text x="540" y="1009" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">하이탑부동산 031-949-8969</text></g></svg>';
+}
+function hitopInfoCardUrl(source={}) {
+  try{return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(hitopInfoCardSvg(source)).replace(/'/g,'%27');}
+  catch(_){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="#173a5b"/><text x="540" y="510" fill="white" font-size="48" text-anchor="middle">현장 사진 준비 중</text><text x="540" y="600" fill="white" font-size="36" text-anchor="middle">하이탑부동산 031-949-8969</text></svg>');}
+}
   async function openPublicationPreview(withdrawOnly=false){
     if(OfficeConfig.id!=='hitop'||!_currentItem)return;
     const old=document.getElementById('publicationDialog');if(old)old.remove();
@@ -3214,7 +3252,7 @@ function placeEditBuildingName() {
     const labels={landAreaM2:'대지㎡',landAreaPy:'대지평',buildingAreaM2:'건축㎡',buildingAreaPy:'건축평',totalFloorAreaM2:'연면적㎡',totalFloorAreaPy:'연면적평',exclusiveAreaM2:'전용㎡',exclusiveAreaPy:'전용평',supplyAreaM2:'분양㎡',supplyAreaPy:'분양평',floorInfo:'층',zoning:'용도지역',parkingCount:'주차',approvalDate:'사용승인일',totalFloors:'전체층',direction:'방향',moveInDate:'입주가능일',bathroomCount:'욕실',roomCount:'방수',landCategory:'지목',managementFee:'관리비',premium:'권리금',presalePrice:'분양가',listingNo:'매물번호',lastVerifiedAt:'확인일'};
     for(const [key,label] of Object.entries(labels))add(label,d[key]);add('공개 설명',s.detail_description||d.detailDescription||'등록된 공개 설명 없음',true);add('홍보 스티커',s.stickers||d.stickers,true);body.append(grid);
     const checked=new Set(Array.isArray(result.approved)?result.approved:[]);const choices=[];const photoList=el('div',undefined,'pub-photo-list');const urls=[...new Set(getListingImageUrls(item))].filter(u=>typeof u==='string'&&/^https:\/\//.test(u)&&isListingImageFile(u));
-    if(!withdrawOnly){body.append(el('h3','공개할 사진 선택'));for(const [ix,url] of urls.entries()){const l=el('label',undefined,'pub-photo-card'),im=document.createElement('img'),c=document.createElement('input');im.src=url;im.alt='등록 사진 '+(ix+1);im.loading='lazy';c.type='checkbox';c.checked=checked.has(url);c.value=url;l.append(im,c,el('span','사진 '+(ix+1)));photoList.append(l);choices.push(c);}body.append(photoList);if(!urls.length)body.append(el('p','등록 사진이 없습니다. 사진을 추가하려면 기존 수정 버튼을 이용하세요.','pub-preview-note'));}
+    if(!withdrawOnly){body.append(el('h3','공개할 사진 선택'));for(const [ix,url] of urls.entries()){const l=el('label',undefined,'pub-photo-card'),im=document.createElement('img'),c=document.createElement('input');im.src=url;im.alt='등록 사진 '+(ix+1);im.loading='lazy';c.type='checkbox';c.checked=checked.has(url);c.value=url;l.append(im,c,el('span','사진 '+(ix+1)));photoList.append(l);choices.push(c);}body.append(photoList);const auto=el('div');const card=document.createElement('img');card.src=hitopInfoCardUrl(s);card.alt='매물 정보 카드 · 현장 사진 준비 중';card.style.cssText='display:block;width:min(100%,320px);height:auto;margin:8px auto;border-radius:10px';auto.append(el('h3','자동 생성될 공개 정보 카드'),card,el('p','공개 사진을 한 장도 선택하지 않으면 이 정보 카드가 홈페이지에 자동 표시됩니다. 원본 매물 사진으로 저장되지 않습니다.','pub-preview-note'));body.append(auto);const syncCard=()=>{auto.hidden=choices.some(c=>c.checked);};for(const c of choices)c.addEventListener('change',syncCard);syncCard();if(!urls.length)body.append(el('p','등록 사진이 없어도 정보 카드로 공개할 수 있습니다.','pub-preview-note'));}
     if(!withdrawOnly){const edit=el('button','공개 설명·기본정보 수정','btn btn-ghost');edit.type='button';edit.onclick=()=>{dlg.close();openEditModal(item);setEditHomepageMode(true);document.getElementById('edit_is_public').checked=isCurrentlyPublic;};actions.prepend(edit);}
     const apply=el('button',withdrawOnly?'공개 취소 확정':isCurrentlyPublic?'공개 사진 변경 확정':'홈페이지 공개 확정','btn '+(withdrawOnly?'btn-danger':'btn-primary'));apply.type='button';apply.disabled=!withdrawOnly&&!result.can_publish;if(apply.disabled)status.textContent+=' 보류·거래완료·명단 매물은 공개할 수 없습니다.';
     apply.onclick=async()=>{if(!confirm(withdrawOnly?'이 매물을 비공개로 바꿀까요?':'지금 표시된 정보와 선택한 사진을 고객에게 공개할까요?'))return;apply.disabled=true;status.textContent='공개 상태 저장 중…';try{const {data,error}=await hitopAuthClient.rpc('set_hitop_listing_publication',{p_listing_id:id,p_publish:!withdrawOnly,p_approved_photos:choices.filter(c=>c.checked).map(c=>c.value),p_token:result.token});if(error||data!==true)throw Error(error?.message||'저장 확인 실패');const refreshed=await getListingById(id);if(!refreshed||refreshed.is_public!==!withdrawOnly)throw Error('저장된 상태 재확인 필요');_currentItem=refreshed;document.getElementById('detailArea').innerHTML=renderDetail(refreshed);rebindButtons();dlg.close();showToast(withdrawOnly?'홈페이지 비공개로 변경했어요.':'홈페이지 공개 완료 · 홈페이지 보기로 즉시 확인할 수 있어요.',4000);}catch(e){status.textContent='저장 실패: '+e.message;apply.disabled=false;}};
