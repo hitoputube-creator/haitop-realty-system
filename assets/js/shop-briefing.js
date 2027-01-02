@@ -23,7 +23,7 @@ function lock(text){
  for(const id of ['sbBuilding','sbRoom','sbListing','sbFacts','sbDealStats','sbDealRows','sbDealCountRows','sbOccupancy','sbYield','sbAreaMetrics'])$(id).replaceChildren();
  for(const id of ['sbTitle','sbAddress','sbDate','sbFactNote','sbOccNote','sbDealNote','sbMetaStatus','sbFetchStatus','sbAreaNote'])$(id).textContent='';
  for(const id of ['sbBuy','sbDeposit','sbRent','sbAreaManual','sbFloorManual'])$(id).value='';
- for(const id of ['sbMapK','sbMapN','sbPlan','sbAreaSource'])setLink(id,null);
+ for(const id of ['sbMapK','sbMapN','sbPlan','sbAreaSource'])setLink(id,null);if($('sbAreaRefreshStatus'))$('sbAreaRefreshStatus').textContent='';if($('sbAreaReload'))$('sbAreaReload').disabled=true;
  $('sbMain').hidden=true;$('sbGate').hidden=false;$('sbGate').textContent=text;
 }
 async function verify(){
@@ -96,19 +96,19 @@ function renderAreaMetrics(){
   items.push(['직선반경 '+radius+'m 등록업소',nf.format(count)+'곳']);
   const cats=r.category_counts&&typeof r.category_counts==='object'&&!Array.isArray(r.category_counts)?Object.entries(r.category_counts).filter(([k,n])=>clean(k)&&Number.isInteger(Number(n))&&Number(n)>0).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,3):[];
   if(cats.length)items.push([radius+'m 주요 업종',cats.map(([k,n])=>clean(k)+' '+nf.format(Number(n))+'곳').join(' · ')]);
-  notes.push(radius+'m 자료기준 '+(clean(r.source_period).slice(0,10)||'미확인')+' · '+(clean(r.source_label)||'공공 상가자료'));
+  notes.push(radius+'m 자료기준 '+(clean(r.source_period).slice(0,10)||'미확인')+' · 저장 집계일 '+(clean(r.calculated_at).slice(0,10)||'미확인')+' · '+(clean(r.source_label)||'공공 상가자료'));
  }
  showStats('sbAreaMetrics',items);
- $('sbAreaNote').textContent=(areaState==='error'?'공공 상권자료 조회 실패. 다시 확인해 주세요.':areaState==='loading'?'상권자료 조회 중':!areaMetrics.length?'반경 집계 미확인':notes.join(' / '))+ ' · 직선반경 등록업소 수(유동인구·공실·현재 영업 여부 아님)';
- const source=areaMetrics.map(r=>safeSource(r.source_url)).find(Boolean);setLink('sbAreaSource',source||'https://www.data.go.kr/data/15083033/fileData.do');
+ $('sbAreaNote').textContent=(areaState==='error'?'공공 상권자료 조회 실패. 다시 확인해 주세요.':areaState==='stale'?'최신 저장본 조회 실패 · 이전 검증 자료 유지: '+notes.join(' / '):areaState==='loading'?'상권자료 조회 중':!areaMetrics.length?'반경 집계 미확인':notes.join(' / '))+ ' · 직선반경 등록업소 수(유동인구·공실·현재 영업 여부 아님)';
+ const source=areaMetrics.map(r=>safeSource(r.source_url)).find(Boolean);setLink('sbAreaSource',source||'https://www.data.go.kr/data/15083033/fileData.do');if($('sbAreaRefreshStatus'))$('sbAreaRefreshStatus').textContent=$('sbAreaNote').textContent;if($('sbAreaReload'))$('sbAreaReload').disabled=areaState==='loading'||!activeUser;
 }
-async function loadAreaMetrics(b,token,seq){
- areaMetrics=[];areaState='loading';renderAreaMetrics();
+async function loadAreaMetrics(b,token,seq,keepPrevious=false){
+ const previous=keepPrevious?areaMetrics.slice():[];areaMetrics=previous;areaState='loading';renderAreaMetrics();
  try{const user=await verify();if(token!==epoch||seq!==buildingEpoch)return;if(user!==activeUser){lock('관리자 권한을 확인할 수 없습니다.');return;}
  const {data,error}=await client.from('commercial_area_metrics').select('radius_m,store_count,category_counts,source_period,source_url,source_label,calculated_at').eq('region_code','41480').eq('legal_dong','와동동').eq('lot_text',b.lot).order('source_period',{ascending:false}).limit(12);
  if(token!==epoch||seq!==buildingEpoch)return;if(error||!Array.isArray(data))throw Error('공공 상권자료 조회 실패');
  areaMetrics=data;areaState='loaded';renderAreaMetrics();
- }catch(_){if(token===epoch&&seq===buildingEpoch){areaMetrics=[];areaState='error';renderAreaMetrics();}}
+ }catch(_){if(token===epoch&&seq===buildingEpoch){areaMetrics=previous;areaState=previous.length?'stale':'error';renderAreaMetrics();}}
 }
 function renderOccupancy(){
  if(!metadataReady||!selected){showStats('sbOccupancy',[['상가자료','미확인']]);$('sbOccNote').textContent='해당 건물 자료 연결을 확인하지 못했습니다.';return;}
@@ -241,7 +241,7 @@ async function init(){
 }
 $('sbBuilding').addEventListener('change',()=>void selectBuilding());$('sbRoom').addEventListener('change',onRoom);$('sbListing').addEventListener('change',onListing);
 $('sbMonths').addEventListener('change',()=>{dealData=null;renderDeals();void loadCached();});$('sbUse').addEventListener('change',renderDeals);
-$('sbFetch').onclick=()=>void lookupDeals();for(const id of ['sbAreaManual','sbFloorManual'])$(id).addEventListener('input',renderFacts);for(const id of ['sbBuy','sbDeposit','sbRent'])$(id).addEventListener('input',renderYield);
+$('sbFetch').onclick=()=>void lookupDeals();if($('sbAreaReload'))$('sbAreaReload').onclick=()=>{const b=target();if(b&&activeUser)void loadAreaMetrics(b,epoch,buildingEpoch,true);};for(const id of ['sbAreaManual','sbFloorManual'])$(id).addEventListener('input',renderFacts);for(const id of ['sbBuy','sbDeposit','sbRent'])$(id).addEventListener('input',renderYield);
 $('sbPrint').onclick=async()=>{if(!activeUser)return;const token=epoch;try{if(await verify()===activeUser&&token===epoch)window.print();else if(token===epoch)lock('관리자 권한을 확인할 수 없습니다.');}catch(_){}};
 client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(activeUser&&session?.user?.id!==activeUser))lock('관리자 세션이 종료되었습니다. 다시 로그인해 주세요.');});
 void init();
