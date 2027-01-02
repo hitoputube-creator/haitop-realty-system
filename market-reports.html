@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>시장분석 보고서 | 하이탑부동산</title>
+  <link rel="stylesheet" href="assets/css/pretendard.css?v=20261224-font1">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261223-hitop-all1">
+  <script src="assets/js/storage.js?v=20261228-site1"></script>
+  <script src="assets/js/office-brand.js?v=20261224-center1"></script>
+  <script src="assets/js/admin-guard.js?v=20261127-pin1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="assets/js/auth.js?v=20261209-ai1"></script>
+  <style>
+    *{box-sizing:border-box} [hidden]{display:none!important}
+    body{margin:0;background:#f3f6fa;color:#172e49;font:15px/1.58 Pretendard,system-ui,sans-serif}
+    header.mr-header{position:sticky;top:0;z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;box-sizing:border-box;width:100%;max-width:none;min-height:60px;height:auto;margin:0;padding:7px clamp(12px,2.1vw,26px);background:#1e3a5f;color:white;border:0;border-radius:0;box-shadow:0 2px 10px rgba(15,23,42,.15)}
+    .mr-logo{display:flex;gap:12px;align-items:center;min-width:0}.mr-logo img{width:43px;height:43px;object-fit:contain;flex:none}.mr-logo h1{font-size:16px;line-height:1.28;margin:0;color:white;word-break:keep-all}.mr-logo small{display:block;font-size:11px;color:#d6e1ef;line-height:1.3;margin-top:3px}
+    .mr-nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.mr-header .mr-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:5px 10px;white-space:nowrap;font:600 12px/1.15 Pretendard,system-ui,sans-serif;color:white;background:#ffffff18;border:1px solid #ffffff49;border-radius:7px;text-decoration:none}
+    main{max-width:1200px;margin:auto;padding:20px clamp(12px,2.4vw,28px) 60px}
+    .panel,.gate{border:1px solid #dce5ef;background:#fff;border-radius:13px;box-shadow:0 2px 8px #1d355706;padding:clamp(14px,2vw,22px)}
+    .gate{max-width:760px;margin:24px auto;font-weight:600;text-align:center;color:#435a73}
+    h2,h3,p{margin:0}h2{font-size:20px;line-height:1.3;color:#193856}h3{font-size:16px;line-height:1.35;color:inherit}
+    .lead{margin:6px 0 16px;color:#52677e;font-size:13px}
+    .control{display:flex;gap:12px;align-items:end;flex-wrap:wrap;justify-content:space-between;margin:0 0 14px}
+    .tabs{display:flex;flex-wrap:wrap;gap:7px}.tabs button,.btn{appearance:none;min-height:38px;padding:8px 13px;border:1px solid #cad7e5;color:#244567;background:#fff;border-radius:8px;font:650 13px/1.25 Pretendard,system-ui,sans-serif;cursor:pointer;word-break:keep-all}
+    .tabs button[aria-pressed=true],.btn.primary{background:#1e3a5f;color:white;border-color:#1e3a5f}
+    button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c4a74d;outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}
+    .filter{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.filter label{font-size:13px;font-weight:650;color:#405b76}.filter select{min-height:38px;min-width:145px;padding:5px 9px;border:1px solid #c7d4e1;border-radius:8px;background:white;color:#244567;font:inherit;font-size:13px}
+    .status{color:#52677e;font-size:13px;margin:4px 0 13px}.error{color:#9a332b}
+    .archive{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+    .report-card{color:#1d3550;display:block;padding:16px;border:1px solid #d4e0ec;border-radius:11px;background:#f8fafc;box-shadow:0 2px 8px #19385607;overflow-wrap:anywhere}
+    .report-card.selected{border-color:#315f83;background:#edf4fb;box-shadow:0 0 0 1px #315f83}.card-kicker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+    .pill{font-size:11px;line-height:1.25;color:#244567;background:#e6edf5;padding:4px 8px;border-radius:999px;display:inline-block;font-weight:650}.date{color:#586d83;font-size:12px}.card-period{font-size:12px;color:#52677e;margin-top:5px}.card-summary{margin-top:10px;color:#364f6b;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.card-actions{margin-top:12px}.card-actions button{width:100%}
+    .detail{margin-top:16px}.detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.detail-head .actions{display:flex;gap:7px;flex-wrap:wrap}
+    .detail .period,.detail .source{font-size:13px;color:#536a82;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.detail .source{padding:9px 11px;background:#f7f8f0;border:1px solid #e5e5d2;border-radius:8px}
+    .report-content{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:15px;line-height:1.7;color:#203950;margin-top:15px;border-top:1px solid #dce5ef;padding-top:15px}
+    .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}
+    .chart{border:1px solid #dbe5ef;border-radius:10px;background:#fbfcfe;padding:13px;overflow-wrap:anywhere}.chart h3{font-size:14px;margin-bottom:10px}.bar-row{display:grid;grid-template-columns:minmax(68px,1.2fr) minmax(65px,2fr) minmax(48px,auto);align-items:center;gap:8px;margin:8px 0;font-size:12px}.bar-row strong{text-align:right;font-size:12px;white-space:normal}.bar-track{height:12px;border-radius:3px;background:#e7edf4;overflow:hidden}.bar{height:100%;border-radius:3px;background:#3e7eb8;min-width:0}.bar.negative{background:#b55d51}.empty{padding:22px;color:#61778e;text-align:center;background:#f8fafc;border-radius:10px}
+    @media(max-width:650px){header.mr-header{grid-template-columns:1fr;gap:7px;padding:8px 12px}.mr-nav{justify-content:flex-start}.mr-logo img{width:34px;height:34px}.mr-logo h1{font-size:16px}.mr-logo small{font-size:10px}main{padding-top:12px}.tabs{width:100%}.tabs button{flex:1 1 43%}.filter{width:100%}.filter select{flex:1}.detail-head{display:block}.detail-head .actions{margin-top:10px}.detail-head .actions .btn{flex:1}.archive{grid-template-columns:1fr}}
+    @media print{body{background:white}header,.archive-panel,.detail .actions,#detailStatus{display:none!important}main{padding:0}.detail{border:0;box-shadow:none;margin:0;padding:0}}
+  </style>
+</head>
+<body>
+  <header class="mr-header an-topbar">
+    <div class="mr-logo"><img src="assets/images/hitop-logo.png?v=20261201" alt="하이탑부동산"><div><h1>시장분석 보고서</h1><small>하이탑 관리자 전용 · 주간 시장 자료</small></div></div>
+    <nav class="mr-nav" aria-label="페이지 이동"><a href="regional-market-dashboard.html?office=hitop">지역통계·실거래</a><a href="property-main.html?office=hitop">매물관리 홈</a></nav>
+  </header>
+  <p class="gate" id="gate" role="status">관리자 권한을 확인하고 있습니다.</p>
+  <main id="main" hidden>
+    <section class="panel archive-panel">
+      <h2>보고서 자료실</h2><p class="lead">종류별 최신 보고서부터 지난 주간 보고서까지 확인합니다. 내부 분석용으로 외부 공개하지 않습니다.</p>
+      <div class="control">
+        <div class="tabs" id="tabs" aria-label="보고서 종류">
+          <button data-category="all" type="button" aria-pressed="true">전체</button><button data-category="commercial" type="button" aria-pressed="false">상가</button><button data-category="housing" type="button" aria-pressed="false">상가주택·다가구·단독주택</button><button data-category="factory" type="button" aria-pressed="false">공장·창고</button><button data-category="officetel_station" type="button" aria-pressed="false">운정역 오피스텔·더운정</button><button data-category="land" type="button" aria-pressed="false">토지·택지</button>
+        </div>
+        <div class="filter"><label for="dateFilter">보고서 작성일</label><select id="dateFilter"><option value="all">전체 날짜</option></select><button class="btn" id="refresh" type="button">새로고침</button></div>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <div id="archive" class="archive"></div>
+    </section>
+    <section class="panel detail" id="detail" hidden aria-labelledby="detailTitle">
+      <div class="detail-head"><h2 id="detailTitle"></h2><div class="actions"><button class="btn primary" id="pdfOpen" type="button" disabled>PDF 열기</button><button class="btn" id="pdfDownload" type="button" disabled>PDF 내려받기</button></div></div>
+      <p id="detailPeriod" class="period"></p><p id="detailSource" class="source"></p>
+      <p id="detailStatus" class="status" role="status"></p><div id="metrics" class="metrics"></div><div id="detailBody" class="report-content"></div>
+    </section>
+  </main>
+<script>
+(function(){
+  'use strict';
+  const categories = Object.freeze({commercial:'상가',housing:'상가주택·다가구·단독주택',factory:'공장·창고',officetel_station:'운정역 오피스텔·더운정',land:'토지·택지'});
+  const $ = id => document.getElementById(id);
+  const text = (v,fallback='') => v==null||v==='' ? fallback : String(v);
+  const el = (tag,cls,value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
+  const metadataFields='report_date,category,title,period_label,summary,source_status,pdf_filename,created_at';
+  const key = r => r.report_date+'|'+r.category;
+  let client=null,userId='',reports=[],chosenCategory='all',chosenKey='',epoch=0,detailEpoch=0,archiveEpoch=0,busyPdf=false;
+  const objectUrls=new Set();
+  const revokeAll=()=>{for(const url of objectUrls)URL.revokeObjectURL(url);objectUrls.clear();};
+  const closeDetail=()=>{detailEpoch++;chosenKey='';$('detail').hidden=true;$('pdfOpen').disabled=true;$('pdfDownload').disabled=true;for(const id of ['detailTitle','detailPeriod','detailSource','detailStatus','metrics','detailBody'])$(id).textContent='';};
+  function clear(message){epoch++;archiveEpoch++;userId='';client=null;reports=[];busyPdf=false;revokeAll();closeDetail();$('main').hidden=true;$('archive').textContent='';$('status').textContent='';$('dateFilter').textContent='';$('dateFilter').append(elOption('all','전체 날짜'));$('gate').textContent=message||'하이탑 관리자 계정으로 로그인해 주세요.';$('gate').hidden=false;}
+  function elOption(value,label){const o=el('option','',label);o.value=value;return o;}
+  function status(value,error=false){$('status').textContent=value;$('status').classList.toggle('error',error);}
+  function detailStatus(value,error=false){$('detailStatus').textContent=value;$('detailStatus').classList.toggle('error',error);}
+  function selected(){return reports.find(r=>key(r)===chosenKey);}
+  function renderDates(keep='all'){const select=$('dateFilter'),dates=[...new Set(reports.map(r=>r.report_date))].sort().reverse();select.textContent='';select.append(elOption('all','전체 날짜'));for(const date of dates)select.append(elOption(date,date));select.value=dates.includes(keep)?keep:'all';}
+  function renderArchive(){
+    const date=$('dateFilter').value||'all';
+    const list=reports.filter(r=>(chosenCategory==='all'||r.category===chosenCategory)&&(date==='all'||r.report_date===date));
+    const archive=$('archive');archive.textContent='';
+    status(list.length?list.length+'개 보고서 · 최신순':'조건에 해당하는 보고서가 아직 없습니다.');
+    if(!list.length){archive.append(el('p','empty','다른 종류나 작성일을 선택해 주세요.'));closeDetail();return;}
+    if(chosenKey&&!list.some(r=>key(r)===chosenKey))closeDetail();
+    for(const r of list){
+      const card=el('article','report-card'+(chosenKey===key(r)?' selected':''));
+      const kicker=el('div','card-kicker');kicker.append(el('span','pill',categories[r.category]),el('span','date',r.report_date));card.append(kicker,el('h3','',text(r.title,'시장분석 보고서')),el('p','card-period',text(r.period_label,'자료기간 확인 필요')));
+      let s=text(r.summary,'요약 없음');if(s.length>220)s=s.slice(0,220)+'…';card.append(el('p','card-summary',s));
+      const actions=el('div','card-actions');const btn=el('button','btn','보고서 보기');btn.type='button';btn.addEventListener('click',()=>showReport(r,true));actions.append(btn);card.append(actions);archive.append(card);
+    }
+  }
+  function renderCharts(metrics){
+    const root=$('metrics');root.textContent='';if(!metrics||typeof metrics!=='object')return;
+    const charts=Array.isArray(metrics.charts)?metrics.charts:metrics.chart?[metrics.chart]:[];
+    for(const spec of charts.slice(0,8)){
+      if(!spec||!Array.isArray(spec.labels)||!Array.isArray(spec.values)||spec.labels.length!==spec.values.length||!spec.values.length||spec.values.length>30||!spec.values.every(v=>typeof v==='number'&&Number.isFinite(v)))continue;
+      const max=Math.max(1,...spec.values.map(Math.abs)), chart=el('section','chart');chart.append(el('h3','',text(spec.title,'지표 비교')));
+      for(let i=0;i<spec.values.length;i++){
+        const value=spec.values[i],row=el('div','bar-row'),track=el('div','bar-track'),bar=el('div','bar'+(value<0?' negative':''));
+        bar.style.width=(Math.abs(value)/max*100)+'%';bar.setAttribute('aria-hidden','true');track.append(bar);
+        row.append(el('span','',text(spec.labels[i])),track,el('strong','',value.toLocaleString('ko-KR')+text(spec.unit)));chart.append(row);
+      }
+      root.append(chart);
+    }
+  }
+  async function showReport(r,scroll=false){
+    if(!client||!userId)return;const cur=++detailEpoch, curEpoch=epoch, c=client, uid=userId;
+    chosenKey=key(r);renderArchive();$('detail').hidden=false;$('detailTitle').textContent=text(r.title,'시장분석 보고서');
+    $('detailPeriod').textContent=categories[r.category]+' · 작성일 '+r.report_date+' · '+text(r.period_label,'자료기간 미확인');
+    $('detailSource').textContent='자료·출처 상태: '+text(r.source_status,'미확인');
+    $('metrics').textContent='';$('detailBody').textContent=text(r.summary,'');$('pdfOpen').disabled=true;$('pdfDownload').disabled=true;detailStatus('보고서 내용을 불러오는 중입니다.');
+    if(scroll)$('detail').scrollIntoView({behavior:'smooth',block:'start'});
+    try{
+      const {data,error}=await c.from('private_market_reports').select('report_body,metrics,pdf_filename').eq('report_date',r.report_date).eq('category',r.category).maybeSingle();
+      if(curEpoch!==epoch||cur!==detailEpoch||uid!==userId)return;
+      if(error||!data)throw Error('조회 실패');
+      $('detailBody').textContent=text(data.report_body,text(r.summary,'보고서 본문이 없습니다.'));
+      renderCharts(data.metrics);
+      const has=!!data.pdf_filename; r.pdf_filename=data.pdf_filename; $('pdfOpen').disabled=!has||busyPdf; $('pdfDownload').disabled=!has||busyPdf;
+      detailStatus(has?'본문과 PDF를 확인할 수 있습니다.':'첨부 PDF가 없습니다. 위 본문을 확인해 주세요.');
+    }catch(_){if(curEpoch===epoch&&cur===detailEpoch&&uid===userId)detailStatus('본문 조회에 실패했습니다. 권한 또는 연결을 확인해 주세요.',true);}
+  }
+  async function loadArchive(){
+    if(!client||!userId)return;
+    const curEpoch=epoch,request=++archiveEpoch,c=client,uid=userId;
+    $('refresh').disabled=true;status('보고서 목록을 불러오는 중입니다.');
+    try{
+      let result=[],offset=0;const step=200;
+      while(true){
+        const {data,error}=await c.from('private_market_reports').select(metadataFields).order('report_date',{ascending:false}).order('category',{ascending:true}).range(offset,offset+step-1);
+        if(curEpoch!==epoch||request!==archiveEpoch||uid!==userId)return;
+        if(error||!Array.isArray(data))throw Error('조회 실패');
+        result.push(...data);if(data.length<step)break;offset+=step;
+      }
+      if(curEpoch!==epoch||request!==archiveEpoch||uid!==userId)return;
+      reports=result.filter(r=>Object.prototype.hasOwnProperty.call(categories,r.category)&&/^\d{4}-\d{2}-\d{2}$/.test(r.report_date));closeDetail();renderDates($('dateFilter').value||'all');renderArchive();
+    }catch(_){if(curEpoch===epoch&&request===archiveEpoch&&uid===userId){reports=[];closeDetail();renderDates();$('archive').textContent='';status('보고서 목록을 불러오지 못했습니다. 로그인 권한 또는 연결을 확인해 주세요.',true);}}
+    finally{if(curEpoch===epoch&&request===archiveEpoch&&uid===userId)$('refresh').disabled=false;}
+  }
+  async function downloadPdf(openInTab){
+    const r=selected();if(!client||!userId||!r?.pdf_filename||busyPdf)return;
+    const c=client,uid=userId,cur=detailEpoch,curEpoch=epoch;
+    let win=null;if(openInTab){win=window.open('about:blank','_blank');if(win){try{win.opener=null;}catch(_){}}}
+    busyPdf=true;$('pdfOpen').disabled=true;$('pdfDownload').disabled=true;detailStatus('관리자 권한으로 PDF를 불러오는 중입니다.');
+    try{
+      const {data,error}=await c.from('private_market_reports').select('pdf_base64,pdf_filename').eq('report_date',r.report_date).eq('category',r.category).maybeSingle();
+      if(curEpoch!==epoch||cur!==detailEpoch||uid!==userId){if(win)win.close();return;}
+      if(error||!data?.pdf_base64)throw Error('첨부 없음');
+      const decoded=atob(data.pdf_base64);if(!decoded.startsWith('%PDF-'))throw Error('PDF 형식 오류');
+      const bytes=new Uint8Array(decoded.length);for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);
+      const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));objectUrls.add(url);
+      const name=text(data.pdf_filename,'시장분석_보고서.pdf').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,180);
+      if(win&&!win.closed){win.location.replace(url);detailStatus('새 탭에서 PDF를 열었습니다.');}
+      else{const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();detailStatus('PDF 내려받기를 시작했습니다.');}
+      setTimeout(()=>{URL.revokeObjectURL(url);objectUrls.delete(url);},120000);
+    }catch(_){if(win&&!win.closed)win.close();if(curEpoch===epoch&&cur===detailEpoch&&uid===userId)detailStatus('PDF를 열 수 없습니다. 본문 또는 연결 상태를 확인해 주세요.',true);}
+    finally{if(curEpoch===epoch&&uid===userId){busyPdf=false;const active=selected();$('pdfOpen').disabled=!active?.pdf_filename;$('pdfDownload').disabled=!active?.pdf_filename;}}
+  }
+  $('tabs').addEventListener('click',event=>{const btn=event.target.closest('button[data-category]');if(!btn)return;chosenCategory=btn.dataset.category;for(const item of $('tabs').querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===btn));renderArchive();});
+  $('dateFilter').addEventListener('change',renderArchive);$('refresh').addEventListener('click',loadArchive);
+  $('pdfOpen').addEventListener('click',()=>downloadPdf(true));$('pdfDownload').addEventListener('click',()=>downloadPdf(false));
+  async function boot(){
+    try{
+      if(typeof OfficeConfig==='undefined'||OfficeConfig.id!=='hitop'||!await window.hitopAuthReady){clear('하이탑 관리자 계정으로 로그인해 주세요.');return;}
+      const c=hitopAuthClient,{data:u,error:e}=await c.auth.getUser();if(e||!u?.user){clear();return;}
+      const uid=u.user.id,[a,b]=await Promise.all([c.rpc('is_admin'),c.rpc('is_hitop_approved_staff')]);
+      if(a.error||b.error||a.data!==true||b.data!==true){clear('하이탑 승인 관리자만 보고서를 열 수 있습니다.');return;}
+      client=c;userId=uid;c.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user?.id!==uid)clear();});
+      if(userId!==uid)return;$('gate').hidden=true;$('main').hidden=false;await loadArchive();
+    }catch(_){clear('관리자 권한 확인에 실패했습니다. 다시 로그인해 주세요.');}
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
